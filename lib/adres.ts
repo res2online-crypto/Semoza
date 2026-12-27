@@ -1,5 +1,5 @@
 // Sayfa adresleri. Sitede /kategori/gul, telefondaki önizlemede #kategori-gul kullanılır.
-export type Gorunum = { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "urun"; slug: string };
+export type Gorunum = { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "urun"; slug: string };
 
 const onizleme = () => Boolean((window as { __onizleme?: boolean }).__onizleme);
 
@@ -18,6 +18,6 @@ export function adresOku(): Gorunum {
   if (etiket) return { tur: "liste", etiket };
   const urun = h.startsWith("urun-") ? h.slice(5) : !onizleme() && !h ? window.location.pathname.match(/^\/urun\/([\w-]+)/)?.[1] : undefined;
   if (urun) return { tur: "urun", slug: urun };
-  if (h === "kategoriler" || h === "favoriler" || h === "hesap") return { tur: h };
+  if (h === "kategoriler" || h === "favoriler" || h === "hesap" || h === "sepet" || h === "siparis" || h === "takip") return { tur: h };
   return { tur: "ana" };
 }

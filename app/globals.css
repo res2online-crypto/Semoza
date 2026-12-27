@@ -120,3 +120,16 @@ legend{font-weight:700;margin-bottom:8px}
 .baglantilar button,.adres button{min-height:44px;text-decoration:underline;color:var(--yesil)}
 .adres{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .ince{min-height:46px;border:1.5px solid var(--yesil);color:var(--yesil);border-radius:10px;padding:0 16px;font-weight:600;background:#fff}
+.saatler{margin-top:8px}
+.sepet-satir{display:flex;gap:10px;background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:10px;margin-top:10px}
+.sepet-satir>svg{width:76px;height:76px;flex:0 0 76px}
+.sepet-satir>div{flex:1;min-width:0;font-size:.85rem}
+.sepet-satir h2{font-size:1rem}
+.sepet-satir button{min-height:40px;text-decoration:underline;color:var(--yesil)}
+.adet{display:flex;align-items:center;gap:10px}
+.adet button{width:40px;border:1.5px solid var(--cizgi);border-radius:8px;text-decoration:none;font-size:1.2rem}
+.hata{color:#a3352f;font-weight:600}
+.toplam{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:1.15rem}
+.hesap .onay{display:flex;align-items:center;font-weight:400}
+.hesap .onay input{width:22px;height:22px;min-height:0;flex:0 0 22px}
+.siparis-no{font-size:1.3rem;font-weight:700;letter-spacing:.04em;user-select:all;-webkit-user-select:all}

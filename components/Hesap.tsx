@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { ilceler } from "../lib/veri";
+import { Siparislerim } from "./Takip";
 
 type Mod = "giris" | "uye" | "unuttum";
 const oku = (e: FormEvent<HTMLFormElement>) => {
@@ -10,8 +11,8 @@ const oku = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
 };
 
-export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler }: {
-  uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
+export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTakip }: {
+  onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
 }) {
   const [mod, setMod] = useState<Mod>("giris");
   const [bilgi, setBilgi] = useState("");
@@ -69,6 +70,7 @@ export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler }: {
           <button key={m} onClick={() => { setMod(m); setBilgi(""); }}>{{ giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[m]}</button>
         ))}
       </div>
+      <button type="button" className="ince sepete" onClick={onTakip}>Üye olmadan verdiğim siparişi takip et</button>
       <p className="kucuk">Deneme sürümü: gerçek müşteri bilgisi girmeyin.</p>
     </section>
   );
@@ -133,7 +135,7 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
       ) : <button className="ince" onClick={() => setForm(true)}>+ Yeni adres ekle</button>}
 
       <h2>Siparişlerim</h2>
-      <p>Henüz siparişiniz yok. Sipariş ve takip 6. aşamada açılacak.</p>
+      <Siparislerim />
 
       <div className="baglantilar">
         <button onClick={onFavoriler}>Favorilerim</button>

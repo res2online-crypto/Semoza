@@ -34,3 +34,20 @@ assert(m.secimHatasi(m.urunler[3], { ...s, bilesen: "KG01" }), "orkide buket ola
 assert.equal(new Set(m.urunler.map(m.slug)).size, m.urunler.length, "adresler benzersiz");
 console.log("Varyasyon sayısı:", tum.length);
 console.log("Tüm kontroller geçti");
+
+// Veritabanındaki fiyat listesi siteyle aynı olmalı
+const { readFileSync } = await import("node:fs");
+const { katalogSql } = await import("./katalog-sql.mjs");
+assert(readFileSync("supabase/migrations/003_siparis.sql", "utf8").endsWith(await katalogSql()), "katalog SQL güncel değil");
+
+// Teslimat zamanı kuralları (saatler Gaziantep, UTC+3)
+const t = await build({ entryPoints: ["lib/teslimat.ts"], bundle: true, format: "esm", write: false });
+const z = await import("data:text/javascript;base64," + Buffer.from(t.outputFiles[0].text).toString("base64"));
+const kod = (tarih, an) => z.uygunDilimler(tarih, new Date(an)).map((d) => d.kod).join();
+assert.equal(kod("2026-12-28", "2026-12-28T09:00:00+03:00"), "S1,S2,S3");
+assert.equal(kod("2026-12-28", "2026-12-28T12:00:00+03:00"), "S2,S3");
+assert.equal(kod("2026-12-28", "2026-12-28T16:00:00+03:00"), "", "son sipariş saatinden sonra bugün yok");
+assert.equal(kod("2026-12-29", "2026-12-28T23:59:00+03:00"), "S1,S2,S3");
+assert.equal(kod("2026-12-27", "2026-12-28T09:00:00+03:00"), "", "geçmiş gün yok");
+assert.equal(kod("2027-01-11", "2026-12-28T09:00:00+03:00"), "", "14 günden sonrası yok");
+console.log("Sipariş kontrolleri geçti");

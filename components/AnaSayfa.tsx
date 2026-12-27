@@ -8,6 +8,10 @@ import Ikon from "./Ikon";
 import Listeleme from "./Listeleme";
 import UrunDetay from "./UrunDetay";
 import Hesap from "./Hesap";
+import Sepet from "./Sepet";
+import Siparis from "./Siparis";
+import Takip from "./Takip";
+import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
 import { slug, urunBul } from "../lib/secenekler";
 import { adresYaz, adresOku, type Gorunum } from "../lib/adres";
@@ -19,6 +23,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [mesaj, setMesaj] = useState("");
 
   const { uye, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);
+
+  const sepetim = useSepet();
 
   useEffect(() => {
     if (!mesaj) return;
@@ -111,9 +117,17 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
         ) : gorunum.tur === "hesap" ? (
-          <Hesap uye={uye} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} />
+          <Hesap uye={uye} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} />
+        ) : gorunum.tur === "sepet" ? (
+          <Sepet sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
+            onUrun={(u) => ac({ tur: "urun", slug: slug(u) })} />
+        ) : gorunum.tur === "siparis" ? (
+          <Siparis sepetim={sepetim} uye={uye} ilkIlce={ilce} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} />
+        ) : gorunum.tur === "takip" ? (
+          <Takip />
         ) : urun ? (
-          <UrunDetay key={urun.kod} urun={urun} kart={kart} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj} />
+          <UrunDetay key={urun.kod} urun={urun} kart={kart} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj}
+            onEkle={(secim, tarih, saat) => sepetim.ekle({ urunKodu: urun.kod, secim, tarih, saat })} onSepet={() => ac({ tur: "sepet" })} />
         ) : gorunum.tur === "liste" ? (
           <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
         ) : gorunum.tur === "favoriler" ? (
@@ -201,7 +215,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       <nav className="alt-menu" aria-label="Alt menü">
         {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}
         {sekme("Kategoriler", "liste", gorunum.tur === "kategoriler" || gorunum.tur === "liste", () => ac({ tur: "kategoriler" }))}
-        {sekme("Sepetim", "sepet", false, () => setMesaj("Sepet 6. aşamada açılacak."))}
+        {sekme(sepetim.sepet.length ? `Sepetim (${sepetim.sepet.reduce((t, s) => t + s.adet, 0)})` : "Sepetim", "sepet", gorunum.tur === "sepet" || gorunum.tur === "siparis", () => ac({ tur: "sepet" }))}
         {sekme("Favorilerim", "kalp", gorunum.tur === "favoriler", () => ac({ tur: "favoriler" }))}
         {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => ac({ tur: "hesap" }))}
       </nav>

@@ -7,17 +7,22 @@ import {
   type KapTuru, type Secim,
 } from "../lib/secenekler";
 import Cizim from "./Cicek";
+import TeslimatSecimi from "./TeslimatSecimi";
+import { uygunDilimler } from "../lib/teslimat";
 
 const cizimKabi: Record<KapTuru, Kap> = { buket: "buket", cam: "vazo", plastik: "vazo", beton: "beton", kutu: "kutu" };
 const farkYazisi = (n: number) => (n === 0 ? "" : `${n > 0 ? "+" : "−"}${tl(Math.abs(n))}`);
 
-export default function UrunDetay({ urun, kart, onAna, onMesaj }: {
+export default function UrunDetay({ urun, kart, onAna, onMesaj, onEkle, onSepet }: {
   urun: Urun; kart: (u: Urun) => ReactNode; onAna: () => void; onMesaj: (m: string) => void;
+  onEkle: (s: Secim, tarih: string, saat: string) => void; onSepet: () => void;
 }) {
   const a = ayar(urun);
   const [s, setS] = useState<Secim>(() => ilkSecim(urun));
   const [foto, setFoto] = useState(0);
-  const degistir = (y: Partial<Secim>) => setS({ ...s, ...y });
+  const [zaman, setZaman] = useState({ tarih: "", saat: "" });
+  const [eklendi, setEklendi] = useState(false);
+  const degistir = (y: Partial<Secim>) => { setS({ ...s, ...y }); setEklendi(false); };
 
   const b = bilesenBul(s.bilesen);
   const fiyat = fiyatHesapla(urun, s);
@@ -35,6 +40,13 @@ export default function UrunDetay({ urun, kart, onAna, onMesaj }: {
   const turSec = (t: KapTuru) => {
     const liste = bilesenler.filter((x) => x.tur === t);
     degistir({ bilesen: (liste.find((x) => x.stok > 0) ?? liste[0]).kod });
+  };
+
+  const sepeteEkle = () => {
+    const hata = secimHatasi(urun, s) || (uygunDilimler(zaman.tarih).some((d) => d.kod === zaman.saat) ? "" : "Teslimat günü ve saatini seçin.");
+    if (hata) return onMesaj(hata);
+    onEkle(s, zaman.tarih, zaman.saat);
+    setEklendi(true);
   };
 
   return (
@@ -119,14 +131,22 @@ export default function UrunDetay({ urun, kart, onAna, onMesaj }: {
             )}
           </fieldset>
 
-          <button className="buton sepete" disabled={b.stok <= 0} onClick={() => onMesaj(secimHatasi(urun, s) || "Seçiminiz hazır. Sepet 6. aşamada açılacak.")}>
+          <TeslimatSecimi tarih={zaman.tarih} saat={zaman.saat} onSec={(tarih, saat) => { setZaman({ tarih, saat }); setEklendi(false); }} />
+
+          <button className="buton sepete" disabled={b.stok <= 0} onClick={sepeteEkle}>
             Sepete ekle · {tl(fiyat.satis)}
           </button>
+          {eklendi && (
+            <div className="form-bilgi" role="status">
+              Sepete eklendi.
+              <button type="button" className="ince sepete" onClick={onSepet}>Sepete git</button>
+            </div>
+          )}
 
           <h2>Ürün açıklaması</h2>
           <p>{urun.ad}, siparişinize özel olarak atölyemizde hazırlanır. Çiçekler doğal olduğu için renk ve boyda küçük farklar olabilir.</p>
           <h2>Teslimat bilgisi</h2>
-          <p>Yalnızca Gaziantep içine, kendi kuryemizle teslim edilir. Teslimat günü ve saat aralığı sipariş sırasında seçilecek.</p>
+          <p>Yalnızca Gaziantep içine, kendi kuryemizle teslim edilir. Teslimat gününü ve saat aralığını yukarıdan seçersiniz.</p>
         </div>
       </div>
 
