@@ -1,0 +1,75 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { sb } from "../lib/supabase";
+
+export function Puanlar({ uyeId }: { uyeId: string }) {
+  const [hareket, setHareket] = useState<{ id: number; puan: number; aciklama: string }[]>([]);
+  const [kod, setKod] = useState("");
+  useEffect(() => {
+    sb().from("puan_hareketleri").select("id,puan,aciklama").eq("kullanici_id", uyeId).order("olusturma", { ascending: false }).then(({ data }) => setHareket(data ?? []));
+    sb().from("profiller").select("davet_kodu").eq("id", uyeId).maybeSingle().then(({ data }) => setKod(data?.davet_kodu ?? ""));
+  }, [uyeId]);
+
+  async function davet() {
+    const url = `${window.location.origin}/?davet=${kod}#hesap`;
+    const metin = `Semoza'ya davet kodum: ${kod}`;
+    try {
+      if (navigator.share) await navigator.share({ text: metin, url });
+      else window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, "_blank");
+    } catch { /* vazgeçildi */ }
+  }
+
+  return (
+    <>
+      <h2>Sadakat puanım: {hareket.reduce((t, h) => t + h.puan, 0)}</h2>
+      <p>1 puan = 1 TL. Puanlar sipariş teslim edilince eklenir.</p>
+      {hareket.slice(0, 10).map((h) => <p key={h.id}>{h.puan > 0 ? "+" : ""}{h.puan} · {h.aciklama}</p>)}
+      {kod && (<>
+        <h2>Arkadaşını davet et</h2>
+        <p>Davet kodunuz: <b className="siparis-no">{kod}</b><br />Arkadaşınızın ilk siparişi teslim edilince ikiniz de puan kazanırsınız.</p>
+        <button className="ince" onClick={davet}>Kodu paylaş</button>
+      </>)}
+    </>
+  );
+}
+
+type Gun = { id: number; ad: string; ay: number; gun: number };
+export const kalanGun = (g: { ay: number; gun: number }, an = new Date()) => {
+  const bugun = new Date(an.getFullYear(), an.getMonth(), an.getDate());
+  let t = new Date(an.getFullYear(), g.ay - 1, g.gun);
+  if (t < bugun) t = new Date(an.getFullYear() + 1, g.ay - 1, g.gun);
+  return Math.round((t.getTime() - bugun.getTime()) / 86400_000);
+};
+
+export function OzelGunler({ uyeId }: { uyeId: string }) {
+  const [liste, setListe] = useState<Gun[]>([]);
+  const yukle = () => sb().from("ozel_gunler").select("*").eq("kullanici_id", uyeId).then(({ data }) => setListe(data ?? []));
+  useEffect(() => { yukle(); }, [uyeId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function ekle(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const v = new FormData(form);
+    const [, ay, gun] = String(v.get("tarih")).split("-").map(Number);
+    const { error } = await sb().from("ozel_gunler").insert({ ad: String(v.get("ad")), ay, gun });
+    if (!error) { form.reset(); yukle(); }
+  }
+
+  return (
+    <>
+      <h2>Özel günlerim</h2>
+      {liste.map((g) => (
+        <div className="adres" key={g.id}>
+          <p><b>{g.ad}</b> · {g.gun}.{g.ay} · {kalanGun(g)} gün kaldı</p>
+          <button onClick={async () => { await sb().from("ozel_gunler").delete().eq("id", g.id); yukle(); }}>Sil</button>
+        </div>
+      ))}
+      <form onSubmit={ekle}>
+        <label>Gün adı<input name="ad" placeholder="Annemin doğum günü" maxLength={60} required /></label>
+        <label>Tarih<input name="tarih" type="date" required /></label>
+        <button className="ince">Ekle</button>
+      </form>
+      <p className="kucuk">Yaklaşınca ana sayfada hatırlatırız.</p>
+    </>
+  );
+}

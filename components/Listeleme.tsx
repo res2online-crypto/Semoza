@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { urunler, bolumler, type Urun } from "../lib/veri";
+import { bolumler, type Urun } from "../lib/veri";
+import { useKatalog } from "../lib/katalog";
 import { bosFiltre, fiyatAraliklari, filtrele, kategoriAdi, kategoridekiler, type Filtre, type Siralama } from "../lib/filtre";
 
 const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
@@ -8,6 +9,7 @@ const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
 export default function Listeleme({ etiket, onKategori, onAna, kart }: {
   etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
 }) {
+  const { urunler } = useKatalog();
   const [f, setF] = useState<Filtre>(bosFiltre);
   const [adet, setAdet] = useState(SAYFA);
   const degistir = (y: Partial<Filtre>) => { setF({ ...f, ...y }); setAdet(SAYFA); };

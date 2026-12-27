@@ -2,68 +2,128 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { tl } from "../lib/arama";
-import { dilimYazisi, tarihYazisi } from "../lib/teslimat";
+import { tarihYazisi } from "../lib/teslimat";
+import { useKatalog } from "../lib/katalog";
+import Harita, { type Nokta } from "./Harita";
 
 export const durumAdlari: Record<string, string> = {
-  yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor",
-  hazir: "Hazır", kuryede: "Kuryeye verildi", teslim_edildi: "Teslim edildi", iptal: "İptal edildi",
+  yeni: "Sipariş alındı", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
+  kuryede: "Kuryeye verildi", teslim_edildi: "Teslim edildi", teslim_edilemedi: "Teslim edilemedi", iptal: "İptal edildi",
 };
+const asamalar = ["yeni", "hazirlaniyor", "hazir", "kuryede", "teslim_edildi"];
 
-type Siparis = { no: string; durum: string; toplam: number; kalemler: { ad: string; adet: number; tarih: string; saat: string }[] };
+type Kalem = { ad: string; adet: number; tarih: string; saat_yazi: string; urun_kodu?: string };
+type SiparisBilgi = { no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
 
-const Kart = ({ s }: { s: Siparis }) => (
-  <div className="sepet-satir">
-    <div>
+// Kuş uçuşu mesafeden yaklaşık varış süresi (şehir içi 25 km/sa)
+export function varisDakika(a: Nokta, b: Nokta) {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return Math.round(((12742 * Math.asin(Math.sqrt(h)) * 1.3) / 25) * 60) + 3;
+}
+
+// Sipariş durumu; 10 saniyede bir yenilenir.
+function Durum({ no, telefon }: { no: string; telefon: string }) {
+  const k = useKatalog();
+  const [s, setS] = useState<SiparisBilgi | null>(null);
+  const [hata, setHata] = useState("");
+
+  useEffect(() => {
+    let acik = true;
+    const oku = async () => {
+      const { data, error } = await sb().rpc("siparis_sorgula", { p_no: no, p_telefon: telefon });
+      if (!acik) return;
+      if (error) setHata(hataMesaji(error));
+      else if (!data) setHata("Bu numara ve telefonla sipariş bulunamadı.");
+      else { setS(data as SiparisBilgi); setHata(""); }
+    };
+    oku();
+    const z = setInterval(() => { if (!document.hidden) oku(); }, 10000);
+    return () => { acik = false; clearInterval(z); };
+  }, [no, telefon]);
+
+  if (!s) return <p className="form-bilgi">{hata || "Yükleniyor…"}</p>;
+  const adim = asamalar.indexOf(s.durum === "odeme_onaylandi" ? "yeni" : s.durum);
+  const hedef = s.lat && s.lng ? { lat: s.lat, lng: s.lng } : null;
+  const destek = k.ayar.sirket_telefon;
+  return (
+    <div className="takip">
       <h2>{s.no}</h2>
       <p><b>{durumAdlari[s.durum] ?? s.durum}</b> · {tl(s.toplam)}</p>
-      {s.kalemler.map((k, i) => <p key={i}>{k.ad} × {k.adet} · {tarihYazisi(k.tarih)}, {dilimYazisi(k.saat)}</p>)}
+      {adim >= 0 && <ol className="asamalar">{asamalar.map((a, i) => <li key={a} className={i <= adim ? "gecti" : ""}>{durumAdlari[a]}</li>)}</ol>}
+      {s.durum === "teslim_edilemedi" && <p className="hata">Teslimat yapılamadı{s.sorun ? `: ${s.sorun}` : ""}. Sizinle iletişime geçeceğiz.</p>}
+      {s.durum === "kuryede" && (s.kurye ? (<>
+        <p>{hedef ? `Tahmini varış: yaklaşık ${varisDakika(s.kurye, hedef)} dakika` : "Kuryenin konumu haritada."}<br /><small>Son konum: {new Date(s.kurye.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></p>
+        <Harita hedef={hedef} kurye={s.kurye} />
+      </>) : <p>Kurye yola çıktı; konumu henüz gelmedi.</p>)}
+      {s.kalemler.map((x, i) => <p key={i}>{x.ad} × {x.adet} · {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
+      {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
     </div>
-  </div>
-);
+  );
+}
 
-// Üyenin kendi siparişleri (veritabanı kuralı yalnızca kendisininkileri döndürür).
-export function Siparislerim() {
-  const [liste, setListe] = useState<Siparis[] | null>(null);
+function YorumFormu({ kod, ad }: { kod: string; ad: string }) {
+  const [bilgi, setBilgi] = useState("");
+  async function gonder(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const v = new FormData(e.currentTarget);
+    const { error } = await sb().rpc("yorum_yaz", { p_kod: kod, p_puan: Number(v.get("puan")), p_metin: String(v.get("metin")) });
+    setBilgi(error ? (error.code === "P0001" ? error.message : hataMesaji(error)) : "Teşekkürler. Yorumunuz onaydan sonra yayınlanacak.");
+  }
+  return (
+    <form onSubmit={gonder}>
+      <label>{ad} için puanınız<select name="puan" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} yıldız</option>)}</select></label>
+      <label>Yorumunuz<textarea name="metin" rows={2} maxLength={500} /></label>
+      <button className="ince">Yorumu gönder</button>
+      {bilgi && <p className="form-bilgi">{bilgi}</p>}
+    </form>
+  );
+}
+
+// Üyenin kendi siparişleri
+export function Siparislerim({ uyeId }: { uyeId: string }) {
+  const [liste, setListe] = useState<{ no: string; durum: string; toplam: number; kalemler: Kalem[] }[] | null>(null);
   const [hata, setHata] = useState("");
+  const [acik, setAcik] = useState("");
   useEffect(() => {
-    sb().from("siparisler").select("no,durum,toplam,kalemler:siparis_kalemleri(ad,adet,tarih,saat)").order("olusturma", { ascending: false })
-      .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe((data as Siparis[]) ?? [])));
-  }, []);
+    sb().from("siparisler").select("no,durum,toplam,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
+      .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe(data ?? [])));
+  }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;
   if (!liste) return <p>Yükleniyor…</p>;
-  return liste.length ? <>{liste.map((s) => <Kart key={s.no} s={s} />)}</> : <p>Henüz siparişiniz yok.</p>;
+  if (!liste.length) return <p>Henüz siparişiniz yok.</p>;
+  return <>{liste.map((s) => (
+    <div className="sepet-satir" key={s.no}><div>
+      <h2>{s.no}</h2>
+      <p><b>{durumAdlari[s.durum]}</b> · {tl(s.toplam)}</p>
+      <button onClick={() => setAcik(acik === s.no ? "" : s.no)}>{acik === s.no ? "Kapat" : "Takip et / ayrıntı"}</button>
+      {acik === s.no && (<>
+        <Durum no={s.no} telefon="" />
+        {s.durum === "teslim_edildi" && s.kalemler.map((x, i) => <YorumFormu key={i} kod={x.urun_kodu!} ad={x.ad} />)}
+      </>)}
+    </div></div>
+  ))}</>;
 }
 
 export default function Takip() {
-  const [siparis, setSiparis] = useState<Siparis | null>(null);
+  const [sorgu, setSorgu] = useState<{ no: string; telefon: string } | null>(null);
   const [hata, setHata] = useState("");
-  const [bekliyor, setBekliyor] = useState(false);
-
-  async function ara(e: FormEvent<HTMLFormElement>) {
+  function ara(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const v = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     if (onizlemeMi()) return setHata("Bu önizlemede sipariş takibi çalışmaz.");
-    setBekliyor(true); setHata(""); setSiparis(null);
-    try {
-      const { data, error } = await sb().rpc("siparis_sorgula", { p_no: v.no, p_telefon: v.telefon });
-      if (error) setHata(hataMesaji(error));
-      else if (!data) setHata("Bu numara ve telefonla sipariş bulunamadı.");
-      else setSiparis(data as Siparis);
-    } catch (x) {
-      setHata(hataMesaji(x as Error));
-    } finally { setBekliyor(false); }
+    const v = Object.fromEntries(new FormData(e.currentTarget)) as { no: string; telefon: string };
+    setSorgu(v);
   }
-
   return (
     <section className="kap hesap">
       <h1>Sipariş takibi</h1>
       <form onSubmit={ara}>
         <label>Sipariş numarası<input name="no" autoCapitalize="characters" autoCorrect="off" maxLength={20} required /></label>
         <label>Gönderen telefonu<input name="telefon" type="tel" maxLength={20} required /></label>
-        <button className="buton" disabled={bekliyor}>Sorgula</button>
+        <button className="buton">Sorgula</button>
       </form>
       {hata && <p className="form-bilgi" role="status">{hata}</p>}
-      {siparis && <Kart s={siparis} />}
+      {sorgu && <Durum key={sorgu.no + sorgu.telefon} {...sorgu} />}
     </section>
   );
 }

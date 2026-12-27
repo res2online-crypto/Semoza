@@ -11,12 +11,13 @@ export default function UrunKarti({ urun, favori, onFavori, onSec }: {
     <article className="kart">
       <div className="kart-gorsel">
         <button className="gorsel-dugme" onClick={onSec} aria-label={`${urun.ad} ürününü incele`}>
-          <Cizim kap={urun.kap} renk={urun.renk} />
+          {urun.fotograflar[0] ? <img src={urun.fotograflar[0]} alt="" loading="lazy" /> : <Cizim kap={urun.kap} renk={urun.renk} />}
         </button>
         <button className="favori" onClick={onFavori} aria-pressed={favori} aria-label={`${urun.ad}: favori`}>
           {favori ? "♥" : "♡"}
         </button>
       </div>
+      {urun.stok <= 0 && <p className="stok yok">Tükendi</p>}
       <h3><button onClick={onSec}>{urun.ad}</button></h3>
       <p className="fiyat">
         {oran > 0 && <span className="oran">%{oran}</span>}

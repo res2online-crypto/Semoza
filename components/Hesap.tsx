@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { ilceler } from "../lib/veri";
+import { Puanlar, OzelGunler } from "./Sadakat";
 import { Siparislerim } from "./Takip";
 
 type Mod = "giris" | "uye" | "unuttum";
@@ -53,13 +54,14 @@ export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTak
       <form key={mod} onSubmit={(e) => {
         const v = oku(e);
         if (mod === "giris") calistir(() => sb().auth.signInWithPassword({ email: v.eposta, password: v.sifre }), "");
-        if (mod === "uye") calistir(() => sb().auth.signUp({ email: v.eposta, password: v.sifre, options: { data: { ad_soyad: v.ad, telefon: v.telefon }, emailRedirectTo: window.location.origin } }), "Onay e-postası gönderildi. Bağlantıya dokunduktan sonra giriş yapın.");
+        if (mod === "uye") calistir(() => sb().auth.signUp({ email: v.eposta, password: v.sifre, options: { data: { ad_soyad: v.ad, telefon: v.telefon, davet: v.davet ?? "" }, emailRedirectTo: window.location.origin } }), "Onay e-postası gönderildi. Bağlantıya dokunduktan sonra giriş yapın.");
         if (mod === "unuttum") calistir(() => sb().auth.resetPasswordForEmail(v.eposta, { redirectTo: window.location.origin }), "Bu adresle üyelik varsa şifre yenileme bağlantısı gönderildi.");
       }}>
         {mod === "uye" && (<>
           <label>Ad soyad<input name="ad" autoComplete="name" minLength={2} maxLength={80} required /></label>
           <label>Telefon<input name="telefon" type="tel" autoComplete="tel" minLength={10} maxLength={20} required /></label>
         </>)}
+        {mod === "uye" && <label>Davet kodu (varsa)<input name="davet" maxLength={8} autoCapitalize="characters" defaultValue={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("davet") ?? "" : ""} /></label>}
         <label>E-posta<input name="eposta" type="email" autoComplete="email" required /></label>
         {mod !== "unuttum" && <label>Şifre<input name="sifre" type="password" autoComplete={mod === "uye" ? "new-password" : "current-password"} minLength={mod === "uye" ? 8 : 1} required /></label>}
         <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : baslik}</button>
@@ -85,11 +87,13 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
   const [profil, setProfil] = useState<{ ad_soyad: string; telefon: string } | null>(null);
   const [adresler, setAdresler] = useState<Adres[]>([]);
   const [form, setForm] = useState(false);
+  const [yonetici, setYonetici] = useState(false);
+  useEffect(() => { sb().rpc("yonetici_mi").then(({ data }) => setYonetici(Boolean(data))); }, [uye.id]);
 
   const yukle = async () => {
     const [p, a] = await Promise.all([
-      sb().from("profiller").select("ad_soyad,telefon").maybeSingle(),
-      sb().from("adresler").select("*").order("olusturma"),
+      sb().from("profiller").select("ad_soyad,telefon").eq("id", uye.id).maybeSingle(),
+      sb().from("adresler").select("*").eq("kullanici_id", uye.id).order("olusturma"),
     ]);
     setProfil(p.data ?? { ad_soyad: "", telefon: "" });
     setAdresler((a.data as Adres[]) ?? []);
@@ -102,9 +106,11 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
       <p className="kucuk">{uye.email}</p>
       {mesaj}
 
+      {yonetici && <a className="buton panel-git" href="/#yonetim">Yönetim paneli</a>}
+
       <h2>Bilgilerim</h2>
       {profil && (
-        <form onSubmit={(e) => { const v = oku(e); calistir(() => sb().from("profiller").upsert({ id: uye.id, ad_soyad: v.ad, telefon: v.telefon }), "Bilgileriniz kaydedildi."); }}>
+        <form onSubmit={(e) => { const v = oku(e); calistir(() => sb().from("profiller").update({ ad_soyad: v.ad, telefon: v.telefon }).eq("id", uye.id), "Bilgileriniz kaydedildi."); }}>
           <label>Ad soyad<input name="ad" defaultValue={profil.ad_soyad} maxLength={80} required /></label>
           <label>Telefon<input name="telefon" type="tel" defaultValue={profil.telefon} maxLength={20} required /></label>
           <button className="buton" disabled={bekliyor}>Kaydet</button>
@@ -135,7 +141,10 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
       ) : <button className="ince" onClick={() => setForm(true)}>+ Yeni adres ekle</button>}
 
       <h2>Siparişlerim</h2>
-      <Siparislerim />
+      <Siparislerim uyeId={uye.id} />
+
+      <Puanlar uyeId={uye.id} />
+      <OzelGunler uyeId={uye.id} />
 
       <div className="baglantilar">
         <button onClick={onFavoriler}>Favorilerim</button>

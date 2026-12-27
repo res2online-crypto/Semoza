@@ -1,23 +1,35 @@
 // Sayfa adresleri. Sitede /kategori/gul, telefondaki önizlemede #kategori-gul kullanılır.
-export type Gorunum = { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "urun"; slug: string };
+export type Gorunum =
+  | { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "urun"; slug: string } | { tur: "bilgi"; sayfa: string }
+  | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "yonetim" }
+  | { tur: "kurye"; token: string } | { tur: "yazdir"; no: string };
 
 const onizleme = () => Boolean((window as { __onizleme?: boolean }).__onizleme);
+const basit = ["kategoriler", "favoriler", "hesap", "sepet", "siparis", "takip", "yonetim"] as const;
+const parcali = { kategori: ["liste", "etiket"], urun: ["urun", "slug"], bilgi: ["bilgi", "sayfa"], kurye: ["kurye", "token"], yazdir: ["yazdir", "no"] } as const;
 
 export function adresYaz(g: Gorunum) {
-  const ad = g.tur === "liste" ? `kategori-${g.etiket}` : g.tur === "urun" ? `urun-${g.slug}` : g.tur === "ana" ? "" : g.tur;
-  const yol = g.tur === "liste" ? `/kategori/${g.etiket}` : g.tur === "urun" ? `/urun/${g.slug}` : g.tur === "ana" ? "/" : `/#${g.tur}`;
-  try {
-    window.history.pushState(null, "", onizleme() ? "#" + (ad || "ana") : yol);
-  } catch { /* adres değiştirilemezse sayfa yine çalışır */ }
+  const [ad, yol] =
+    g.tur === "liste" ? [`kategori-${g.etiket}`, `/kategori/${g.etiket}`]
+    : g.tur === "urun" ? [`urun-${g.slug}`, `/urun/${g.slug}`]
+    : g.tur === "bilgi" ? [`bilgi-${g.sayfa}`, `/bilgi/${g.sayfa}`]
+    : g.tur === "ana" ? ["ana", "/"] : [g.tur, `/#${g.tur}`];
+  try { window.history.pushState(null, "", onizleme() ? "#" + ad : yol); } catch { /* adres değiştirilemezse sayfa yine çalışır */ }
 }
+
+const coz = (ad: string, deger: string): Gorunum | null => {
+  const p = parcali[ad as keyof typeof parcali];
+  return p ? ({ tur: p[0], [p[1]]: deger } as unknown as Gorunum) : null;
+};
 
 export function adresOku(): Gorunum {
   const h = window.location.hash.slice(1);
-  const yol = window.location.pathname.match(/^\/kategori\/([\w-]+)/);
-  const etiket = h.startsWith("kategori-") ? h.slice(9) : !onizleme() && !h ? yol?.[1] : undefined;
-  if (etiket) return { tur: "liste", etiket };
-  const urun = h.startsWith("urun-") ? h.slice(5) : !onizleme() && !h ? window.location.pathname.match(/^\/urun\/([\w-]+)/)?.[1] : undefined;
-  if (urun) return { tur: "urun", slug: urun };
-  if (h === "kategoriler" || h === "favoriler" || h === "hesap" || h === "sepet" || h === "siparis" || h === "takip") return { tur: h };
+  if ((basit as readonly string[]).includes(h)) return { tur: h } as Gorunum;
+  const i = h.indexOf("-");
+  if (i > 0) { const g = coz(h.slice(0, i), h.slice(i + 1)); if (g) return g; }
+  if (!onizleme() && !h) {
+    const y = window.location.pathname.match(/^\/(kategori|urun|bilgi)\/([\w-]+)/);
+    if (y) return coz(y[1], y[2])!;
+  }
   return { tur: "ana" };
 }

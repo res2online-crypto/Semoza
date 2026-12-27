@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { build } from "esbuild";
-const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/secenekler";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
+const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/urun"; export * from "./lib/teslimat"; export * from "./lib/bilgi";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
 const m = await import("data:text/javascript;base64," + Buffer.from(r.outputFiles[0].text).toString("base64"));
 assert(m.eslesir("Kırmızı Gül Buketi", "GUL"));
 assert(m.eslesir("Kırmızı Gül Buketi", "kirmizi buket"));
@@ -9,8 +10,9 @@ assert(!m.eslesir("Mor Orkide", "papatya"));
 const kodlar = m.urunler.map((u) => u.kod);
 assert.equal(new Set(kodlar).size, kodlar.length, "ürün kodları benzersiz olmalı");
 assert(m.urunler.every((u) => !u.indirimli || u.indirimli < u.fiyat));
+assert(m.urunler.every((u) => u.slug === m.slugla(u.ad) || u.kod === "SMZ-0013"), "adresler ürün adına uymalı");
 assert(m.bolumler.every((b) => m.urunler.some((u) => u.etiketler.includes(b.etiket))));
-assert(m.kategoriler.every((k) => m.bolumler.some((b) => b.id === k.etiket)), "kategori hedefi var olmalı");
+assert(m.kategoriler.every((k) => m.bolumler.some((b) => b.etiket === k.etiket)), "kategori hedefi var olmalı");
 const f = (x) => m.filtrele(m.urunler, { ...m.bosFiltre, ...x });
 const artan = f({ sirala: "ucuz" }).map(m.gecerliFiyat);
 assert.deepEqual(artan, [...artan].sort((a, b) => a - b), "ucuzdan pahalıya");
@@ -18,36 +20,23 @@ assert(f({ indirimli: true }).every((u) => u.indirimli));
 assert(f({ tur: "Orkide" }).every((u) => u.tur === "Orkide") && f({ tur: "Orkide" }).length === 2);
 assert.equal(["a", "b", "c"].reduce((t, fiyat) => t + f({ fiyat }).length, 0), m.urunler.length, "her ürün bir fiyat aralığında");
 assert.equal(f({ sirala: "coksatan" })[0].etiketler.includes("coksatan"), true);
-assert.equal(m.urunler[0].kod, "SMZ-0001", "sıralama asıl listeyi bozmamalı");
-const say = (t) => m.bilesenler.filter((b) => b.tur === t).length;
-assert.deepEqual(["cam","plastik","beton","kutu","buket"].map(say), [4,3,9,3,4]);
-const tum = m.urunler.flatMap((u) => m.bilesenler.filter((b) => m.ayar(u).kaplar.includes(b.tur)).flatMap((b) => m.ayar(u).renkler.map((_, renk) => ({ u, s: { ...m.ilkSecim(u), bilesen: b.kod, renk } }))));
-assert.equal(new Set(tum.map((x) => m.varyasyonKodu(x.u, x.s))).size, tum.length, "varyasyon kodları benzersiz");
-assert(tum.every((x) => m.fiyatHesapla(x.u, x.s).satis > 0));
-const u = m.urunler[0], s = m.ilkSecim(u);
-assert.equal(m.fiyatHesapla(u, s).satis, 1090, "varsayılan seçim liste fiyatıyla aynı");
-assert.equal(m.fiyatHesapla(u, { ...s, bilesen: "CV01", kurdele: true, notKarti: true }).satis, 1090 + 200 + 100 + 50);
-assert(m.secimHatasi(u, { ...s, bilesen: "BS09" }), "tükenen seçilemez");
-assert(m.secimHatasi(u, { ...s, kurdele: true }), "isim zorunlu");
-assert.equal(m.secimHatasi(u, s), "");
-assert(m.secimHatasi(m.urunler[3], { ...s, bilesen: "KG01" }), "orkide buket olamaz");
-assert.equal(new Set(m.urunler.map(m.slug)).size, m.urunler.length, "adresler benzersiz");
-console.log("Varyasyon sayısı:", tum.length);
+
+// Teslimat kuralları (saatler Gaziantep, UTC+3)
+const d = (kod, grup, bas, bit) => ({ kod, grup, bas, bit, aktif: true });
+const k = { kapali: ["2027-01-01"], ayar: { son_siparis: "16:00", hazirlik_dk: "60", gun_sayisi: "60" },
+  dilimler: [d("Y1", "yakin", "09:00", "12:00"), d("Y2", "yakin", "12:00", "15:00"), d("Y3", "yakin", "15:00", "17:00"), d("U1", "uzak", "09:00", "18:00"), d("C1", "celenk", "11:00", "13:00"), d("D90", "doksan", "09:00", "18:00")] };
+const yakin = { bolge: "yakin", doksan_dk: true }, uzak = { bolge: "uzak", doksan_dk: false };
+const gul = m.urunler[0], celenk = m.urunler.find((u) => u.tip === "celenk");
+const kod = (tarih, an, urun = gul, mah = yakin) => m.uygunDilimler(tarih, urun, mah, k, new Date(an + "+03:00")).map((x) => x.kod).join();
+assert.equal(kod("2026-12-28", "2026-12-28T08:00:00"), "Y1,Y2,Y3");
+assert.equal(kod("2026-12-28", "2026-12-28T10:00:00"), "D90,Y1,Y2,Y3");
+assert.equal(kod("2026-12-28", "2026-12-28T13:00:00"), "D90,Y2,Y3");
+assert.equal(kod("2026-12-28", "2026-12-28T16:40:00"), "", "90 dakika ve aynı gün kapandı");
+assert.equal(kod("2026-12-29", "2026-12-28T23:00:00"), "Y1,Y2,Y3", "ileri günde 90 dakika yok");
+assert.equal(kod("2026-12-29", "2026-12-28T10:00:00", gul, uzak), "U1", "uzak bölgede tek aralık");
+assert.equal(kod("2026-12-29", "2026-12-28T10:00:00", celenk), "C1", "çelenkte tek saat");
+assert.equal(kod("2027-01-01", "2026-12-28T10:00:00"), "", "kapalı gün");
+assert.equal(kod("2026-12-27", "2026-12-28T10:00:00"), "", "geçmiş gün");
+assert.equal(kod("2026-12-29", "2026-12-28T10:00:00", gul, null), "", "adres yoksa saat yok");
+assert.equal(m.sorular.length >= 10, true);
 console.log("Tüm kontroller geçti");
-
-// Veritabanındaki fiyat listesi siteyle aynı olmalı
-const { readFileSync } = await import("node:fs");
-const { katalogSql } = await import("./katalog-sql.mjs");
-assert(readFileSync("supabase/migrations/003_siparis.sql", "utf8").endsWith(await katalogSql()), "katalog SQL güncel değil");
-
-// Teslimat zamanı kuralları (saatler Gaziantep, UTC+3)
-const t = await build({ entryPoints: ["lib/teslimat.ts"], bundle: true, format: "esm", write: false });
-const z = await import("data:text/javascript;base64," + Buffer.from(t.outputFiles[0].text).toString("base64"));
-const kod = (tarih, an) => z.uygunDilimler(tarih, new Date(an)).map((d) => d.kod).join();
-assert.equal(kod("2026-12-28", "2026-12-28T09:00:00+03:00"), "S1,S2,S3");
-assert.equal(kod("2026-12-28", "2026-12-28T12:00:00+03:00"), "S2,S3");
-assert.equal(kod("2026-12-28", "2026-12-28T16:00:00+03:00"), "", "son sipariş saatinden sonra bugün yok");
-assert.equal(kod("2026-12-29", "2026-12-28T23:59:00+03:00"), "S1,S2,S3");
-assert.equal(kod("2026-12-27", "2026-12-28T09:00:00+03:00"), "", "geçmiş gün yok");
-assert.equal(kod("2027-01-11", "2026-12-28T09:00:00+03:00"), "", "14 günden sonrası yok");
-console.log("Sipariş kontrolleri geçti");

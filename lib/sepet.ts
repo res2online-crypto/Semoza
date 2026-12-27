@@ -1,47 +1,49 @@
 "use client";
 import { useEffect, useState } from "react";
-import { urunler } from "./veri";
-import { bilesenler, fiyatHesapla, secimHatasi, type Secim } from "./secenekler";
-import { uygunDilimler } from "./teslimat";
+import { yerelOku, yerelYaz, yeniKimlik } from "./yerel";
+import { fiyati, celenkMi } from "./urun";
+import { uygunDilimler, type Mahalle } from "./teslimat";
+import type { Katalog } from "./katalog";
 
-// Sepet yalnızca müşterinin kendi telefonunda (tarayıcıda) tutulur.
-export type Satir = { id: string; urunKodu: string; secim: Secim; tarih: string; saat: string; adet: number };
+export type Satir = { id: string; urunKodu: string; tarih: string; saat: string; adet: number; hediyeMesaji: string; celenkYazisi: string; gorsel: string; gorselAd: string };
 
-const ANAHTAR = "semoza-sepet-1";
-export const urunuBul = (kod: string) => urunler.find((u) => u.kod === kod);
-const gecerli = (s: Satir) => Boolean(urunuBul(s?.urunKodu) && s.secim && bilesenler.some((b) => b.kod === s.secim.bilesen));
+const ANAHTAR = "semoza-sepet-2";
 
-export const satirTutari = (s: Satir) => fiyatHesapla(urunuBul(s.urunKodu)!, s.secim).satis * s.adet;
-export const sepetToplami = (sepet: Satir[]) => sepet.reduce((t, s) => t + satirTutari(s), 0);
+export const urunu = (k: Katalog, kod: string) => k.urunler.find((u) => u.kod === kod);
+export const satirTutari = (s: Satir, k: Katalog) => { const u = urunu(k, s.urunKodu); return u ? fiyati(u) * s.adet : 0; };
+export const sepetToplami = (sepet: Satir[], k: Katalog) => sepet.reduce((t, s) => t + satirTutari(s, k), 0);
 
-export function satirHatasi(s: Satir): string {
-  const secim = secimHatasi(urunuBul(s.urunKodu)!, s.secim);
-  if (secim) return secim;
-  return uygunDilimler(s.tarih).some((d) => d.kod === s.saat) ? "" : "Seçtiğiniz teslimat zamanı geçti.";
+export function satirHatasi(s: Satir, mahalle: Mahalle | undefined, k: Katalog): string {
+  const u = urunu(k, s.urunKodu);
+  if (!u) return "Bu ürün artık satışta değil.";
+  if (u.stok < s.adet) return u.stok ? `Stokta ${u.stok} adet var.` : "Bu ürün tükendi.";
+  if (!mahalle) return "Teslimat mahallesini seçin.";
+  if (k.hazir && !uygunDilimler(s.tarih, u, mahalle, k).some((d) => d.kod === s.saat)) return "Seçtiğiniz teslimat zamanı bu adres için uygun değil.";
+  if (celenkMi(u) && s.celenkYazisi.trim().length < 2) return "Çelenk yazısı eksik.";
+  if (u.tip === "kisisel" && !s.gorsel) return "Görsel yüklenmemiş.";
+  return "";
 }
 
+// Sepet ve seçilen mahalle yalnızca müşterinin kendi telefonunda tutulur.
 export function useSepet() {
   const [sepet, setSepet] = useState<Satir[]>([]);
+  const [mahalleId, setMahalle] = useState(0);
 
   useEffect(() => {
-    try {
-      const kayit = JSON.parse(localStorage.getItem(ANAHTAR) ?? "[]");
-      if (Array.isArray(kayit)) setSepet(kayit.filter(gecerli));
-    } catch { /* kayıt okunamazsa boş sepetle devam edilir */ }
+    const kayit = yerelOku<Satir[]>(ANAHTAR, []);
+    if (Array.isArray(kayit)) setSepet(kayit.filter((s) => s?.urunKodu && s.tarih));
+    setMahalle(Number(yerelOku("semoza-mahalle", 0)) || 0);
   }, []);
 
-  const degistir = (f: (s: Satir[]) => Satir[]) =>
-    setSepet((eski) => {
-      const yeni = f(eski);
-      try { localStorage.setItem(ANAHTAR, JSON.stringify(yeni)); } catch { /* saklanamazsa sayfa açıkken durur */ }
-      return yeni;
-    });
+  const degistir = (f: (s: Satir[]) => Satir[]) => setSepet((eski) => { const yeni = f(eski); yerelYaz(ANAHTAR, yeni); return yeni; });
 
   return {
-    sepet,
-    ekle: (s: Omit<Satir, "id" | "adet">) => degistir((l) => [...l, { ...s, adet: 1, id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }].slice(-10)),
+    sepet, mahalleId,
+    mahalleSec: (id: number) => { setMahalle(id); yerelYaz("semoza-mahalle", id); },
+    ekle: (s: Omit<Satir, "id" | "adet">) => degistir((l) => [...l, { ...s, adet: 1, id: yeniKimlik() }].slice(-10)),
     sil: (id: string) => degistir((l) => l.filter((x) => x.id !== id)),
     adet: (id: string, adet: number) => degistir((l) => l.map((x) => (x.id === id ? { ...x, adet: Math.min(10, Math.max(1, adet)) } : x))),
     bosalt: () => degistir(() => []),
   };
 }
+export type Sepetim = ReturnType<typeof useSepet>;

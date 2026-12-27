@@ -10,8 +10,9 @@ Gaziantep içi aynı gün teslimatlı çiçek e-ticaret sitesi. Şu an: ana sayf
     npm run yayin      # Cloudflare'a yayınla
     npm run onizleme   # preview/semoza.html
 
-## 6. aşama: sepet ve sipariş
-- Teslimat günü/saati ürün sayfasında seçilir (`lib/teslimat.ts`, saatler örnektir).
-- Üyeliksiz sipariş açık. Fiyat veritabanında yeniden hesaplanır (`supabase/migrations/003_siparis.sql`).
-- Ürün veya fiyat değişirse `node scripts/katalog-sql.mjs` çıktısı veritabanına da uygulanmalıdır.
-- Siparişler deneme olarak kaydedilir; ödeme alınmaz.
+## Özellikler (28 Aralık 2026)
+- Katalog, mahalleler, saat aralıkları, kampanyalar ve ayarlar veritabanından gelir; `/#yonetim` panelinden yönetilir.
+- Teslimat kuralları `lib/teslimat.ts` ile `supabase/migrations/004_tum_ozellikler.sql` içinde aynıdır; biri değişirse diğeri de değişmeli.
+- Kurye sayfası `/#kurye-<gizli>`, not yazdırma `/#yazdir-<sipariş no>`.
+- `lib/veri.ts` yalnızca yedek/örnek listedir.
+- Açık olmayanlar: ödeme, SMS/otomatik WhatsApp/e-posta bildirimi, yapay zekâ destek (ücretli servis gerektirir).

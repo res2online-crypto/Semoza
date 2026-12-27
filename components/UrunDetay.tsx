@@ -1,159 +1,182 @@
 "use client";
-import { useState, type ReactNode } from "react";
-import type { Urun, Kap } from "../lib/veri";
+import { useEffect, useState, type ReactNode } from "react";
+import type { Urun } from "../lib/veri";
 import { tl } from "../lib/arama";
-import {
-  ayar, bilesenler, bilesenBul, turAdlari, ilkSecim, fiyatHesapla, varyasyonKodu, secimHatasi, benzerUrunler, EK_UCRET,
-  type KapTuru, type Secim,
-} from "../lib/secenekler";
-import Cizim from "./Cicek";
-import TeslimatSecimi from "./TeslimatSecimi";
-import { uygunDilimler } from "../lib/teslimat";
+import { benzerUrunler, celenkMi, fiyati } from "../lib/urun";
+import { useKatalog } from "../lib/katalog";
+import { uygunDilimler, gunler, dilimYazisi, bugun } from "../lib/teslimat";
+import type { Sepetim } from "../lib/sepet";
+import { sb, onizlemeMi, hataMesaji } from "../lib/supabase";
+import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
+import Galeri from "./Galeri";
+import KonumSecimi from "./KonumSecimi";
 
-const cizimKabi: Record<KapTuru, Kap> = { buket: "buket", cam: "vazo", plastik: "vazo", beton: "beton", kutu: "kutu" };
-const farkYazisi = (n: number) => (n === 0 ? "" : `${n > 0 ? "+" : "−"}${tl(Math.abs(n))}`);
+type Yorum = { id: number; ad: string; puan: number; metin: string };
+const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
+export const yildiz = (n: number) => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
 
-export default function UrunDetay({ urun, kart, onAna, onMesaj, onEkle, onSepet }: {
-  urun: Urun; kart: (u: Urun) => ReactNode; onAna: () => void; onMesaj: (m: string) => void;
-  onEkle: (s: Secim, tarih: string, saat: string) => void; onSepet: () => void;
+export default function UrunDetay({ urun, sepetim, kart, onAna, onMesaj, onSepet }: {
+  urun: Urun; sepetim: Sepetim; kart: (u: Urun) => ReactNode; onAna: () => void; onMesaj: (m: string) => void; onSepet: () => void;
 }) {
-  const a = ayar(urun);
-  const [s, setS] = useState<Secim>(() => ilkSecim(urun));
-  const [foto, setFoto] = useState(0);
+  const k = useKatalog();
+  const mahalle = k.mahalleler.find((m) => m.id === sepetim.mahalleId);
   const [zaman, setZaman] = useState({ tarih: "", saat: "" });
+  const [hediyeMesaji, setHediye] = useState("");
+  const [celenkYazisi, setCelenk] = useState("");
+  const [gorsel, setGorsel] = useState({ yol: "", ad: "" });
+  const [yukleniyor, setYukleniyor] = useState(false);
   const [eklendi, setEklendi] = useState(false);
-  const degistir = (y: Partial<Secim>) => { setS({ ...s, ...y }); setEklendi(false); };
+  const [telefon, setTelefon] = useState("");
+  const [yorumlar, setYorumlar] = useState<Yorum[]>([]);
+  const [birlikte, setBirlikte] = useState<string[]>([]);
+  const [gorulen, setGorulen] = useState<string[]>([]);
+  // Günler telefonda hesaplanır; önceden hazırlanan sayfada tarih eskimesin.
+  const [hazir, setHazir] = useState(false);
 
-  const b = bilesenBul(s.bilesen);
-  const fiyat = fiyatHesapla(urun, s);
-  const cizim = {
-    kap: urun.kap === "orkide" ? ("orkide" as Kap) : cizimKabi[b.tur],
-    renk: a.renkler[s.renk].renk,
-    govde: b.renk,
-  };
-  const fotolar = [
-    { ad: "Ana görünüm", ek: {} },
-    { ad: "Yakın plan", ek: { yakin: true } },
-    { ad: "Sunum", ek: { sunum: true } },
-  ];
+  useEffect(() => {
+    setHazir(true);
+    const eski = yerelOku<string[]>("semoza-gorulen", []).filter((x) => x !== urun.kod);
+    setGorulen(eski);
+    yerelYaz("semoza-gorulen", [urun.kod, ...eski].slice(0, 8));
+    if (onizlemeMi()) return;
+    sb().from("yorumlar").select("id,ad,puan,metin").eq("urun_kodu", urun.kod).eq("onay", true).order("olusturma", { ascending: false }).limit(20)
+      .then(({ data }) => setYorumlar((data as Yorum[]) ?? []));
+    sb().rpc("birlikte_alinan", { p_kod: urun.kod }).then(({ data }) => setBirlikte((data as string[]) ?? []));
+  }, [urun.kod]);
 
-  const turSec = (t: KapTuru) => {
-    const liste = bilesenler.filter((x) => x.tur === t);
-    degistir({ bilesen: (liste.find((x) => x.stok > 0) ?? liste[0]).kod });
-  };
+  const dilimler = hazir ? uygunDilimler(zaman.tarih, urun, mahalle, k) : [];
+  const gunListesi = hazir && mahalle ? gunler(urun, mahalle, k) : [];
+  const bugunSaatler = hazir && mahalle ? uygunDilimler(bugun(), urun, mahalle, k) : [];
+  const doksan = bugunSaatler.some((d) => d.grup === "doksan");
+  const degisti = () => setEklendi(false);
 
-  const sepeteEkle = () => {
-    const hata = secimHatasi(urun, s) || (uygunDilimler(zaman.tarih).some((d) => d.kod === zaman.saat) ? "" : "Teslimat günü ve saatini seçin.");
+  async function yukle(dosya?: File) {
+    if (!dosya) return;
+    const uz = UZANTI[dosya.type];
+    if (!uz) return onMesaj("Yalnızca fotoğraf yükleyebilirsiniz.");
+    if (dosya.size > 8 * 1024 * 1024) return onMesaj("Fotoğraf en fazla 8 MB olabilir.");
+    if (onizlemeMi()) return onMesaj("Önizlemede görsel yüklenemez.");
+    setYukleniyor(true); degisti();
+    const yol = `${yeniKimlik()}.${uz}`;
+    const { error } = await sb().storage.from("musteri-gorselleri").upload(yol, dosya, { contentType: dosya.type });
+    setYukleniyor(false);
+    if (error) return onMesaj("Görsel yüklenemedi. Tekrar deneyin.");
+    setGorsel({ yol, ad: dosya.name });
+  }
+
+  function ekle() {
+    const hata = !mahalle ? "Teslimat ilçesi ve mahallesini seçin."
+      : !dilimler.some((d) => d.kod === zaman.saat) ? "Teslimat günü ve saatini seçin."
+      : celenkMi(urun) && celenkYazisi.trim().length < 2 ? "Çelenk yazısını girin."
+      : urun.tip === "kisisel" && !gorsel.yol ? "Saksıya basılacak görseli yükleyin." : "";
     if (hata) return onMesaj(hata);
-    onEkle(s, zaman.tarih, zaman.saat);
+    sepetim.ekle({ urunKodu: urun.kod, ...zaman, hediyeMesaji, celenkYazisi: celenkMi(urun) ? celenkYazisi : "", gorsel: gorsel.yol, gorselAd: gorsel.ad });
     setEklendi(true);
-  };
+  }
+
+  async function haberVer() {
+    if (telefon.replace(/\D/g, "").length < 10) return onMesaj("Telefon numaranızı yazın.");
+    if (onizlemeMi()) return onMesaj("Önizlemede kayıt alınmaz.");
+    const { error } = await sb().rpc("stok_haber", { p_kod: urun.kod, p_telefon: telefon });
+    onMesaj(error ? (error.code === "P0001" ? error.message : hataMesaji(error)) : "Kaydedildi. Ürün gelince size haber vereceğiz.");
+  }
+
+  async function paylas() {
+    const veri = { title: urun.ad, url: window.location.href };
+    try {
+      if (navigator.share) await navigator.share(veri);
+      else window.open(`https://wa.me/?text=${encodeURIComponent(`${veri.title} ${veri.url}`)}`, "_blank");
+    } catch { /* müşteri vazgeçti */ }
+  }
+
+  const serit = (baslik: string, liste: Urun[]) => liste.length > 0 && (
+    <section><h2>{baslik}</h2><div className="serit">{liste.map(kart)}</div></section>
+  );
+  const bul = (kodlar: string[]) => kodlar.map((kod) => k.urunler.find((u) => u.kod === kod)).filter(Boolean) as Urun[];
+  const puan = yorumlar.length ? yorumlar.reduce((t, y) => t + y.puan, 0) / yorumlar.length : 0;
 
   return (
     <article className="kap detay">
       <p className="yol"><button onClick={onAna}>Anasayfa</button> › {urun.ad}</p>
-
       <div className="detay-izgara">
-        <div>
-          <div className="buyuk-foto"><Cizim {...cizim} {...fotolar[foto].ek} /></div>
-          <div className="kucuk-fotolar">
-            {fotolar.map((f, i) => (
-              <button key={f.ad} aria-pressed={i === foto} aria-label={f.ad} onClick={() => setFoto(i)}>
-                <Cizim {...cizim} {...f.ek} />
-              </button>
-            ))}
-          </div>
-        </div>
-
+        <Galeri urun={urun} />
         <div>
           <h1>{urun.ad}</h1>
-          <p className="kod">Ürün kodu: {varyasyonKodu(urun, s)}</p>
-          <p className="detay-fiyat">
-            {fiyat.satis < fiyat.liste && <s>{tl(fiyat.liste)}</s>} <strong>{tl(fiyat.satis)}</strong>
-          </p>
-          <p className={b.stok > 0 ? "stok" : "stok yok"}>
-            {b.stok <= 0 ? "Bu sunum tükendi" : b.stok <= 3 ? `Son ${b.stok} adet` : "Hazırlanabilir"}
-          </p>
+          <p className="kod">Ürün kodu: {urun.kod}{puan > 0 && ` · ${yildiz(Math.round(puan))} (${yorumlar.length})`}</p>
+          <p className="detay-fiyat">{urun.indirimli ? <s>{tl(urun.fiyat)}</s> : null} <strong>{tl(fiyati(urun))}</strong></p>
+          <button className="paylas" onClick={paylas}>Paylaş ↗</button>
 
-          {a.kaplar.length > 1 && (
+          {urun.stok <= 0 ? (
             <fieldset>
-              <legend>Sunum şekli</legend>
-              <div className="secenekler">
-                {a.kaplar.map((t) => (
-                  <button key={t} type="button" aria-pressed={b.tur === t} onClick={() => turSec(t)}>{turAdlari[t]}</button>
-                ))}
-              </div>
+              <legend>Bu ürün şu an tükendi</legend>
+              <input type="tel" value={telefon} onChange={(e) => setTelefon(e.target.value)} placeholder="Telefonunuz" aria-label="Telefonunuz" />
+              <button className="buton sepete" onClick={haberVer}>Gelince haber ver</button>
             </fieldset>
-          )}
+          ) : (<>
+            {urun.stok <= 3 && <p className="stok">Son {urun.stok} adet</p>}
 
-          <fieldset>
-            <legend>{turAdlari[b.tur]} seçimi: {b.ad}</legend>
-            <div className="ornekler">
-              {bilesenler.filter((x) => x.tur === b.tur).map((x) => (
-                <button key={x.kod} type="button" aria-pressed={x.kod === b.kod} disabled={x.stok <= 0} onClick={() => degistir({ bilesen: x.kod })}>
-                  <i style={{ background: x.renk }} />
-                  <span>{x.ad}</span>
-                  <small>{x.stok <= 0 ? "Tükendi" : farkYazisi(x.fark - bilesenBul(a.varsayilan).fark) || "Fiyata dahil"}</small>
-                </button>
-              ))}
-            </div>
-          </fieldset>
+            {urun.tip === "kisisel" && (
+              <fieldset>
+                <legend>Saksıya basılacak görsel</legend>
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" onChange={(e) => yukle(e.target.files?.[0])} aria-label="Görsel yükle" />
+                <p className="kucuk">{yukleniyor ? "Yükleniyor…" : gorsel.yol ? `Yüklendi: ${gorsel.ad}` : "Fotoğraf, en fazla 8 MB."}</p>
+              </fieldset>
+            )}
 
-          {a.renkler.length > 1 && (
             <fieldset>
-              <legend>Çiçek rengi</legend>
-              <div className="secenekler">
-                {a.renkler.map((r, i) => (
-                  <button key={r.ad} type="button" aria-pressed={s.renk === i} onClick={() => degistir({ renk: i })}>
-                    <i style={{ background: r.renk }} />{r.ad}
-                  </button>
-                ))}
-              </div>
+              <legend>Teslimat adresi</legend>
+              <KonumSecimi mahalleId={sepetim.mahalleId} onSec={(id) => { sepetim.mahalleSec(id); setZaman({ tarih: "", saat: "" }); degisti(); }} />
             </fieldset>
-          )}
 
-          <fieldset>
-            <legend>Kişiselleştirme</legend>
-            {a.kurdele && (
-              <>
-                <label className="onay"><input type="checkbox" checked={s.kurdele} onChange={(e) => degistir({ kurdele: e.target.checked })} /> İsim yazılı kurdele (+{tl(EK_UCRET.kurdele)})</label>
-                {s.kurdele && <input type="text" maxLength={30} value={s.kurdeleIsim} onChange={(e) => degistir({ kurdeleIsim: e.target.value })} placeholder="Kurdeledeki isim" aria-label="Kurdeledeki isim" />}
-              </>
-            )}
-            {a.notKarti && (
-              <>
-                <label className="onay"><input type="checkbox" checked={s.notKarti} onChange={(e) => degistir({ notKarti: e.target.checked })} /> Özel not kartı (+{tl(EK_UCRET.notKarti)})</label>
-                {s.notKarti && <textarea maxLength={200} rows={2} value={s.notMetni} onChange={(e) => degistir({ notMetni: e.target.value })} placeholder="Kartta yazacak metin" aria-label="Not kartı metni" />}
-              </>
-            )}
-            {a.hediyeMesaji && (
-              <textarea maxLength={250} rows={2} value={s.hediyeMesaji} onChange={(e) => degistir({ hediyeMesaji: e.target.value })} placeholder="Hediye mesajı (ücretsiz, isteğe bağlı)" aria-label="Hediye mesajı" />
-            )}
-          </fieldset>
+            <fieldset disabled={!mahalle}>
+              <legend>Teslimat günü ve saati</legend>
+              <select value={zaman.tarih} onChange={(e) => { setZaman({ tarih: e.target.value, saat: "" }); degisti(); }} aria-label="Teslimat günü">
+                <option value="">{mahalle ? "Gün seçin" : "Önce mahalle seçin"}</option>
+                {gunListesi.map((g) => <option key={g.tarih} value={g.tarih} disabled={!g.uygun}>{g.yazi}{g.uygun ? "" : " (kapalı)"}</option>)}
+              </select>
+              {zaman.tarih && (
+                <div className="secenekler saatler">
+                  {dilimler.map((d) => (
+                    <button key={d.kod} type="button" aria-pressed={zaman.saat === d.kod} onClick={() => { setZaman({ ...zaman, saat: d.kod }); degisti(); }}>
+                      {d.grup === "doksan" ? "⚡ " : ""}{dilimYazisi(d)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {mahalle && hazir && (
+                <ul className="teslimat-bilgi">
+                  <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
+                  {!celenkMi(urun) && <li>{doksan ? "⚡ 90 dakikada teslimat şu an uygun." : "90 dakika teslimat şu an uygun değil."}</li>}
+                  <li>Tahmini teslimat: {zaman.saat && dilimler.find((d) => d.kod === zaman.saat) ? dilimYazisi(dilimler.find((d) => d.kod === zaman.saat)!) : doksan ? "en erken 90 dakika içinde" : bugunSaatler.length ? `bugün ${dilimYazisi(bugunSaatler[0])}` : "seçtiğiniz gün ve saatte"}</li>
+                </ul>
+              )}
+            </fieldset>
 
-          <TeslimatSecimi tarih={zaman.tarih} saat={zaman.saat} onSec={(tarih, saat) => { setZaman({ tarih, saat }); setEklendi(false); }} />
+            <fieldset>
+              <legend>{celenkMi(urun) ? "Çelenk yazısı" : "Hediye mesajı"}</legend>
+              {celenkMi(urun)
+                ? <textarea rows={2} maxLength={120} value={celenkYazisi} onChange={(e) => { setCelenk(e.target.value); degisti(); }} placeholder="Örn. Hayırlı olsun – Yılmaz Ailesi" aria-label="Çelenk yazısı" />
+                : <textarea rows={3} maxLength={250} value={hediyeMesaji} onChange={(e) => { setHediye(e.target.value); degisti(); }} placeholder="Karta basılacak mesaj (ücretsiz, isteğe bağlı)" aria-label="Hediye mesajı" />}
+            </fieldset>
 
-          <button className="buton sepete" disabled={b.stok <= 0} onClick={sepeteEkle}>
-            Sepete ekle · {tl(fiyat.satis)}
-          </button>
-          {eklendi && (
-            <div className="form-bilgi" role="status">
-              Sepete eklendi.
-              <button type="button" className="ince sepete" onClick={onSepet}>Sepete git</button>
-            </div>
-          )}
+            <button className="buton sepete" disabled={yukleniyor} onClick={ekle}>Sepete ekle · {tl(fiyati(urun))}</button>
+            {eklendi && (
+              <div className="form-bilgi" role="status">Sepete eklendi.<button type="button" className="ince sepete" onClick={onSepet}>Sepete git</button></div>
+            )}
+          </>)}
 
           <h2>Ürün açıklaması</h2>
-          <p>{urun.ad}, siparişinize özel olarak atölyemizde hazırlanır. Çiçekler doğal olduğu için renk ve boyda küçük farklar olabilir.</p>
+          <p>{urun.aciklama || `${urun.ad}, siparişinize özel olarak atölyemizde hazırlanır. Çiçekler doğal olduğu için renk ve boyda küçük farklar olabilir.`}</p>
           <h2>Teslimat bilgisi</h2>
-          <p>Yalnızca Gaziantep içine, kendi kuryemizle teslim edilir. Teslimat gününü ve saat aralığını yukarıdan seçersiniz.</p>
+          <p>Yalnızca Gaziantep içine, kendi kuryemizle teslim edilir.</p>
+          <h2>Müşteri yorumları</h2>
+          {yorumlar.length ? yorumlar.map((y) => <p key={y.id}><b>{yildiz(y.puan)} {y.ad}</b><br />{y.metin}</p>)
+            : <p>Henüz yorum yok. Yorumlar yalnızca bu ürün kendisine teslim edilen üyelerden alınır.</p>}
         </div>
       </div>
-
-      <section>
-        <h2>Benzer ürünler</h2>
-        <div className="serit">{benzerUrunler(urun).map(kart)}</div>
-      </section>
+      {serit("Bu ürünü alanlar bunları da aldı", bul(birlikte))}
+      {serit("Benzer ürünler", benzerUrunler(k.urunler, urun))}
+      {serit("Son görüntülediğiniz ürünler", bul(gorulen).slice(0, 6))}
     </article>
   );
 }

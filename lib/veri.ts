@@ -1,33 +1,37 @@
-// Ana sayfadaki tüm içerik bu dosyadadır.
-// 8. aşamada bu bilgiler veritabanından gelecek ve yönetim panelinden değiştirilecek.
-// DİKKAT: Ürünler ve fiyatlar ÖRNEKTİR.
+// Ürünler veritabanından okunur (lib/katalog.ts). Buradaki liste, bağlantı kurulana kadar
+// ve sayfalar önceden hazırlanırken kullanılan ÖRNEK yedektir.
 
-export type Kap = "buket" | "vazo" | "kutu" | "beton" | "orkide";
+export type Kap = "buket" | "vazo" | "kutu" | "beton" | "orkide" | "seramik" | "celenk" | "ferforje";
+export type Tip = "cicek" | "celenk" | "ferforje" | "kisisel";
 
 export type Urun = {
-  kod: string;
-  tur: string; // çiçek türü
-  ad: string;
-  fiyat: number;
-  indirimli?: number;
-  kap: Kap;
-  renk: string; // çiçek rengi
-  etiketler: string[];
+  kod: string; slug: string; ad: string; tur: string; tip: Tip;
+  fiyat: number; indirimli?: number | null; kap: Kap; renk: string; etiketler: string[];
+  aciklama: string; stok: number; aktif: boolean; doksan_dk: boolean; fotograflar: string[]; video: string;
 };
 
+const u = (kod: string, slug: string, ad: string, tur: string, fiyat: number, kap: Kap, renk: string, etiketler: string, ek: Partial<Urun> = {}): Urun => ({
+  kod, slug, ad, tur, tip: "cicek", fiyat, indirimli: null, kap, renk, etiketler: etiketler.split(" "),
+  aciklama: "", stok: 20, aktif: true, doksan_dk: false, fotograflar: [], video: "", ...ek,
+});
+const h = { doksan_dk: true };
+
 export const urunler: Urun[] = [
-  { kod: "SMZ-0001", tur: "Gül", ad: "Kırmızı Gül Buketi", fiyat: 1250, indirimli: 1090, kap: "buket", renk: "#c2233b", etiketler: ["coksatan", "gul"] },
-  { kod: "SMZ-0002", tur: "Gül", ad: "Pembe Gül Buketi", fiyat: 1150, kap: "buket", renk: "#e8799a", etiketler: ["coksatan", "gul"] },
-  { kod: "SMZ-0003", tur: "Gül", ad: "Beyaz Gül Buketi", fiyat: 1150, kap: "buket", renk: "#efe9da", etiketler: ["gul", "yeni"] },
-  { kod: "SMZ-0004", tur: "Orkide", ad: "Çift Dallı Beyaz Orkide", fiyat: 1850, kap: "orkide", renk: "#f1ecf4", etiketler: ["coksatan", "orkide"] },
-  { kod: "SMZ-0005", tur: "Orkide", ad: "Mor Orkide", fiyat: 1650, indirimli: 1490, kap: "orkide", renk: "#9a55a8", etiketler: ["orkide", "yeni"] },
-  { kod: "SMZ-0006", tur: "Lilyum", ad: "Cam Vazoda Lilyum", fiyat: 1350, kap: "vazo", renk: "#f0a24a", etiketler: ["vazo", "yeni"] },
-  { kod: "SMZ-0007", tur: "Papatya", ad: "Cam Vazoda Papatya", fiyat: 890, kap: "vazo", renk: "#fbfaf3", etiketler: ["vazo", "coksatan", "mevsim"] },
-  { kod: "SMZ-0008", tur: "Gül", ad: "Kutuda Kırmızı Güller", fiyat: 1590, kap: "kutu", renk: "#b81f36", etiketler: ["kutu", "kampanya"], indirimli: 1390 },
-  { kod: "SMZ-0009", tur: "Karışık", ad: "Kutuda Pastel Çiçekler", fiyat: 1290, kap: "kutu", renk: "#f2a9b8", etiketler: ["kutu", "yeni"] },
-  { kod: "SMZ-0010", tur: "Karışık", ad: "Beton Saksıda Aranjman", fiyat: 1450, kap: "beton", renk: "#e8643c", etiketler: ["tasarim", "coksatan"] },
-  { kod: "SMZ-0011", tur: "Karışık", ad: "Semoza İmza Aranjmanı", fiyat: 1950, kap: "beton", renk: "#d98cb3", etiketler: ["tasarim", "yeni"] },
-  { kod: "SMZ-0012", tur: "Karışık", ad: "Kış Mevsimi Buketi", fiyat: 990, indirimli: 890, kap: "buket", renk: "#a8283f", etiketler: ["mevsim", "kampanya"] },
+  u("SMZ-0001", "kirmizi-gul-buketi", "Kırmızı Gül Buketi", "Gül", 1250, "buket", "#c2233b", "coksatan gul", { ...h, indirimli: 1090 }),
+  u("SMZ-0002", "pembe-gul-buketi", "Pembe Gül Buketi", "Gül", 1150, "buket", "#e8799a", "coksatan gul", h),
+  u("SMZ-0003", "beyaz-gul-buketi", "Beyaz Gül Buketi", "Gül", 1150, "buket", "#efe9da", "gul yeni", h),
+  u("SMZ-0004", "cift-dalli-beyaz-orkide", "Çift Dallı Beyaz Orkide", "Orkide", 1850, "orkide", "#f1ecf4", "coksatan orkide", h),
+  u("SMZ-0005", "mor-orkide", "Mor Orkide", "Orkide", 1650, "orkide", "#9a55a8", "orkide yeni", { ...h, indirimli: 1490 }),
+  u("SMZ-0006", "cam-vazoda-lilyum", "Cam Vazoda Lilyum", "Lilyum", 1350, "vazo", "#f0a24a", "vazo yeni"),
+  u("SMZ-0007", "cam-vazoda-papatya", "Cam Vazoda Papatya", "Papatya", 890, "vazo", "#fbfaf3", "vazo coksatan mevsim", h),
+  u("SMZ-0008", "kutuda-kirmizi-guller", "Kutuda Kırmızı Güller", "Gül", 1590, "kutu", "#b81f36", "kutu kampanya", { indirimli: 1390 }),
+  u("SMZ-0009", "kutuda-pastel-cicekler", "Kutuda Pastel Çiçekler", "Karışık", 1290, "kutu", "#f2a9b8", "kutu yeni"),
+  u("SMZ-0010", "beton-saksida-aranjman", "Beton Saksıda Aranjman", "Karışık", 1450, "beton", "#e8643c", "tasarim coksatan"),
+  u("SMZ-0011", "semoza-imza-aranjmani", "Semoza İmza Aranjmanı", "Karışık", 1950, "beton", "#d98cb3", "tasarim yeni"),
+  u("SMZ-0012", "kis-mevsimi-buketi", "Kış Mevsimi Buketi", "Karışık", 990, "buket", "#a8283f", "mevsim kampanya", { ...h, indirimli: 890 }),
+  u("SMZ-0013", "kisiye-ozel-seramik-saksi", "Kişiye Özel Beyaz Seramik Saksı", "Karışık", 1350, "seramik", "#e8799a", "tasarim yeni", { tip: "kisisel" }),
+  u("SMZ-0014", "acilis-celengi", "Açılış Çelengi", "Karışık", 2500, "celenk", "#c2233b", "celenk", { tip: "celenk" }),
+  u("SMZ-0015", "ferforje-aranjman", "Ferforje Aranjman", "Karışık", 3200, "ferforje", "#efe9da", "celenk", { tip: "ferforje" }),
 ];
 
 export const kategoriler = [
@@ -36,6 +40,7 @@ export const kategoriler = [
   { ad: "Vazoda", etiket: "vazo", kap: "vazo" as Kap, renk: "#f0a24a" },
   { ad: "Kutuda", etiket: "kutu", kap: "kutu" as Kap, renk: "#f2a9b8" },
   { ad: "Aranjman", etiket: "tasarim", kap: "beton" as Kap, renk: "#e8643c" },
+  { ad: "Çelenk", etiket: "celenk", kap: "celenk" as Kap, renk: "#c2233b" },
   { ad: "Mevsim", etiket: "mevsim", kap: "vazo" as Kap, renk: "#fbfaf3" },
 ];
 
@@ -47,10 +52,9 @@ export const bolumler = [
   { id: "orkide", baslik: "Orkideler", etiket: "orkide" },
   { id: "vazo", baslik: "Vazoda çiçekler", etiket: "vazo" },
   { id: "kutu", baslik: "Kutuda çiçekler", etiket: "kutu" },
+  { id: "celenk", baslik: "Çelenk ve ferforje", etiket: "celenk" },
   { id: "mevsim", baslik: "Sezonluk ürünler", etiket: "mevsim" },
   { id: "kampanya", baslik: "Kampanyalar", etiket: "kampanya" },
 ];
 
 export const ilceler = ["Şahinbey", "Şehitkamil", "Oğuzeli", "Nizip", "İslahiye", "Nurdağı", "Araban", "Yavuzeli", "Karkamış"];
-// Teslimat bölgeleri 7. aşamada yönetim panelinden belirlenecek.
-export const aktifIlceler = ["Şahinbey", "Şehitkamil"];

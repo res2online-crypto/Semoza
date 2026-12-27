@@ -1,32 +1,32 @@
 "use client";
-import type { Urun, Kap } from "../lib/veri";
+import type { Urun } from "../lib/veri";
 import { tl } from "../lib/arama";
-import { ayar, bilesenBul, varyasyonKodu } from "../lib/secenekler";
-import { satirHatasi, satirTutari, sepetToplami, urunuBul, type Satir, type useSepet } from "../lib/sepet";
+import { useKatalog } from "../lib/katalog";
+import { satirHatasi, satirTutari, sepetToplami, urunu, type Satir, type Sepetim } from "../lib/sepet";
 import { dilimYazisi, tarihYazisi } from "../lib/teslimat";
+import KonumSecimi from "./KonumSecimi";
 import Cizim from "./Cicek";
 
-const cizimKabi: Record<string, Kap> = { buket: "buket", cam: "vazo", plastik: "vazo", beton: "beton", kutu: "kutu" };
-
 export function SatirOzeti({ s }: { s: Satir }) {
-  const u = urunuBul(s.urunKodu)!;
-  const b = bilesenBul(s.secim.bilesen);
+  const k = useKatalog();
+  const d = k.dilimler.find((x) => x.kod === s.saat);
   return (
     <>
-      <p>{b.ad}{ayar(u).renkler.length > 1 ? ` · ${ayar(u).renkler[s.secim.renk].ad}` : ""} · {varyasyonKodu(u, s.secim)}</p>
-      {s.secim.kurdele && <p>Kurdele: {s.secim.kurdeleIsim}</p>}
-      {s.secim.notKarti && <p>Not kartı: {s.secim.notMetni}</p>}
-      {s.secim.hediyeMesaji && <p>Hediye mesajı: {s.secim.hediyeMesaji}</p>}
-      <p><b>Teslimat:</b> {tarihYazisi(s.tarih)}, {dilimYazisi(s.saat)}</p>
+      <p><b>Teslimat:</b> {tarihYazisi(s.tarih)}{d && `, ${dilimYazisi(d)}`}</p>
+      {s.celenkYazisi && <p>Çelenk yazısı: {s.celenkYazisi}</p>}
+      {s.hediyeMesaji && <p>Hediye mesajı: {s.hediyeMesaji}</p>}
+      {s.gorselAd && <p>Görsel: {s.gorselAd}</p>}
     </>
   );
 }
 
-export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun }: {
-  sepetim: ReturnType<typeof useSepet>; onOde: () => void; onTakip: () => void; onAlisveris: () => void; onUrun: (u: Urun) => void;
+export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra }: {
+  sepetim: Sepetim; onOde: () => void; onTakip: () => void; onAlisveris: () => void; onUrun: (u: Urun) => void; onSonra: (kod: string) => void;
 }) {
+  const k = useKatalog();
   const { sepet } = sepetim;
-  const sorunlu = sepet.some((s) => satirHatasi(s));
+  const mahalle = k.mahalleler.find((m) => m.id === sepetim.mahalleId);
+  const sorunlu = sepet.some((s) => satirHatasi(s, mahalle, k));
 
   return (
     <section className="kap hesap">
@@ -35,32 +35,33 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun }: 
         <p>Sepetiniz boş.</p>
         <button className="buton sepete" onClick={onAlisveris}>Çiçeklere göz at</button>
       </>)}
+      {sepet.length > 0 && (<><h2>Teslimat mahallesi</h2><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></>)}
 
       {sepet.map((s) => {
-        const u = urunuBul(s.urunKodu)!;
-        const b = bilesenBul(s.secim.bilesen);
-        const hata = satirHatasi(s);
+        const u = urunu(k, s.urunKodu);
+        const hata = satirHatasi(s, mahalle, k);
         return (
           <div className="sepet-satir" key={s.id}>
-            <Cizim kap={u.kap === "orkide" ? "orkide" : cizimKabi[b.tur]} renk={ayar(u).renkler[s.secim.renk].renk} govde={b.renk} />
+            {u && (u.fotograflar[0] ? <img src={u.fotograflar[0]} alt="" /> : <Cizim kap={u.kap} renk={u.renk} />)}
             <div>
-              <h2>{u.ad}</h2>
+              <h2>{u?.ad ?? s.urunKodu}</h2>
               <SatirOzeti s={s} />
-              {hata && <p className="hata">{hata} <button onClick={() => { sepetim.sil(s.id); onUrun(u); }}>Yeniden seç</button></p>}
+              {hata && <p className="hata">{hata} {u && mahalle && <button onClick={() => { sepetim.sil(s.id); onUrun(u); }}>Yeniden seç</button>}</p>}
               <div className="adet">
                 <button aria-label="Azalt" disabled={s.adet <= 1} onClick={() => sepetim.adet(s.id, s.adet - 1)}>−</button>
                 <span>{s.adet} adet</span>
                 <button aria-label="Artır" disabled={s.adet >= 10} onClick={() => sepetim.adet(s.id, s.adet + 1)}>+</button>
-                <button onClick={() => sepetim.sil(s.id)}>Sil</button>
               </div>
-              <p><b>{tl(satirTutari(s))}</b></p>
+              <p><button onClick={() => sepetim.sil(s.id)}>Sil</button> · <button onClick={() => { onSonra(s.urunKodu); sepetim.sil(s.id); }}>Sonraya kaydet</button></p>
+              <p><b>{tl(satirTutari(s, k))}</b></p>
             </div>
           </div>
         );
       })}
 
       {sepet.length > 0 && (<>
-        <p className="toplam"><span>Toplam</span><strong>{tl(sepetToplami(sepet))}</strong></p>
+        <p className="toplam"><span>Ara toplam</span><strong>{tl(sepetToplami(sepet, k))}</strong></p>
+        <p className="kucuk">Kupon ve puan bir sonraki adımda uygulanır.</p>
         <button className="buton sepete" disabled={sorunlu} onClick={onOde}>Siparişi tamamla</button>
       </>)}
       <button className="ince sepete" onClick={onTakip}>Sipariş takibi</button>
