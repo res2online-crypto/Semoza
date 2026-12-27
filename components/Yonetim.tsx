@@ -6,6 +6,7 @@ import { slugla } from "../lib/urun";
 import { bugun, tarihYazisi } from "../lib/teslimat";
 import { bolumler, ilceler } from "../lib/veri";
 import { durumAdlari } from "./Takip";
+import { fotografKucult } from "../lib/kucult";
 
 type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Sonuc = PromiseLike<{ error: { message: string } | null }>;
@@ -163,6 +164,7 @@ function Urunler({ yap }: { yap: Yap }) {
 
   async function dosyaYukle(u: Satir, dosya?: File) {
     if (!dosya) return;
+    if (dosya.type.startsWith("image/")) dosya = await fotografKucult(dosya);
     const uz = (dosya.name.split(".").pop() || "jpg").toLowerCase();
     const yol = `${u.kod}/${Date.now()}.${uz}`;
     const { error } = await sb().storage.from("urun-gorselleri").upload(yol, dosya, { contentType: dosya.type });
