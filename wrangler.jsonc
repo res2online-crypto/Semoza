@@ -1,0 +1,6 @@
+{
+  // Cloudflare yayın ayarı. "name", Cloudflare'daki proje adıyla aynı olmalı.
+  "name": "semoza",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+}

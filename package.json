@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "test": "node scripts/test.mjs",
-    "onizleme": "node scripts/onizleme.mjs"
+    "onizleme": "node scripts/onizleme.mjs",
+    "yayin": "wrangler deploy"
   },
   "keywords": [],
   "author": "",
@@ -23,7 +23,11 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
 }
