@@ -39,7 +39,7 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
         </div>
       )}
       {kartlar}
-      {afis("dogum", "Kutlama", ayar.dogum_baslik, (ayar.dogum_dugme || "").toLocaleUpperCase("tr"), ayar.dogum_kategori, "", "buket", "#f6c9d3", "lila")}
+      {afis("dogum", "Kutlama", ayar.dogum_baslik, (ayar.dogum_dugme || "").toLocaleUpperCase("tr"), ayar.dogum_kategori, ayar.dogum_gorsel, "buket", "#f6c9d3", "lila")}
     </div>
   );
 }

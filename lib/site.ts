@@ -45,6 +45,7 @@ export const siteVarsayilan: Record<string, string> = {
   "dogum_baslik": "Doğum Günü Çiçekleri",
   "dogum_dugme": "Bugün Gönder",
   "dogum_kategori": "coksatan",
+  "dogum_gorsel": "",
   "hakkinda_baslik": "Semoza hakkında",
   "hakkinda_metin": "Semoza, Gaziantep merkezli bir çiçek işletmesidir. Aranjmanlarımızı kendimiz hazırlar, Şahinbey’den yola çıkarak kendi teslimat ekibimizle ulaştırırız.",
   "alt_yazi": "Semoza · Yalnızca Gaziantep içine teslimat."

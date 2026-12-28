@@ -93,7 +93,7 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   const gruplar: [string, Alan[]][] = [
     ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"]]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
-    ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"]]],
+    ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"]]],
     ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
   ];
   return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;

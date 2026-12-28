@@ -501,6 +501,11 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .vitrin-afis .resim svg{width:100%;height:100%;max-height:200px}
 .vitrin-afis .resim.foto img{width:100%;height:100%;object-fit:cover}
 .vitrin-afis:nth-of-type(even) .resim{order:-1}
+.vitrin-afis .resim.foto{flex-basis:45%;position:relative;overflow:hidden;border-radius:50% 0 0 50%;border-left:5px solid var(--halka)}
+.vitrin-afis .resim.foto img{position:absolute;inset:0}
+.vitrin-afis:nth-of-type(even) .resim.foto{border-radius:0 50% 50% 0;border-left:0;border-right:5px solid var(--halka)}
+@media(max-width:599px){.vitrin>.vitrin-afis:first-child strong{font-size:1.12rem}.vitrin-afis .yazi{padding:14px 6px}}
+.vitrin-afis.pembe{--halka:#e77b9c}.vitrin-afis.yesil{--halka:#8cbf6a}.vitrin-afis.seftali{--halka:#eda168}.vitrin-afis.lila{--halka:#b08bd6}
 .vitrin-kisayol{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vitrin-kisayol button{display:flex;align-items:center;gap:10px;min-height:66px;padding:8px 10px;border-radius:14px;text-align:left;border:1px solid rgba(0,0,0,.07)}
 .vitrin-kisayol .yesil{background:var(--yesil-acik)}
