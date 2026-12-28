@@ -631,3 +631,5 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
   .yp-tablo tbody td:nth-child(10){display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--cizgi);padding-top:8px}
   .yp-tablo tbody td:nth-child(10) .yp-dugme{margin:0;min-height:42px}
 }
+.logo-marka{height:38px;width:auto;max-width:220px}
+.onay-marka .logo-marka{height:32px}

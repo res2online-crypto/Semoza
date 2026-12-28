@@ -1,9 +1,7 @@
 #acilis{display:none}
 html.acilis #acilis{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 40%,#22ad66,#13854b 60%,#0a5732);animation:ac-kapan .5s 2.3s forwards}
-#acilis svg{overflow:visible}
-.ac-halka{fill:none;stroke:rgba(255,255,255,.35);stroke-width:.25;stroke-dasharray:103;stroke-dashoffset:103;transform:rotate(-90deg);transform-origin:17px 17px;animation:ac-ciz 1.1s .1s ease-out forwards}
-.ac-sol{fill:#fff;transform-origin:17px 31px;transform:scale(0) rotate(-35deg);animation:ac-buyu .8s .15s cubic-bezier(.2,1.4,.4,1) forwards}
-.ac-sag{fill:#a9dcbd;transform-origin:19px 29px;transform:scale(0) rotate(35deg);animation:ac-buyu .8s .4s cubic-bezier(.2,1.4,.4,1) forwards}
+.ac-amblem{display:grid;place-items:center;width:172px;height:172px;border-radius:50%;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.18);transform:scale(0);animation:ac-buyu .7s .1s cubic-bezier(.2,1.4,.4,1) forwards}
+.ac-amblem img{width:126px;height:126px;transform:rotate(-160deg) scale(.2);animation:ac-buyu 1.1s .25s cubic-bezier(.2,1.2,.4,1) forwards}
 .ac-ad{font-size:2.8rem;font-weight:700;letter-spacing:.02em;margin:22px 0 4px}
 .ac-ad span{display:inline-block;opacity:0;transform:translateY(18px);animation:ac-gel .45s ease-out forwards}
 .ac-alt{margin:0;opacity:0;animation:ac-gel .6s 1.35s ease-out forwards;font-size:1rem}
