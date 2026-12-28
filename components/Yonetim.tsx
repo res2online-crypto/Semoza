@@ -473,7 +473,7 @@ function Saatler({ yap }: { yap: Yap }) {
 
 const ayarAdlari: Record<string, string> = {
   son_siparis: "Aynı gün son sipariş saati (SS:DD)", hazirlik_dk: "Hazırlık süresi (dakika)", gun_sayisi: "Kaç gün ileriye sipariş", gunluk_kapasite: "Günlük sipariş kapasitesi",
-  stok_esik: "Stok uyarısı: kaç adet ve altında", puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı", kampanya_yazi: "Kategori sayfası kampanya yazısı", kampanya_kodu: "Kampanya kupon kodu (boşsa şerit görünmez)",
+  dogum_yuzde: "Doğum günü indirimi (%), 0 = kapalı", dogum_gecerlilik_gun: "Doğum günü kuponu kaç gün geçerli", dogum_bekleme_gun: "Doğum günü kaydından kaç gün sonra indirim hak edilir", stok_esik: "Stok uyarısı: kaç adet ve altında", puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı", kampanya_yazi: "Kategori sayfası kampanya yazısı", kampanya_kodu: "Kampanya kupon kodu (boşsa şerit görünmez)",
 };
 
 function Ayarlar({ yap }: { yap: Yap }) {

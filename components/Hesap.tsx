@@ -6,6 +6,7 @@ import { ilceler } from "../lib/veri";
 import { Puanlar, OzelGunler } from "./Sadakat";
 import { Siparislerim, Degerlendirmeler } from "./Takip";
 import Ikon from "./Ikon";
+import DogumGunu from "./DogumGunu";
 
 type Mod = "giris" | "uye" | "unuttum";
 const oku = (e: FormEvent<HTMLFormElement>) => {
@@ -132,7 +133,7 @@ function Panel({ uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
           <button className="buton" disabled={bekliyor}>Kaydet</button>
         </form>
       )}
-
+      <DogumGunu uyeId={uye.id} />
       </>)}
       {bolum === "adres" && (<>
       {adresler.map((a) => (

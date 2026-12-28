@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Urun } from "../lib/veri";
 import { benzerUrunler } from "../lib/urun";
+import { tarihYazisi } from "../lib/teslimat";
 import { yerelOku } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
@@ -33,6 +34,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
   const [sepetNotuKapali, setSepetNotuKapali] = useState(false);
+  const [dogum, setDogum] = useState<{ yuzde: number; bitis: string } | null>(null);
   const [gorulen, setGorulen] = useState<string[]>([]);
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -90,6 +92,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       const g = (data ?? []).map((x) => ({ ad: x.ad as string, kalan: kalanGun(x) })).filter((x) => x.kalan <= 14).sort((a, b) => a.kalan - b.kalan)[0];
       setHatirlatma(g ? `${g.ad}: ${g.kalan ? `${g.kalan} gün kaldı` : "bugün"}` : "");
     });
+  }, [uyeId, gorunum.tur]);
+
+  // Doğum günüyse kupon sunucuda tanımlanır; sipariş adımında kendiliğinden uygulanır.
+  useEffect(() => {
+    setDogum(null);
+    if (!uyeId || onizlemeMi()) return;
+    sb().rpc("dogum_kuponu").then(({ data }) => setDogum(data as { yuzde: number; bitis: string } | null));
   }, [uyeId, gorunum.tur]);
 
   async function abone(e: FormEvent<HTMLFormElement>) {
@@ -192,6 +201,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <button aria-label="Hatırlatmayı kapat" onClick={() => setSepetNotuKapali(true)}>✕</button>
           </div></div>
         )}
+        {dogum && gorunum.tur === "ana" && <p className="kap form-bilgi">🎂 Doğum gününüz kutlu olsun! %{dogum.yuzde} indirim hesabınıza tanımlandı; {tarihYazisi(dogum.bitis)} gününe kadar siparişte kendiliğinden uygulanır.</p>}
         {hatirlatma && gorunum.tur === "ana" && <p className="kap form-bilgi">🎁 {hatirlatma}. Teslimatı şimdiden planlayabilirsiniz.</p>}
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
