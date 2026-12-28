@@ -174,7 +174,7 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
         {satir("Favori Ürünlerim", "kalp", onFavoriler)}
         {satir("Yardım ve Destek", "yardim", onYardim)}
         {yonetici && satir("Yönetim Paneli", "panel", () => { window.location.href = "/#yonetim"; })}
-        {satir("Çıkış Yap", "cikis", () => { calistir(async () => { await bildirimKapat(); const s = await sb().auth.signOut(); bildirimYenile("magaza").catch(() => {}); return s; }, ""); })}
+        {satir("Çıkış Yap", "cikis", () => { calistir(async () => { await bildirimKapat(); const s = await sb().auth.signOut({ scope: "local" }); bildirimYenile("magaza").catch(() => {}); return s; }, ""); })}
       </ul>
       <BildirimAyari uygulama="magaza" />
     </section>

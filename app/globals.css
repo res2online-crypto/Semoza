@@ -443,7 +443,7 @@ main.gecis{animation:sayfa-gecis .28s ease-out}
 .sepet-hatirlatma button:first-child{flex:1;text-align:left}
 .sepet-hatirlatma button:last-child{flex:0 0 44px}
 
-.rapor-kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.rapor-kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
 .rapor-kutular .kutu-bilgi{margin:0}
 .rapor-kaydir{overflow-x:auto}
 table.rapor{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:16px}
@@ -687,3 +687,38 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .sip-dugmeler a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:78px;background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);color:var(--yesil);font-weight:700;font-size:.8rem;text-decoration:none;padding:6px}
 .sip-dugmeler i{font-style:normal;font-size:1.5rem}
 .sip-diger:empty{display:none}
+
+.oturum-bekle{padding-top:40px;text-align:center}
+/* Kurye cep modu: ekran açık ama siyah, yanlışlıkla dokunmaya karşı basılı tutarak çıkılır */
+.ku-cep-ac{margin-top:10px;width:100%}
+.ku-cep{position:fixed;inset:0;z-index:999;width:100%;height:100dvh;background:#000;color:#3d5c4a;display:grid;place-items:center;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-weight:700}
+.ku-cep small{font-weight:400}
+/* Bütün liste ve kayıt satırları kart görünümünde (yönetim, kurumsal, müşteri) */
+.panel-satir{border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:14px;margin-top:12px;border-left:5px solid var(--yesil);overflow-wrap:anywhere}
+.panel-satir>p:first-child>b:first-child,.panel-satir>b:first-child{display:inline-block;font-size:1.06rem;margin-bottom:4px}
+.panel-satir>p{margin:6px 0;line-height:1.6}
+details.panel-satir{border-left-width:1px;padding:8px 14px}
+details.panel-satir>summary{gap:10px;list-style:none;justify-content:space-between}
+details.panel-satir>summary::-webkit-details-marker{display:none}
+details.panel-satir>summary::after{content:"›";display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:10px;background:var(--yesil-acik);color:var(--yesil);font-size:1.3rem;margin-left:auto}
+details.panel-satir[open]>summary::after{transform:rotate(90deg)}
+details.panel-satir[open]>summary{border-bottom:1px solid var(--cizgi);margin-bottom:10px;padding-bottom:8px}
+.panel-satir a[href^="tel:"]{display:inline-block;background:var(--yesil-acik);color:var(--yesil);border-radius:99px;padding:2px 12px;font-weight:700;text-decoration:none}
+.panel-satir form{display:grid;gap:8px;margin-top:8px}
+.panel-satir .dugmeler{display:flex;flex-wrap:wrap;gap:8px}
+.panel-satir .dugmeler>*{flex:1 1 140px;justify-content:center;text-align:center}
+.panel-satir.kisi{display:flex;align-items:center;gap:12px}
+.kisi-harf{flex:0 0 44px;height:44px;border-radius:50%;background:var(--yesil-acik);color:var(--yesil);display:grid;place-items:center;font-weight:700;font-size:1.2rem}
+.panel-satir .rozet{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:99px;background:#fdf0d5;color:#7a5200;font-size:.8rem;font-weight:700}
+.panel-satir .rozet.yayinda{background:var(--yesil-acik);color:var(--yesil)}
+.panel-satir .yildiz{color:#e8a200;font-size:1.1rem;letter-spacing:2px}
+.panel-satir .alinti{background:#f4f7f5;border-radius:12px;padding:10px 12px}
+.yp h3{margin:18px 0 6px}
+/* Müşteri: takip, bilgi ve destek sayfaları kart görünümünde */
+.takip{margin-top:16px}
+.takip>p,.bilgi>div,.bilgi>details,.hesap>form{background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:14px;margin-top:12px}
+.takip>p.form-bilgi{background:var(--yesil-acik)}
+.bilgi>div>h2{margin:0 0 6px;font-size:1.1rem;color:var(--yesil)}
+.bilgi>div>p{margin:0}
+.takip-kalem{border-left:5px solid var(--yesil)!important;line-height:1.7}
+.takip .asamalar{background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:12px 16px}

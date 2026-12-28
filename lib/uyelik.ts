@@ -8,12 +8,14 @@ import { sb, onizlemeMi } from "./supabase";
 export function useUyelik(onSifreYenile: () => void, onHata: (m: string) => void) {
   const [uye, setUye] = useState<User | null>(null);
   const [yenileme, setYenileme] = useState(false);
+  const [oturumHazir, setOturumHazir] = useState(false);
   const [favoriler, setFavoriler] = useState<string[]>([]);
 
   useEffect(() => {
     if (onizlemeMi()) return;
     const { data } = sb().auth.onAuthStateChange((olay, oturum) => {
       setUye(oturum?.user ?? null);
+      setOturumHazir(true);
       if (olay === "PASSWORD_RECOVERY") { setYenileme(true); onSifreYenile(); }
       if (olay === "SIGNED_OUT") setFavoriler([]);
     });
@@ -41,5 +43,5 @@ export function useUyelik(onSifreYenile: () => void, onHata: (m: string) => void
     if (error) { uygula(vardi); onHata("Favori kaydedilemedi."); }
   }
 
-  return { uye, yenileme, yenilemeBitti: () => setYenileme(false), favoriler, favoriDegistir };
+  return { uye, oturumHazir, yenileme, yenilemeBitti: () => setYenileme(false), favoriler, favoriDegistir };
 }

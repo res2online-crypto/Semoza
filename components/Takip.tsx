@@ -60,7 +60,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
         <p>{hedef ? `Tahmini varış: yaklaşık ${varisDakika(s.kurye, hedef)} dakika` : "Kuryenin konumu haritada."}<br /><small>Son konum: {new Date(s.kurye.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></p>
         <Harita hedef={hedef} kurye={s.kurye} />
       </>) : <p>Kurye yola çıktı; konumu henüz gelmedi.</p>)}
-      {s.kalemler.map((x, i) => <p key={i}>{x.ad} × {x.adet} · {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
+      {s.kalemler.map((x, i) => <p className="takip-kalem" key={i}><b>{x.ad} × {x.adet}</b><br />📅 {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
       {k.ayar.sirket_whatsapp && <p><a className="ince" href={`https://wa.me/${k.ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(`Merhaba, ${s.no} numaralı siparişimin durumunu öğrenmek istiyorum.`)}`} target="_blank" rel="noreferrer">WhatsApp'tan sorun</a></p>}
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
     </div>

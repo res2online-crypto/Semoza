@@ -563,14 +563,16 @@ function Ozet() {
   const kutu = (ad: string, deger: string | number) => <div className="kutu-bilgi"><small>{ad}</small><h2>{deger}</h2></div>;
   return (
     <>
+      <div className="rapor-kutular">
       {kutu("Bugün gelen sipariş", s.filter((x) => bugun(new Date(x.olusturma)) === bugun()).length)}
       {kutu("Bugün teslim edilecek", gecerli.filter((x) => x.durum !== "teslim_edildi" && x.kalemler.some((k: Satir) => k.tarih === bugun())).length)}
       {kutu("Bekleyen (yeni) sipariş", s.filter((x) => x.durum === "yeni").length)}
       {kutu("Toplam sipariş tutarı", tl(gecerli.reduce((t, x) => t + x.toplam, 0)))}
       {kutu("Onay bekleyen yorum", y.filter((x) => !x.onay).length)}
       {kutu("Stok bildirimi bekleyen", b.filter((x) => !x.bildirildi).length)}
+      </div>
       <h2>Azalan stok</h2>
-      {u.filter((x) => x.stok <= esik).map((x) => <p key={x.kod}>{x.ad}: {x.stok}</p>)}
+      {u.filter((x) => x.stok <= esik).map((x) => <p className="panel-satir" key={x.kod}><b>{x.ad}</b>: {x.stok} adet kaldı</p>)}
     </>
   );
 }
@@ -584,10 +586,15 @@ function Musteriler({ yap }: { yap: Yap }) {
   return (
     <>
       <h2>Üyeler ({uyeler.length})</h2>
-      {uyeler.map((x) => <p key={x.id}>{x.ad_soyad || "(isimsiz)"} · {x.telefon}</p>)}
+      {uyeler.map((x) => (
+        <div className="panel-satir kisi" key={x.id}>
+          <span className="kisi-harf" aria-hidden="true">{(x.ad_soyad || "?").charAt(0).toLocaleUpperCase("tr")}</span>
+          <span><b>{x.ad_soyad || "(isimsiz)"}</b><br />{x.telefon ? <a href={`tel:${x.telefon}`}>{x.telefon}</a> : "Telefon yok"}</span>
+        </div>
+      ))}
       <h2>Stok bildirimi isteyenler</h2>
       {b.filter((x) => !x.bildirildi).map((x) => (
-        <p className="dugmeler" key={x.id}>{x.urun_kodu} · {x.telefon}
+        <p className="panel-satir dugmeler" key={x.id}><b>{x.urun_kodu}</b> {x.telefon}
           <a className="ince" href={wa(x.telefon, `Semoza: Beklediğiniz ${x.urun_kodu} kodlu ürün tekrar stokta.`)} target="_blank" rel="noreferrer">WhatsApp</a>
           <button className="ince" onClick={() => yap(sb().from("stok_bildirimleri").update({ bildirildi: true }).eq("id", x.id), bYukle)}>Bildirildi</button>
         </p>
@@ -603,7 +610,9 @@ function Yorumlar({ yap }: { yap: Yap }) {
   if (!veri.length) return <p>Henüz yorum yok.</p>;
   return <>{[...veri].reverse().map((y) => (
     <div className="panel-satir" key={y.id}>
-      <p>{y.urun_kodu} · {y.puan}★ · {y.ad}<br />{y.metin}</p>
+      <p><b>{y.ad}</b> <span className={y.onay ? "rozet yayinda" : "rozet"}>{y.onay ? "Yayında" : "Onay bekliyor"}</span></p>
+      <p><span className="yildiz" role="img" aria-label={`${y.puan} yıldız`}>{"★".repeat(y.puan)}{"☆".repeat(Math.max(0, 5 - y.puan))}</span> · {y.urun_kodu}</p>
+      {y.metin && <p className="alinti">{y.metin}</p>}
       {y.foto && <YorumFotografi yol={y.foto} />}
       <p className="dugmeler">
         <button className="ince" onClick={() => yap(sb().from("yorumlar").update({ onay: !y.onay }).eq("id", y.id), yukle)}>{y.onay ? "Yayından kaldır" : "Onayla"}</button>
@@ -678,17 +687,24 @@ export const gorebilir = (yetkiler: string[], bolum: string) => yetkiler.include
 export function PanelGiris({ kurye = false }: { kurye?: boolean }) {
   const [hata, setHata] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
+  // Son giren kullanıcı adı hatırlanır. Şifre burada saklanmaz; iPhone'un Parolalar'ı doldurur.
+  const anahtar = kurye ? "semoza-kurye-ad" : "semoza-panel-ad";
+  const [kayitli] = useState(() => { try { return localStorage.getItem(anahtar) ?? ""; } catch { return ""; } });
   async function gir(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const v = new FormData(e.currentTarget);
     setBekliyor(true); setHata("");
     const { error } = await sb().auth.signInWithPassword({ email: kurye ? girisEpostasi(String(v.get("eposta"))) : String(v.get("eposta")), password: String(v.get("sifre")) });
     setBekliyor(false);
+    if (!error) {
+      try { localStorage.setItem(anahtar, String(v.get("eposta"))); } catch { /* yok sayılır */ }
+      navigator.storage?.persist?.().catch(() => {});
+    }
     if (error) setHata(kurye && /invalid login/i.test(error.message) ? "Kullanıcı adı veya şifre hatalı." : hataMesaji(error));
   }
   return (
     <form onSubmit={gir}>
-      <label>{kurye ? "Kullanıcı adı" : "E-posta"}<input name="eposta" type={kurye ? "text" : "email"} autoComplete="username" autoCapitalize="none" required /></label>
+      <label>{kurye ? "Kullanıcı adı" : "E-posta"}<input name="eposta" type={kurye ? "text" : "email"} autoComplete="username" autoCapitalize="none" defaultValue={kayitli} required /></label>
       <label>Şifre<input name="sifre" type="password" autoComplete="current-password" required /></label>
       <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : "Giriş yap"}</button>
       {hata && <p className="hata" role="status">{hata}</p>}

@@ -76,7 +76,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   }, [ayar.renk, ayar.yazi_tipi]);
   const [mesaj, setMesaj] = useState("");
 
-  const { uye, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);
+  const { uye, oturumHazir, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);
 
   const sepetim = useSepet();
 
@@ -187,8 +187,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const sade = urunEkrani || hesapEkrani || kategoriEkrani || odemeEkrani || (gorunum.tur === "sepet" && !sonuc);
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
-  const tekSayfa = kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
-    : panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { bildirimKapat().finally(() => sb().auth.signOut()); }} />
+  const tekSayfa = (kuryeSitesi || (panel && gorunum.tur !== "yazdir")) && !oturumHazir ? <p className="kap oturum-bekle" role="status">Oturum açılıyor…</p>
+    : kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut({ scope: "local" }); }} />
+    : panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { bildirimKapat().finally(() => sb().auth.signOut({ scope: "local" })); }} />
     : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />

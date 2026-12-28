@@ -15,7 +15,7 @@ const alanlar: Record<string, string> = { durum: "Durum", toplam: "Tutar", stok:
 const yaz = (alan: string, x: unknown) => (alan === "durum" ? durumAdlari[String(x)] ?? String(x) : x === true ? "evet" : x === false ? "hayır" : String(x ?? "boş").slice(0, 60));
 
 export const kayitSatirlari = (l: Kayit[]) => l.map((k) => (
-  <p key={k.id} className="kucuk">
+  <p key={k.id} className="panel-satir kucuk">
     <b>{new Date(k.tarih).toLocaleString("tr-TR")} · {k.kim}</b><br />
     {tablolar[k.tablo] ?? k.tablo} {k.kayit} {k.islem}
     {k.islem === "değiştirdi" && Object.entries(k.degisiklik ?? {}).filter(([a]) => alanlar[a]).map(([a, [eski, yeni]]) => <span key={a}><br />{alanlar[a]}: {a === "kurye_id" ? "değişti" : `${yaz(a, eski)} → ${yaz(a, yeni)}`}</span>)}

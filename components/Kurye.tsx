@@ -17,6 +17,8 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
   const son = useRef(0);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [ozelGun, setOzelGun] = useState(false);
+  const [cep, setCep] = useState(false);
+  const basili = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const oku = async () => {
     const { data, error } = await sb().rpc("kurye_gorev", { p_token: token });
@@ -75,12 +77,15 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
   useEffect(() => {
     if (!yolda || !navigator.geolocation) return;
     let kilit: { release: () => Promise<void> } | undefined;
-    (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<typeof kilit> } }).wakeLock?.request("screen").then((k) => (kilit = k)).catch(() => {});
+    // iPhone, uygulamadan çıkılınca uyanık tutmayı bırakır; geri dönünce yeniden istenir.
+    const uyanikTut = () => { if (!document.hidden) (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<typeof kilit> } }).wakeLock?.request("screen").then((k) => (kilit = k)).catch(() => {}); };
+    uyanikTut();
+    document.addEventListener("visibilitychange", uyanikTut);
     const izle = navigator.geolocation.watchPosition(
       (p) => { if (Date.now() - son.current > 10000) { son.current = Date.now(); guncelle("konum", p.coords.latitude, p.coords.longitude); } },
       () => setBilgi("Konum izni kapalı. Ayarlar'dan Safari için konuma izin verin."),
       { enableHighAccuracy: true });
-    return () => { navigator.geolocation.clearWatch(izle); kilit?.release().catch(() => {}); };
+    return () => { document.removeEventListener("visibilitychange", uyanikTut); navigator.geolocation.clearWatch(izle); kilit?.release().catch(() => {}); };
   }, [yolda]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const geri = onGeri && <button className="ku-hap" onClick={onGeri}>‹ Listeye dön</button>;
@@ -118,7 +123,17 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
             {g.kalemler?.map((x) => <p key={x}>{x}</p>)}
             {g.not && <p>Satıcıya not: {g.not}</p>}
           </div>}
-          {yolda && <p className="ku-kutu form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
+          {yolda && <div className="ku-kutu form-bilgi">
+            <p>Konumunuz müşteriye gösteriliyor. <b>Ekranı kilitlemeyin</b>, telefonu cebe koyarken Cep modunu açın.</p>
+            <button type="button" className="ku-btn ku-cep-ac" onClick={() => setCep(true)}>🌙 Cep modu</button>
+          </div>}
+          {yolda && cep && (
+            <button type="button" className="ku-cep" aria-label="Cep modundan çıkmak için basılı tutun" onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={() => { basili.current = setTimeout(() => setCep(false), 1200); }}
+              onPointerUp={() => clearTimeout(basili.current)} onPointerCancel={() => clearTimeout(basili.current)} onPointerLeave={() => clearTimeout(basili.current)}>
+              <span>Konum gönderiliyor<br /><small>Çıkmak için ekrana basılı tutun</small></span>
+            </button>
+          )}
           <details className="ku-kutu">
             <summary>Teslim edemedim</summary>
             <p className="dugmeler">{["Alıcı evde yok", "Adres yanlış", "Telefon kapalı", "Alıcı kabul etmedi"].map((x) => <button key={x} className="ince" aria-pressed={sorun === x} onClick={() => setSorun(x)}>{sorun === x ? "✓ " : ""}{x}</button>)}</p>
