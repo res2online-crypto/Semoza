@@ -427,3 +427,13 @@ body>main.kap.hesap{padding-top:14px}
 
 html.ozel-adres body { visibility: hidden; }
 html.ozel-adres::after { content: "Yükleniyor…"; position: fixed; inset: 0; display: grid; place-items: center; }
+
+/* Ürün görseli yüklenene kadar arkada yarı saydam "semoza" görünür. */
+.kart-gorsel,.buyuk-foto,.sepet-satir>img{
+  background:#f6f8f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Ctext x='50' y='18' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23163c2b' fill-opacity='.14'%3Esemoza%3C/text%3E%3C/svg%3E") center/62% auto no-repeat;
+}
+
+/* Sayfa geçişinde kısa, yumuşak belirme (yalnızca saydamlık: alttaki sabit düğmeler yerinden oynamaz). */
+@keyframes sayfa-gecis{from{opacity:0}to{opacity:1}}
+main.gecis{animation:sayfa-gecis .28s ease-out}
+@media (prefers-reduced-motion:reduce){main.gecis{animation:none}}

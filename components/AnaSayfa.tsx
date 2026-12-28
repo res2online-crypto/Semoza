@@ -169,7 +169,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {gorunum.tur !== "liste" && <div className="kap teslimat"><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></div>}
       </header>}
 
-      <main>
+      <main className="gecis" key={sonuc ? "arama" : `${gorunum.tur}-${urun?.kod ?? ""}-${"etiket" in gorunum ? gorunum.etiket : ""}-${"sayfa" in gorunum ? gorunum.sayfa : ""}`}>
         {hatirlatma && gorunum.tur === "ana" && <p className="kap form-bilgi">🎁 {hatirlatma}. Teslimatı şimdiden planlayabilirsiniz.</p>}
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
