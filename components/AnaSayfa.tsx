@@ -38,6 +38,9 @@ import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
+// Alt bölümde kutu olarak gösterilen sayfalar; diğerleri "Sözleşmeler ve politikalar" altında.
+const altSimge: Record<string, string> = { iletisim: "🎧", sss: "❓", teslimat: "🛵" };
+
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
@@ -302,15 +305,29 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         )}
       </main>
 
-      <footer>
+      <footer className="alt-bilgi">
         <div className="kap">
-          <p className="satirli">{ayar.alt_yazi}</p>
-          <p className="alt-baglantilar">
-            <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
-            {altSayfalar(katalog.sayfalar).map(([sayfa, ad]) => (
-              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
+          <div className="alt-logo"><Logo /></div>
+          <p className="satirli alt-yazi">{ayar.alt_yazi}</p>
+          {(ayar.sirket_telefon || ayar.sirket_whatsapp) && (
+            <div className="alt-iletisim">
+              {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
+              {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
+            </div>
+          )}
+          <div className="alt-kutular">
+            <button onClick={() => ac({ tur: "kurumsal" })}><i aria-hidden="true">🏢</i>Kurumsal sipariş</button>
+            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => altSimge[sayfa]).map(([sayfa, ad]) => (
+              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}><i aria-hidden="true">{altSimge[sayfa]}</i>{ad}</button>
             ))}
-          </p>
+          </div>
+          <details className="alt-yasal">
+            <summary><i aria-hidden="true">📄</i>Sözleşmeler ve politikalar</summary>
+            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => !altSimge[sayfa]).map(([sayfa, ad]) => (
+              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}<span aria-hidden="true">›</span></button>
+            ))}
+          </details>
+          <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>
 
