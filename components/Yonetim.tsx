@@ -11,7 +11,7 @@ import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Oper
 import ReklamPaneli from "./ReklamPaneli";
 import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
 import { tl, eslesir } from "../lib/arama";
 import { slugla } from "../lib/urun";
@@ -261,48 +261,83 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
     const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
     const kuryeAdresi = gorev && `${magazaKoku()}/#kurye-${gorev.token}`;
     const mesaj = `Semoza: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
+    const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
+    const adim = asamalar.indexOf(gruplananDurum(s.durum));
+    const kisi = (simge: string, rol: string, ad: string, tel: string, ek?: ReactNode) => (
+      <section className="sip-kart">
+        <h3><i aria-hidden="true">{simge}</i>{rol}</h3>
+        <p className="sip-ad">{ad}</p>
+        <p className="sip-soluk">{tel}</p>
+        {ek}
+      </section>
+    );
     return (
-      <div className="yp-kart">
+      <div className="sip">
         <button className="ince" onClick={() => setAcik("")}>‹ Listeye dön</button>
-        <h2>{s.no} · {durumAdlari[s.durum]}</h2>
-      <div>
-        <p><b>Alıcı:</b> {s.alici_adi}, {s.alici_telefon}<br />{s.acik_adres}, {s.mahalle}, {s.ilce}</p>
-        <p><b>Gönderen:</b> {s.gonderen_adi}, {s.gonderen_telefon}{s.gonderen_gizli && " (alıcıdan gizli)"}</p>
-        {s.once_ara && <p className="hata">Teslimattan önce alıcı aranacak.</p>}
-        {s.siparis_notu && <p>Satıcıya not: {s.siparis_notu}</p>}
+
+        <header className={`sip-bas ${s.durum}`}>
+          <span className="sip-rozet">{durumAdlari[s.durum]}</span>
+          <h2>{s.no}</h2>
+          <p>Toplam <b>{tl(s.toplam)}</b></p>
+          {adim >= 0 && <ol className="sip-adim">{asamalar.map((a, n) => <li key={a} className={n <= adim ? "tamam" : ""}><i>{n < adim || adim === 3 ? "✓" : n + 1}</i>{durumAdlari[a]}</li>)}</ol>}
+        </header>
+        {s.once_ara && <p className="sip-uyari">📞 Teslimattan önce alıcı aranacak.</p>}
+
         {s.kalemler.map((k: Satir) => (
-          <p key={k.id}><b>{k.ad} × {k.adet}</b> ({k.urun_kodu})<br />{tarihYazisi(k.tarih)}, {k.saat_yazi}
-            {k.celenk_yazisi && <><br />Çelenk yazısı: {k.celenk_yazisi}</>}
-            {k.secim?.hediyeMesaji && <><br />Mesaj: {k.secim.hediyeMesaji}</>}
-            {k.gorsel && <><br /><button onClick={() => gorselAc(k.gorsel)}>Müşteri görselini aç</button></>}
-          </p>
+          <section className="sip-kart" key={k.id}>
+            <div className="sip-urun">
+              {foto(k.urun_kodu) ? <img src={foto(k.urun_kodu)} alt="" /> : <span aria-hidden="true">💐</span>}
+              <div><p className="sip-ad">{k.ad} × {k.adet}</p><p className="sip-soluk">{k.urun_kodu}</p></div>
+            </div>
+            <p className="sip-zaman">🗓️ {tarihYazisi(k.tarih)}, {k.saat_yazi}</p>
+            {k.celenk_yazisi && <p className="sip-not"><small>Çelenk yazısı</small>{k.celenk_yazisi}</p>}
+            {k.secim?.hediyeMesaji && <p className="sip-not"><small>💌 Kart mesajı</small>{k.secim.hediyeMesaji}</p>}
+            {k.gorsel && <button className="ince" onClick={() => gorselAc(k.gorsel)}>Müşteri görselini aç</button>}
+          </section>
         ))}
-        <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
-        {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
-        {gorev && kuryeler.length > 0 && (
-          <label>Kurye
-            <select value={gorev.kurye_id ?? ""} onChange={(e) => yap(sb().from("kurye_gorevleri").update({ kurye_id: e.target.value || null }).eq("siparis_id", s.id), yukle)}>
-              <option value="">Atanmadı (tüm kuryeler görür)</option>
-              {kuryeler.filter((k) => k.aktif || k.kullanici_id === gorev.kurye_id).map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}
+        {s.siparis_notu && <p className="sip-not"><small>📝 Satıcıya not</small>{s.siparis_notu}</p>}
+
+        {kisi("📍", "Alıcı", s.alici_adi, s.alici_telefon, <>
+          <p className="sip-adres">{s.acik_adres}, {s.mahalle}, {s.ilce}</p>
+          <a className="sip-ara" href={`tel:${s.alici_telefon}`}>📞 Alıcıyı ara</a>
+        </>)}
+        {kisi("👤", "Gönderen", s.gonderen_adi, s.gonderen_telefon, <>
+          {s.gonderen_gizli && <p className="sip-soluk">Alıcıdan gizli</p>}
+          <p className="sip-ikili">
+            <a className="sip-ara" href={`tel:${s.gonderen_telefon}`}>📞 Göndericiyi ara</a>
+            <a className="sip-ara" href={wa(s.gonderen_telefon, mesaj)} target="_blank" rel="noreferrer">💬 WhatsApp'tan bildir</a>
+          </p>
+        </>)}
+
+        <section className="sip-kart sip-islem">
+          <h3><i aria-hidden="true">🚚</i>Teslimat</h3>
+          {(s.indirim > 0 || s.puan_kullanilan > 0) && <p className="sip-soluk">{s.indirim > 0 && `İndirim ${tl(s.indirim)} ${s.kupon_kodu} `}{s.puan_kullanilan > 0 && `Puan ${s.puan_kullanilan}`}</p>}
+          {gorev?.teslim_foto && <>
+            <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}</p>
+            <button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>📷 Teslim fotoğrafını aç</button>
+          </>}
+          {gorev && kuryeler.length > 0 && (
+            <label>Kurye
+              <select value={gorev.kurye_id ?? ""} onChange={(e) => yap(sb().from("kurye_gorevleri").update({ kurye_id: e.target.value || null }).eq("siparis_id", s.id), yukle)}>
+                <option value="">Atanmadı (tüm kuryeler görür)</option>
+                {kuryeler.filter((k) => k.aktif || k.kullanici_id === gorev.kurye_id).map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}
+              </select>
+            </label>
+          )}
+          <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
+          <label>Durumu elle düzelt
+            <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
+              {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi" && k !== "iptal")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
-        )}
-        <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
-        <label>Durumu elle düzelt
-          <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
-            {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi" && k !== "iptal")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </label>
-        <SiparisIslemleri siparis={s} sahip={sahip} yukle={yukle} />
-        <p className="dugmeler">
-          <a className="ince" href={`/#yazdir-${s.no}`} target="_blank">Notu yazdır</a>
-          {kuryeAdresi && <a className="ince" href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer">Kuryeye gönder</a>}
-          {kuryeAdresi && <a className="ince" href={kuryeAdresi} target="_blank" rel="noreferrer">Kurye sayfası</a>}
-          <a className="ince" href={wa(s.gonderen_telefon, mesaj)} target="_blank" rel="noreferrer">WhatsApp'tan bildir</a>
-          <a className="ince" href={`tel:${s.alici_telefon}`}>Alıcıyı ara</a>
-          <a className="ince" href={`tel:${s.gonderen_telefon}`}>Göndericiyi ara</a>
-        </p>
-      </div>
+        </section>
+
+        <div className="sip-dugmeler">
+          <a href={`/#yazdir-${s.no}`} target="_blank"><i aria-hidden="true">🖨️</i>Notu yazdır</a>
+          {kuryeAdresi && <a href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer"><i aria-hidden="true">🛵</i>Kuryeye gönder</a>}
+          {kuryeAdresi && <a href={kuryeAdresi} target="_blank" rel="noreferrer"><i aria-hidden="true">🗺️</i>Kurye sayfası</a>}
+        </div>
+        <section className="sip-kart sip-diger"><SiparisIslemleri siparis={s} sahip={sahip} yukle={yukle} /></section>
       </div>
     );
   }
