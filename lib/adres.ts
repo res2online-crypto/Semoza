@@ -37,4 +37,5 @@ export function adresOku(): Gorunum {
 // Yönetim paneli ayrı adresten açılır (semoza-yonetim.… veya yonetim.…).
 export const panelAdresiMi = () => /^(semoza-)?yonetim\./.test(window.location.hostname);
 // Müşteri ve kurye bağlantıları her zaman mağaza adresine gider.
+export const kuryeAdresiMi = () => /^(semoza-)?kurye\./.test(window.location.hostname);
 export const magazaKoku = () => window.location.origin.replace("//semoza-yonetim.", "//semoza.").replace("//yonetim.", "//");

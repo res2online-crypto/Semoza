@@ -7,7 +7,7 @@ import { fotografKucult } from "../lib/kucult";
 type Gorev = { no: string; durum: string; alici_adi?: string; alici_telefon?: string; gonderen_telefon?: string; adres?: string; lat?: number | null; lng?: number | null; not?: string; once_ara?: boolean; kalemler?: string[] };
 
 // Kuryenin telefonunda açılan sayfa. Konum yalnızca bu sayfa açıkken gönderilir.
-export default function Kurye({ token }: { token: string }) {
+export default function Kurye({ token, onGeri, sahiplen = false }: { token: string; onGeri?: () => void; sahiplen?: boolean }) {
   const [g, setG] = useState<Gorev | null>(null);
   const [bilgi, setBilgi] = useState("");
   const [sorun, setSorun] = useState("");
@@ -25,6 +25,10 @@ export default function Kurye({ token }: { token: string }) {
   useEffect(() => { oku(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guncelle = async (islem: string, lat: number | null = null, lng: number | null = null) => {
+    if (sahiplen && islem === "yola") {
+      const { error } = await sb().rpc("kurye_sahiplen", { p_token: token });
+      if (error) return setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
+    }
     const { error } = await sb().rpc("kurye_guncelle", { p_token: token, p_islem: islem, p_lat: lat, p_lng: lng, p_sorun: sorun });
     if (error) setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
     else if (islem !== "konum") { setBilgi(""); oku(); }
@@ -65,9 +69,10 @@ export default function Kurye({ token }: { token: string }) {
     return () => { navigator.geolocation.clearWatch(izle); kilit?.release().catch(() => {}); };
   }, [yolda]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!g) return <main className="kap hesap"><h1>Kurye</h1><p>{bilgi || "Yükleniyor…"}</p></main>;
+  if (!g) return <main className="kap hesap">{onGeri && <button className="ince" onClick={onGeri}>‹ Listeye dön</button>}<h1>Kurye</h1><p>{bilgi || "Yükleniyor…"}</p></main>;
   return (
     <main className="kap hesap">
+      {onGeri && <button className="ince" onClick={onGeri}>‹ Listeye dön</button>}
       <h1>Teslimat {g.no}</h1>
       <p><b>{durumAdlari[g.durum]}</b></p>
       {g.adres && (<>

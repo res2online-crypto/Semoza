@@ -7,6 +7,7 @@ import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
+import KuryeEkrani from "./KuryeEkrani";
 import Onay from "./Onay";
 import Yazdir from "./Yazdir";
 import Bilgi, { altSayfalar } from "./Bilgi";
@@ -24,13 +25,15 @@ import Siparis from "./Siparis";
 import Takip from "./Takip";
 import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
-import { adresYaz, adresOku, panelAdresiMi, type Gorunum } from "../lib/adres";
+import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [kuryeSitesi, setKuryeSitesi] = useState(false);
+  useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Semoza Kurye"), 400); } }, []);
   useEffect(() => {
     if (!panelAdresiMi()) return;
     setPanel(true);
@@ -144,7 +147,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const sade = urunEkrani || hesapEkrani || kategoriEkrani;
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
-  const tekSayfa = panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
+  const tekSayfa = kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
+    : panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
     : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />

@@ -416,3 +416,8 @@ section.kap.liste{padding-top:0}
   .kayan .tanitim{flex:1 1 0;max-width:none}
   .detay-izgara{padding-top:56px}
 }
+.kurye-kart{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;background:#fff;border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px;margin-top:10px}
+.kurye-kart strong{font-size:1.1rem}
+.kurye-kart em{color:#a3352f;font-style:normal}
+.kurye-kart:disabled{opacity:.65;cursor:default}
+body>main.kap.hesap{padding-top:14px}

@@ -176,9 +176,10 @@ function excelIndir(liste: Satir[]) {
 }
 
 function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; filtre: string; setFiltre: (f: string) => void }) {
-  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani), onay:onaylar(*)");
+  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani,kurye_id), onay:onaylar(*)");
   const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
   const [urunler] = useTablo("urunler", "kod", "kod,fotograflar");
+  const [kuryeler] = useTablo("kuryeler", "ad");
   const ozelGun = ayarlar.find((a) => a.anahtar === "ozel_gun")?.deger === "acik";
   const onayAcik = !ozelGun && ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
   // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
@@ -256,6 +257,14 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
         ))}
         <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
         {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
+        {gorev && kuryeler.length > 0 && (
+          <label>Kurye
+            <select value={gorev.kurye_id ?? ""} onChange={(e) => yap(sb().from("kurye_gorevleri").update({ kurye_id: e.target.value || null }).eq("siparis_id", s.id), yukle)}>
+              <option value="">Atanmadı (tüm kuryeler görür)</option>
+              {kuryeler.filter((k) => k.aktif || k.kullanici_id === gorev.kurye_id).map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}
+            </select>
+          </label>
+        )}
         <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
         <label>Durumu elle düzelt
           <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
@@ -531,9 +540,39 @@ function Yorumlar({ yap }: { yap: Yap }) {
   ))}</>;
 }
 
+function Kuryeler({ yap }: { yap: Yap }) {
+  const [veri, yukle] = useTablo("kuryeler", "ad");
+  function ekle(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    yap(sb().rpc("kurye_ekle", { p_eposta: String(f.get("eposta")), p_ad: String(f.get("ad")), p_telefon: String(f.get("telefon")) }), () => { form.reset(); yukle(); });
+  }
+  return (
+    <>
+      <p className="kucuk">Kurye önce mağaza sitesinde Hesabım bölümünden kendi e-postasıyla üye olur. Sonra aynı e-postayı buraya yazıp eklersiniz.</p>
+      <form onSubmit={ekle}>
+        <label>Kuryenin adı<input name="ad" required maxLength={60} /></label>
+        <label>Üye olduğu e-posta<input name="eposta" type="email" required /></label>
+        <label>Telefonu<input name="telefon" type="tel" /></label>
+        <button className="buton">Kurye ekle</button>
+      </form>
+      {veri.map((k) => (
+        <div className="panel-satir" key={k.kullanici_id}>
+          <p><b>{k.ad}</b>{k.aktif ? "" : " · kapalı"}<br />{k.eposta} {k.telefon}</p>
+          <p className="dugmeler">
+            <button className="ince" onClick={() => yap(sb().from("kuryeler").update({ aktif: !k.aktif }).eq("kullanici_id", k.kullanici_id), yukle)}>{k.aktif ? "Girişini kapat" : "Girişini aç"}</button>
+            <button className="hata" onClick={() => confirm("Kurye silinsin mi?") && yap(sb().from("kuryeler").delete().eq("kullanici_id", k.kullanici_id), yukle)}>Sil</button>
+          </p>
+        </div>
+      ))}
+    </>
+  );
+}
+
 // Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
 const menu: [string, [string, string, string?][]][] = [
-  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"]]],
+  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Kuryeler", "Kuryeler"]]],
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
   ["Raporlar", [["Özet", "Özet"]]],
@@ -542,7 +581,7 @@ const menu: [string, [string, string, string?][]][] = [
 ];
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
-function PanelGiris() {
+export function PanelGiris() {
   const [hata, setHata] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   async function gir(e: FormEvent<HTMLFormElement>) {
@@ -611,6 +650,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
+      {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
       {sekme === "Kategoriler" && <Kategoriler yap={yap} />}
