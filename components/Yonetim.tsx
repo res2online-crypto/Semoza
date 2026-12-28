@@ -20,6 +20,7 @@ import { ilceler } from "../lib/veri";
 import { siteVarsayilan, type Kategori } from "../lib/site";
 import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
+import { Seviyeler, TakipKimlikleri } from "./SeviyeReklam";
 import { SiparisEk, Hazirlama, TopluUrun, MalzemeEk, Giderler, KampanyaRaporu, KuryeDurumu } from "./EkYonetim";
 import { GecikmeUyarisi, Kisitlar, MesajAyarlari, HataKayitlari } from "./TakipYonetimi";
 import { TalepPaneli } from "./Talepler";
@@ -50,7 +51,7 @@ function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; i
       ) : tur === "etiket" ? <EtiketSecimi key={ad} ad={ad} baslik={baslik} ilk={ilk[ad] ?? []} /> : (
         <label key={ad}>{baslik}
           {tur === "secim"
-            ? <select name={ad} defaultValue={ilk[ad] ?? secenek![0]}>{secenek!.map((s) => <option key={s}>{s}</option>)}</select>
+            ? <select key={secenek!.length} name={ad} defaultValue={ilk[ad] ?? secenek![0].split("|")[0]}>{secenek!.map((s) => { const [d, e] = s.split("|"); return <option key={s} value={d}>{e ?? d}</option>; })}</select>
             : tur === "uzun" ? <textarea name={ad} rows={8} defaultValue={String(ilk[ad] ?? "")} />
             : <input name={ad} type={tur === "sayi" ? "number" : tur === "tarih" ? "date" : tur === "saat" ? "time" : "text"} defaultValue={Array.isArray(ilk[ad]) ? ilk[ad].join(" ") : String(ilk[ad] ?? "").slice(0, tur === "saat" ? 5 : 2000)} />}
         </label>
@@ -565,9 +566,24 @@ const ayarAdlari: Record<string, string> = {
   dogum_yuzde: "Doğum günü indirimi (%), 0 = kapalı", dogum_gecerlilik_gun: "Doğum günü kuponu kaç gün geçerli", dogum_bekleme_gun: "Doğum günü kaydından kaç gün sonra indirim hak edilir", stok_esik: "Stok uyarısı: kaç adet ve altında", puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı", kampanya_yazi: "Kategori sayfası kampanya yazısı", kampanya_kodu: "Kampanya kupon kodu (boşsa şerit görünmez)",
 };
 
+function Kampanyalar({ yap }: { yap: Yap }) {
+  const [urunler] = useTablo("urunler", "ad", "kod,ad");
+  const [kategoriler] = useTablo("kategoriler", "sira", "etiket,ad");
+  const urunSecimi = ["|Tüm ürünler", ...urunler.map((u) => `${u.kod}|${u.ad}`)];
+  const kategoriSecimi = ["|Tüm kategoriler", ...kategoriler.map((k) => `${k.etiket}|${k.ad}`)];
+  const hedef = (s: Satir) => s.hedef_urun ? ` · yalnız ${urunler.find((u) => u.kod === s.hedef_urun)?.ad ?? s.hedef_urun}`
+    : s.hedef_kategori ? ` · yalnız ${kategoriler.find((k) => k.etiket === s.hedef_kategori)?.ad ?? s.hedef_kategori} kategorisi` : "";
+  return (<>
+    <p className="kucuk">"Otomatik" kampanyalar kod istemez. Müşteriye özel indirim için e-posta yazın. Tek bir ürüne veya kategoriye özel yapmak için aşağıdan seçin; indirim yalnızca o ürünlerin tutarına uygulanır.</p>
+    <Liste yap={yap} tablo="kuponlar" anahtar="kod" sira="kod" yeni={{ aktif: true, min_tutar: 0 }} baslik={(s) => `${s.kod} · ${s.tip === "yuzde" ? "%" + s.deger : tl(s.deger)}${hedef(s)}${s.otomatik ? " · otomatik" : ""}${s.aktif ? "" : " · kapalı"} · ${s.kullanim ?? 0} kullanım`}
+      alanlar={[["kod", "Kod (BÜYÜK harf ve rakam, İngilizce harf)"], ["ad", "Kampanya adı"], ["tip", "Tip", "secim", ["yuzde", "tutar"]], ["deger", "Değer (% veya TL)", "sayi"], ["hedef_urun", "Yalnızca bu ürün", "secim", urunSecimi], ["hedef_kategori", "Yalnızca bu kategori", "secim", kategoriSecimi], ["min_tutar", "En az sepet tutarı", "sayi"], ["baslangic", "Başlangıç", "tarih"], ["bitis", "Bitiş", "tarih"], ["limit_sayi", "Kullanım sınırı", "sayi"], ["eposta", "Yalnızca bu e-postaya"], ["ilk_siparis", "Yalnızca ilk alışveriş", "evet"], ["otomatik", "Otomatik uygulansın", "evet"], ["aktif", "Açık", "evet"]]} />
+    <Seviyeler />
+  </>);
+}
+
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru").map((a) => (
+  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru" && !/^(seviye_|gumus_|altin_|ga4_|meta_pixel|tiktok_)/.test(a.anahtar)).map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -839,7 +855,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Kayitlar" && <Kayitlar />}
       {sekme === "Yedek" && <Yedek />}
       {sekme === "Kurumsal" && <KurumsalPaneli yap={yap} />}
-      {sekme === "Reklam" && <ReklamPaneli yap={yap} />}
+      {sekme === "Reklam" && <>{sahip && <TakipKimlikleri />}<ReklamPaneli yap={yap} /></>}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
       {sekme === "Bildirimler" && <><BildirimPaneli sahip={sahip} />{sahip && <MesajAyarlari />}</>}
@@ -863,11 +879,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
         <h2>Kapalı günler</h2>
         <Liste yap={yap} tablo="kapali_gunler" anahtar="tarih" sira="tarih" baslik={(s) => `${s.tarih} ${s.aciklama}`} alanlar={[["tarih", "Tarih", "tarih"], ["aciklama", "Açıklama"]]} />
       </>)}
-      {sekme === "Kampanyalar" && (<>
-        <p className="kucuk">"Otomatik" kampanyalar kod istemez. Müşteriye özel indirim için e-posta yazın.</p>
-        <Liste yap={yap} tablo="kuponlar" anahtar="kod" sira="kod" yeni={{ aktif: true, min_tutar: 0 }} baslik={(s) => `${s.kod} · ${s.tip === "yuzde" ? "%" + s.deger : tl(s.deger)}${s.otomatik ? " · otomatik" : ""}${s.aktif ? "" : " · kapalı"} · ${s.kullanim ?? 0} kullanım`}
-          alanlar={[["kod", "Kod (BÜYÜK harf ve rakam, İngilizce harf)"], ["ad", "Kampanya adı"], ["tip", "Tip", "secim", ["yuzde", "tutar"]], ["deger", "Değer (% veya TL)", "sayi"], ["min_tutar", "En az sepet tutarı", "sayi"], ["baslangic", "Başlangıç", "tarih"], ["bitis", "Bitiş", "tarih"], ["limit_sayi", "Kullanım sınırı", "sayi"], ["eposta", "Yalnızca bu e-postaya"], ["ilk_siparis", "Yalnızca ilk alışveriş", "evet"], ["otomatik", "Otomatik uygulansın", "evet"], ["aktif", "Açık", "evet"]]} />
-      </>)}
+      {sekme === "Kampanyalar" && <Kampanyalar yap={yap} />}
       {sekme === "Yorumlar" && <Yorumlar yap={yap} />}
       {sekme === "Müşteriler" && <><Musteriler yap={yap} /><Kisitlar /></>}
       {sekme === "Ayarlar" && <Ayarlar yap={yap} />}

@@ -1,4 +1,5 @@
 "use client";
+import { izle } from "../lib/izle";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { tl } from "../lib/arama";
@@ -65,11 +66,11 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   useEffect(() => {
     if (onizlemeMi() || !ara) return;
     const z = setTimeout(() => {
-      sb().rpc("indirim_hesapla", { p_ara: ara, p_kupon: kupon, p_puan: puanKullan ? 1000000 : 0, p_telefon: tel.length >= 10 ? tel : "" })
+      sb().rpc("indirim_hesapla", { p_ara: ara, p_kupon: kupon, p_puan: puanKullan ? 1000000 : 0, p_telefon: tel.length >= 10 ? tel : "", p_kalemler: sepetim.sepet.map((s) => ({ urun: s.urunKodu, adet: s.adet })) })
         .then(({ data }) => data && setInd(data as Indirim));
     }, 400);
     return () => clearTimeout(z);
-  }, [ara, kupon, puanKullan, tel, uye]);
+  }, [ara, kupon, puanKullan, tel, uye, sepetim.sepet]);
 
   const toplam = ara - ind.indirim - ind.puan;
 
@@ -135,7 +136,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
       else {
         const reklam = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
         if (reklam) sb().rpc("reklam_siparis", { p_kod: reklam, p_no: (data as { no: string }).no }).then(() => yerelYaz("semoza-reklam", { gecti: true }));
-        yerelYaz("semoza-tekrar", null); setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
+        yerelYaz("semoza-tekrar", null); izle("satis", { tutar: (data as { toplam: number }).toplam }); setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
     } catch (x) {
       setHata(hataMesaji(x as Error));
     } finally { setBekliyor(false); }

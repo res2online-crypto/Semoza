@@ -3,6 +3,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 
 export function Puanlar({ uyeId }: { uyeId: string }) {
+  const [seviye, setSeviye] = useState<{ ad: string; yuzde: number; kalan: number; sonraki: string } | null>(null);
+  useEffect(() => { sb().rpc("musteri_seviyesi").then(({ data }) => setSeviye(data)); }, [uyeId]);
   const [hareket, setHareket] = useState<{ id: number; puan: number; aciklama: string; olusturma: string; siparis: { no: string } | null }[]>([]);
   const [tumu, setTumu] = useState(false);
   const [kod, setKod] = useState("");
@@ -22,6 +24,7 @@ export function Puanlar({ uyeId }: { uyeId: string }) {
 
   return (
     <>
+      {seviye && <div className="seviye-kart"><b>{seviye.ad}{seviye.yuzde > 0 && ` · %${seviye.yuzde} indirim`}</b><br /><small>{seviye.sonraki && seviye.kalan > 0 ? `${seviye.sonraki} olmak için ${seviye.kalan} sipariş daha.` : "En yüksek seviyedesiniz."} Puanlarınızın süresi dolmaz.</small></div>}
       <div className="puan-kart">
         <h2>Puanlarım</h2>
         <div><p><small>Semoza Puan</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} Puan</b></p><p><small>TL kazanç</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} TL</b></p></div>

@@ -11,6 +11,7 @@ import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
 import { MusteriYorumlari, Duyuru } from "./AnaEkler";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
+import Izleme from "./Izleme";
 import KonumPenceresi from "./KonumPenceresi";
 import { teslimEdilebilir } from "../lib/teslimat";
 import Yonetim from "./Yonetim";
@@ -336,6 +337,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
             <button onClick={() => ac({ tur: "takip" })}>Sipariş takibi</button>
+            {(ayar.ga4_id || ayar.meta_pixel_id || ayar.tiktok_pixel_id) && <button onClick={() => { localStorage.removeItem("semoza-cerez"); location.reload(); }}>Çerez tercihini değiştir</button>}
           </details>
           <details>
             <summary>Kurumsal</summary>
@@ -366,6 +368,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && !konumAcik && <ReklamSorusu />}
       {gorunum.tur === "ana" && !konumAcik && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
+      <Izleme ayar={ayar} sayfa={gorunum.tur} urun={urun ? { kod: urun.kod, fiyat: urun.indirimli ?? urun.fiyat } : undefined} gizle={konumAcik || odemeEkrani} />
       {konumAcik && <KonumPenceresi sayfa={gorunum.tur} mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} onKapat={konumKapat} />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
       <BildirimSor uygulama="magaza" uyeId={uye?.id} />

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { yerelOku, yerelYaz, yeniKimlik } from "./yerel";
+import { izle } from "./izle";
 import { fiyati, celenkMi } from "./urun";
 import { uygunDilimler, type Mahalle } from "./teslimat";
 import type { Katalog } from "./katalog";
@@ -40,7 +41,7 @@ export function useSepet() {
   return {
     sepet, mahalleId,
     mahalleSec: (id: number) => { setMahalle(id); yerelYaz("semoza-mahalle", id); },
-    ekle: (s: Omit<Satir, "id" | "adet">) => degistir((l) => [...l, { ...s, adet: 1, id: yeniKimlik() }].slice(-10)),
+    ekle: (s: Omit<Satir, "id" | "adet">) => (izle("sepet", { urun: s.urunKodu }), degistir((l) => [...l, { ...s, adet: 1, id: yeniKimlik() }].slice(-10))),
     sil: (id: string) => degistir((l) => l.filter((x) => x.id !== id)),
     adet: (id: string, adet: number) => degistir((l) => l.map((x) => (x.id === id ? { ...x, adet: Math.min(10, Math.max(1, adet)) } : x))),
     bosalt: () => degistir(() => []),

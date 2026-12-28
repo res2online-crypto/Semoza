@@ -39,7 +39,7 @@ export const bilgiSayfalari: Record<string, BilgiSayfasi> = {
   ] },
   cerez: { baslik: "Çerez politikası", taslak: true, bolumler: [
     ["Kullanılanlar", "Yalnızca sitenin çalışması için gerekli tarayıcı kayıtları kullanılır: oturum, sepet, seçilen mahalle ve son görüntülenen ürünler."],
-    ["Reklam ve izleme", "Reklam veya analiz çerezi kullanılmaz. Eklenirse önce onayınız istenir."],
+    ["Reklam ve izleme", "Onay verirseniz reklamların etkisini ölçmek için Google Analytics, Meta ve TikTok çerezleri kullanılır; görüntülenen ürün ve sipariş tutarı bu şirketlere (yurt dışı dahil) iletilebilir. Ad, telefon ve adres gönderilmez. Onay vermezseniz çalışmaz; tercihinizi sayfa altındaki bağlantıdan değiştirebilirsiniz."],
     ["Harita", "Harita açtığınızda görüntüler OpenStreetMap sunucularından yüklenir."],
   ] },
   satis: { baslik: "Mesafeli satış sözleşmesi", taslak: true, bolumler: [
