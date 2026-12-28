@@ -1,7 +1,7 @@
 /* Kurye uygulaması. Bütün sınıflar "ku-" ile başlar; mağaza ve yönetim paneli etkilenmez. */
 .ku{min-height:100dvh;max-width:520px;margin:0 auto;background:var(--zemin);padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .ku-simge{width:22px;height:22px;flex:none}
-.ku-ust{background:linear-gradient(160deg,#1f5a3d,var(--yesil));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 46px;border-radius:0 0 28px 28px}
+.ku-ust{background:linear-gradient(160deg,#1c9e5e,var(--yesil));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 46px;border-radius:0 0 28px 28px}
 .ku-ust h1{font-size:1.6rem;margin:2px 0 0;color:#fff}
 .ku-ust small{opacity:.8;font-size:.9rem}
 .ku-ust-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -17,7 +17,7 @@
 .ku-saat b{color:var(--yesil);font-size:1rem}
 .ku-ilk{outline:2px solid var(--yesil)}
 .ku-ilk strong{font-size:1.5rem!important}
-.ku-etiket{font-size:.72rem;letter-spacing:.08em;font-weight:700;color:#3f7a5a}
+.ku-etiket{font-size:.72rem;letter-spacing:.08em;font-weight:700;color:#2bb673}
 .ku-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yesil-acik);color:var(--yesil);font-weight:700;font-size:.85rem;margin-right:8px}
 .ku-dugmeler{display:flex;gap:8px;width:100%;margin-top:8px}
 .ku-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:0;background:var(--yesil);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;position:relative}
@@ -47,7 +47,7 @@
 .ku-eylem .ku-btn{min-height:60px;font-size:1.1rem}
 .ku details summary{font-weight:600;cursor:pointer;color:#a3352f;padding:4px 0}
 .ku details .dugmeler{flex-wrap:wrap}
-.ku-giris{min-height:100dvh;background:linear-gradient(170deg,#1f5a3d,var(--yesil) 55%,#0f2b1e);display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
+.ku-giris{min-height:100dvh;background:linear-gradient(170deg,#1c9e5e,var(--yesil) 55%,#0b5a34);display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
 .ku-marka{text-align:center;color:#fff;margin-bottom:20px}
 .ku-marka img{width:92px;height:92px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .ku-marka h1{color:#fff;margin:14px 0 4px}

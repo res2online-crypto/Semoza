@@ -20,7 +20,7 @@ export default function Harita({ hedef, kurye, onSec }: { hedef?: Nokta | null; 
     isaretler.current.forEach((m) => m.remove());
     const koy = (n: Nokta, renk: string, ad: string) => L.circleMarker([n.lat, n.lng], { radius: 10, color: "#fff", weight: 3, fillColor: renk, fillOpacity: 1 }).bindTooltip(ad).addTo(h);
     const { hedef: t, kurye: k } = guncel.current;
-    isaretler.current = [t && koy(t, "#c2233b", "Teslimat adresi"), k && koy(k, "#163d2b", "Kurye")].filter(Boolean) as CircleMarker[];
+    isaretler.current = [t && koy(t, "#c2233b", "Teslimat adresi"), k && koy(k, "#13854b", "Kurye")].filter(Boolean) as CircleMarker[];
     if (k) h.panTo([k.lat, k.lng]);
   }
 

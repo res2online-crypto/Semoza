@@ -1,5 +1,5 @@
 #acilis{display:none}
-html.acilis #acilis{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 40%,#2c6a4b,#163d2b 60%,#0d281c);animation:ac-kapan .5s 2.3s forwards}
+html.acilis #acilis{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 40%,#22ad66,#13854b 60%,#0a5732);animation:ac-kapan .5s 2.3s forwards}
 #acilis svg{overflow:visible}
 .ac-halka{fill:none;stroke:rgba(255,255,255,.35);stroke-width:.25;stroke-dasharray:103;stroke-dashoffset:103;transform:rotate(-90deg);transform-origin:17px 17px;animation:ac-ciz 1.1s .1s ease-out forwards}
 .ac-sol{fill:#fff;transform-origin:17px 31px;transform:scale(0) rotate(-35deg);animation:ac-buyu .8s .15s cubic-bezier(.2,1.4,.4,1) forwards}
@@ -21,7 +21,7 @@ html.acilis #acilis{display:flex;position:fixed;inset:0;z-index:100;flex-directi
 @media(prefers-reduced-motion:reduce){html.acilis #acilis{animation-delay:.8s}#acilis *{animation-duration:.01s!important;animation-delay:0s!important}.ac-yaprak{display:none}}
 /* Panelden yüklenen dosya ve süre */
 html.acilis #acilis{animation-delay:var(--ac-sure,2.3s);cursor:pointer}
-html.acilis #acilis[style],html.acilis #acilis{background-image:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),transparent 65%);background-color:var(--ac-renk,#163d2b)}
+html.acilis #acilis[style],html.acilis #acilis{background-image:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),transparent 65%);background-color:var(--ac-renk,#13854b)}
 #acilis-ozel{display:none}
 #acilis.ozel>*:not(#acilis-ozel){display:none}
 #acilis.ozel #acilis-ozel{display:block;position:absolute;inset:0}

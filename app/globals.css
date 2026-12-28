@@ -1,4 +1,4 @@
-:root{--yesil:#163d2b;--yesil-acik:#e4efe8;--pembe:#f6e6e3;--metin:#222825;--soluk:#6b736e;--cizgi:#e6e9e7;--zemin:#f7f8f7}
+:root{--yesil:#13854b;--yesil-acik:#e4efe8;--pembe:#f6e6e3;--metin:#222825;--soluk:#6b736e;--cizgi:#e6e9e7;--zemin:#f7f8f7}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--zemin);color:var(--metin);font:16px/1.5 var(--yazi-metin,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
@@ -23,7 +23,7 @@ section{padding-top:22px}
 .kemerler span{display:block;height:92px;background:var(--pembe);border-radius:40px 40px 8px 8px;margin-bottom:5px;padding:6px 2px 0}
 .yuvarlaklar span{display:block;width:76px;height:76px;border-radius:50%;background:var(--pembe);margin-bottom:5px;padding:8px}
 .kemerler svg,.yuvarlaklar svg{width:100%;height:100%}
-.afis{margin-top:16px;border-radius:18px;background:linear-gradient(160deg,#2d6047,var(--yesil) 70%);color:#fff;text-align:center;padding:30px 20px 0}
+.afis{margin-top:16px;border-radius:18px;background:linear-gradient(160deg,#1c9a5b,var(--yesil) 70%);color:#fff;text-align:center;padding:30px 20px 0}
 .afis h1{font-size:2rem}
 .afis p{margin:10px 0 16px;opacity:.92}
 .afis>svg{display:block;width:100%;max-width:280px;margin:8px auto 0}
@@ -430,7 +430,7 @@ html.ozel-adres::after { content: "Yükleniyor…"; position: fixed; inset: 0; d
 
 /* Ürün görseli yüklenene kadar arkada yarı saydam "semoza" görünür. */
 .kart-gorsel,.buyuk-foto,.sepet-satir>img{
-  background:#f6f8f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Ctext x='50' y='18' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23163c2b' fill-opacity='.14'%3Esemoza%3C/text%3E%3C/svg%3E") center/62% auto no-repeat;
+  background:#f6f8f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Ctext x='50' y='18' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%2313854b' fill-opacity='.14'%3Esemoza%3C/text%3E%3C/svg%3E") center/62% auto no-repeat;
 }
 
 /* Sayfa geçişinde kısa, yumuşak belirme (yalnızca saydamlık: alttaki sabit düğmeler yerinden oynamaz). */
@@ -556,13 +556,13 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .odeme-kutulari b,.odeme-kutulari small{display:block;font-size:.85rem}
 .odeme-kutulari .secili{opacity:1;border-color:var(--yesil);background:var(--yesil-acik)}
 
-.hesap-kimlik{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--yesil),#2f6b4d);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hesap-kimlik{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--yesil),#1aa05c);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
 .hesap-kimlik>b{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:var(--yesil);font-size:1.4rem}
 .hesap-kimlik p{min-width:0;overflow-wrap:anywhere}.hesap-kimlik small{display:block;opacity:.8}
 .hesap-menu.kartli{background:transparent;margin:0;display:grid;gap:8px}
 .hesap-menu.kartli button{background:#fff;border:1px solid var(--cizgi);border-radius:14px;box-shadow:0 2px 8px rgba(20,50,35,.05)}
 .hesap-menu.kartli button>svg:first-child{box-sizing:content-box;width:22px;height:22px;padding:8px;border-radius:12px;background:var(--yesil-acik);color:var(--yesil)}
-.puan-kart{background:linear-gradient(135deg,var(--yesil),#3d8561);color:#fff;border-radius:18px;padding:16px;margin-top:8px}
+.puan-kart{background:linear-gradient(135deg,var(--yesil),#22ad66);color:#fff;border-radius:18px;padding:16px;margin-top:8px}
 .puan-kart>div{display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(255,255,255,.4);border-radius:14px;margin-top:10px}
 .puan-kart p{padding:10px 14px}.puan-kart p+p{border-left:1px solid rgba(255,255,255,.4)}
 .puan-kart small{display:block;opacity:.85}.puan-kart b{font-size:1.35rem}

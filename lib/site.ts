@@ -23,7 +23,7 @@ export const yedekKategoriler: Kategori[] = [
 export const siteVarsayilan: Record<string, string> = {
   "logo_yazi": "semoza",
   "logo_gorsel": "",
-  "renk": "#163d2b",
+  "renk": "#13854b",
   "yazi_tipi": "klasik",
   "afis_baslik": "Sevdiklerinize bugün çiçek gönderin",
   "afis_metin": "Gaziantep içi aynı gün teslimat, kendi kuryemizle.",
@@ -51,7 +51,7 @@ export const siteVarsayilan: Record<string, string> = {
 };
 
 // Beyaz yazının okunabildiği koyu renkler
-export const renkler: [string, string][] = [["#163d2b", "Koyu yeşil (mevcut)"], ["#1f5c46", "Zümrüt yeşili"], ["#3f5a36", "Zeytin yeşili"], ["#12454a", "Petrol"], ["#1f3350", "Lacivert"], ["#5b2333", "Bordo"], ["#2b2b2b", "Siyah"]];
+export const renkler: [string, string][] = [["#13854b", "Canlı yeşil (mevcut)"], ["#163d2b", "Koyu yeşil"], ["#1f5c46", "Zümrüt yeşili"], ["#3f5a36", "Zeytin yeşili"], ["#12454a", "Petrol"], ["#1f3350", "Lacivert"], ["#5b2333", "Bordo"], ["#2b2b2b", "Siyah"]];
 
 export const yaziTipleri: Record<string, { ad: string; baslik: string; metin: string }> = {
   klasik: { ad: "Klasik (mevcut)", baslik: 'ui-serif,"New York",Georgia,serif', metin: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif' },

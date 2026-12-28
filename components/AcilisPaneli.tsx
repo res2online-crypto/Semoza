@@ -55,7 +55,7 @@ export default function AcilisPaneli() {
         <label className="onay"><input type="checkbox" name="acik" defaultChecked={a.acik} /> Açılış animasyonu açık</label>
         <label>Ekranda kalma süresi<select name="sure" defaultValue={String(a.sure)}>{["1.5", "2", "2.5", "3", "4", "5", "6", "8"].map((s) => <option key={s} value={s}>{s.replace(".", ",")} saniye</option>)}</select></label>
         <label className="onay"><input type="checkbox" name="kendiRenk" defaultChecked={Boolean(a.renk)} /> Arka plan rengini ben seçeyim</label>
-        <label>Arka plan rengi<input type="color" name="renk" defaultValue={a.renk || "#163d2b"} /></label>
+        <label>Arka plan rengi<input type="color" name="renk" defaultValue={a.renk || "#13854b"} /></label>
         <label>Hazır animasyondaki yazı<input name="yazi" defaultValue={a.yazi} maxLength={60} placeholder={varsayilanYazi} /></label>
         <button className="buton">Kaydet</button>
       </form>
@@ -68,7 +68,7 @@ export default function AcilisPaneli() {
       </p>
       {bilgi && <p className="form-bilgi" role="status">{bilgi}</p>}
       {onizle > 0 && a.dosya && (
-        <div className="ac-onizleme" style={{ background: a.renk || "#163d2b" }} onClick={() => setOnizle(0)}>
+        <div className="ac-onizleme" style={{ background: a.renk || "#13854b" }} onClick={() => setOnizle(0)}>
           {a.video ? <video key={onizle} src={a.dosya} autoPlay muted playsInline /> : <img key={onizle} src={a.dosya} alt="Açılış önizlemesi" />}
         </div>
       )}

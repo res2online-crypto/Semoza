@@ -6,7 +6,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#163d2b",
+  "theme_color": "#13854b",
   "icons": [
     {
       "src": "/magaza-192.png",
