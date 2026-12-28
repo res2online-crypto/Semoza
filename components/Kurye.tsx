@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
 import { durumAdlari } from "./Takip";
+import { fotografKucult } from "../lib/kucult";
 
 type Gorev = { no: string; durum: string; alici_adi?: string; alici_telefon?: string; gonderen_telefon?: string; adres?: string; lat?: number | null; lng?: number | null; not?: string; once_ara?: boolean; kalemler?: string[] };
 
@@ -11,6 +12,7 @@ export default function Kurye({ token }: { token: string }) {
   const [bilgi, setBilgi] = useState("");
   const [sorun, setSorun] = useState("");
   const son = useRef(0);
+  const [yukleniyor, setYukleniyor] = useState(false);
 
   const oku = async () => {
     const { data, error } = await sb().rpc("kurye_gorev", { p_token: token });
@@ -24,6 +26,22 @@ export default function Kurye({ token }: { token: string }) {
     if (error) setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
     else if (islem !== "konum") { setBilgi(""); oku(); }
   };
+
+  // Fotoğraf yüklenip kaydedilmeden sipariş teslim edilmiş sayılmaz.
+  async function teslimEt(dosya?: File) {
+    if (!dosya) return;
+    setYukleniyor(true); setBilgi("");
+    try {
+      const kucuk = await fotografKucult(dosya);
+      const uz = ({ "image/png": "png", "image/webp": "webp", "image/heic": "heic" } as Record<string, string>)[kucuk.type] ?? "jpg";
+      const yol = `${crypto.randomUUID()}.${uz}`;
+      const yukleme = await sb().storage.from("teslim-fotograflari").upload(yol, kucuk, { contentType: kucuk.type });
+      if (yukleme.error) return setBilgi("Fotoğraf yüklenemedi. İnterneti kontrol edip tekrar çekin.");
+      const { error } = await sb().rpc("kurye_teslim", { p_token: token, p_foto: yol });
+      if (error) return setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
+      await oku();
+    } finally { setYukleniyor(false); }
+  }
 
   const yolda = g?.durum === "kuryede";
   useEffect(() => {
@@ -52,9 +70,13 @@ export default function Kurye({ token }: { token: string }) {
           <a className="ince" href={`tel:${g.gonderen_telefon}`}>Göndericiyi ara</a>
           <a className="ince" href={`https://www.google.com/maps/dir/?api=1&destination=${g.lat ? `${g.lat},${g.lng}` : encodeURIComponent(g.adres + " Gaziantep")}`} target="_blank" rel="noreferrer">Yol tarifi</a>
         </p>
-        {!yolda && <button className="buton sepete" onClick={() => guncelle("yola")}>Yola çıktım</button>}
+        {!yolda && g.durum !== "teslim_edilemedi" && <button className="buton sepete" onClick={() => guncelle("yola")}>Yola çıktım</button>}
         {yolda && <p className="form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
-        <button className="buton sepete" onClick={() => confirm("Teslim edildi olarak işaretlensin mi?") && guncelle("teslim")}>Teslim ettim</button>
+        {(yolda || g.durum === "teslim_edilemedi") && (
+          <label className="buton sepete kamera">{yukleniyor ? "Kaydediliyor…" : "Teslim ettim: fotoğraf çek"}
+            <input type="file" accept="image/*" capture="environment" disabled={yukleniyor} onChange={(e) => { teslimEt(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        )}
         <label>Teslim edilemediyse sebep<input value={sorun} onChange={(e) => setSorun(e.target.value)} maxLength={200} /></label>
         <button className="ince sepete" onClick={() => (sorun.trim() ? guncelle("basarisiz") : setBilgi("Önce sebebi yazın."))}>Teslim edilemedi</button>
       </>)}

@@ -98,7 +98,7 @@ function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik:
   }
 
   if (s.durum === "yeni" || s.durum === "odeme_onaylandi") return <button className="buton sepete" onClick={() => ilerle("hazirlaniyor")}>Hazırlanmaya başla</button>;
-  if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim edildi olarak işaretlensin mi?") && ilerle("teslim_edildi")}>Teslim edildi</button>;
+  if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim fotoğrafını kurye kendi sayfasından çeker. Buradan işaretlerseniz FOTOĞRAF KAYDEDİLMEZ. Devam edilsin mi?") && ilerle("teslim_edildi")}>Fotoğrafsız teslim edildi</button>;
   if (s.durum !== "hazirlaniyor" && s.durum !== "hazir") return null;
   if (!onayAcik) return <button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>;
   const mesaj = o && `Semoza: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${window.location.origin}/#onay-${o.token}`;
@@ -122,7 +122,7 @@ function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik:
 }
 
 function Siparisler({ yap }: { yap: Yap }) {
-  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token), onay:onaylar(*)");
+  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani), onay:onaylar(*)");
   const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
   const onayAcik = ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
   // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
@@ -138,9 +138,9 @@ function Siparisler({ yap }: { yap: Yap }) {
     (!durum || s.durum === durum) && (!gun || s.kalemler.some((k: Satir) => k.tarih === gun)) &&
     (!ara || eslesir(`${s.no} ${s.alici_adi} ${s.gonderen_adi} ${s.alici_telefon} ${s.gonderen_telefon} ${s.mahalle} ${s.kalemler.map((k: Satir) => k.ad).join(" ")}`, ara)));
 
-  async function gorselAc(yol: string) {
+  async function gorselAc(yol: string, kova = "musteri-gorselleri") {
     const pencere = window.open("", "_blank");
-    const { data } = await sb().storage.from("musteri-gorselleri").createSignedUrl(yol, 300);
+    const { data } = await sb().storage.from(kova).createSignedUrl(yol, 300);
     if (data && pencere) pencere.location.href = data.signedUrl; else pencere?.close();
   }
 
@@ -179,6 +179,7 @@ function Siparisler({ yap }: { yap: Yap }) {
                   </p>
                 ))}
                 <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
+                {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
                 <Asama siparis={s} onayAcik={onayAcik} yap={yap} yukle={yukle} />
                 <label>Durumu elle düzelt
                   <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
