@@ -20,7 +20,7 @@ export default function TanitimYazilari({ ayar }: { ayar: Record<string, string>
     .filter((b) => b.baslik || b.metin);
   if (!bolumler.length) return null;
   return (
-    <div className="tanitim">
+    <div className="uzun-yazi">
       <div className="kap">
         {bolumler.map((b, i) => (
           <section key={i}>

@@ -822,12 +822,12 @@ footer.alt-bilgi details button:last-child{margin-bottom:10px}
 .foto-cek label:focus-within{outline:3px solid var(--yesil);outline-offset:2px}
 details.panel-satir{border-left-color:var(--cizgi)}
 /* Ana sayfa tanıtım yazıları */
-.tanitim{color:var(--metin);background:#fff;margin-top:28px;padding:8px 0 22px}
-.tanitim h2{color:var(--metin);font-size:1.45rem;margin:26px 0 12px}
-.tanitim p{margin:0 0 12px;line-height:1.7}
-.tanitim ul{margin:0 0 12px;padding-left:20px;line-height:1.65}
-.tanitim li{margin-bottom:10px}
-.tanitim li::marker{color:var(--yesil)}
+.uzun-yazi{color:var(--metin);background:#fff;margin-top:28px;padding:8px 0 22px}
+.uzun-yazi h2{color:var(--metin);font-size:1.45rem;margin:26px 0 12px}
+.uzun-yazi p{margin:0 0 12px;line-height:1.7}
+.uzun-yazi ul{margin:0 0 12px;padding-left:20px;line-height:1.65}
+.uzun-yazi li{margin-bottom:10px}
+.uzun-yazi li::marker{color:var(--yesil)}
 /* Ürün sayfasında önerilenler alt alta: resim solda, bilgiler sağda */
 .detay .serit{flex-direction:column;overflow:visible}
 .detay .serit>*{flex:none;max-width:none;width:100%}
@@ -836,3 +836,10 @@ details.panel-satir{border-left-color:var(--cizgi)}
 .detay .serit .kart h3{grid-column:2;grid-row:1;flex:none;font-size:1.02rem;margin:12px 10px 4px 0}
 .detay .serit .kart-etiket,.detay .serit .kart .stok{grid-column:2;grid-row:2;justify-self:start;margin:4px 0}
 .detay .serit .fiyat{grid-column:2;grid-row:3;justify-content:flex-start;align-self:end;flex-wrap:wrap;margin:6px 8px 12px 0}
+.uzun-yazi{width:100%;align-self:stretch}
+.uzun-yazi p,.uzun-yazi li{color:var(--metin)}
+/* Geniş ekran: öneriler yan yana iki sütun, resim küçük */
+@media(min-width:760px){
+.detay .serit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.detay .serit .kart{grid-template-columns:170px minmax(0,1fr)}
+}
