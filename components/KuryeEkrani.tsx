@@ -11,6 +11,7 @@ import { kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
 import Simge from "./KuryeSimge";
 import BildirimAyari from "./BildirimAyari";
+import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 
 type Bulunan = { token: string; no: string; durum: string; alici: string; mahalle: string; ilce: string };
@@ -203,6 +204,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
           <div className="ku-dugmeler"><button className="ku-btn acik" onClick={cikis}>Çıkış yap</button></div>
         </div>}
       </div>
+      <BildirimSor uygulama="kurye" uyeId={uyeId} />
       <nav className="ku-alt">
         <button aria-current={sekme === "is" ? "page" : undefined} onClick={() => setSekme("is")}><Simge ad="liste" />Teslimatlar</button>
         <button className="ku-okut" onClick={() => setOkut(true)}><span><Simge ad="okut" /></span>Kod okut</button>

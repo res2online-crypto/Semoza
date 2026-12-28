@@ -25,8 +25,9 @@ Deno.serve(async (istek) => {
     .is("gonderildi", null).gt("olusturma", dun).select("kullanici_id,uygulama,baslik,govde,url");
   let giden = 0;
   for (const b of bekleyen ?? []) {
-    const { data: abone } = await db.from("bildirim_abonelikleri").select("endpoint,p256dh,auth")
-      .eq("kullanici_id", b.kullanici_id).eq("uygulama", b.uygulama).eq("aktif", true);
+    const sorgu = db.from("bildirim_abonelikleri").select("endpoint,p256dh,auth").eq("uygulama", b.uygulama).eq("aktif", true);
+    // Sahibi olmayan satır kampanyadır: izin veren herkese (üye veya misafir) gider.
+    const { data: abone } = await (b.kullanici_id ? sorgu.eq("kullanici_id", b.kullanici_id) : sorgu.eq("kampanya", true)).limit(1000);
     await Promise.all((abone ?? []).map(async (x) => {
       try {
         await webpush.sendNotification({ endpoint: x.endpoint, keys: { p256dh: x.p256dh, auth: x.auth } },

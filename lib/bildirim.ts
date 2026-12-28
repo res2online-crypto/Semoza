@@ -1,4 +1,5 @@
 import { sb, hataMesaji } from "./supabase";
+import { yerelOku, yerelYaz } from "./yerel";
 
 export type Uygulama = "magaza" | "panel" | "kurye";
 export const bildirimDestegi = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -23,8 +24,10 @@ export async function bildirimAc(uygulama: Uygulama, kampanya: boolean): Promise
       if (error || !data?.anahtar) return "Bildirim sunucusuna ulaşılamadı. Tekrar deneyin.";
       a = await (await navigator.serviceWorker.ready).pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bayt(data.anahtar) });
     }
+    yerelYaz(`semoza-bildirim-kapali-${uygulama}`, false);
     const j = a.toJSON();
     const { error } = await sb().rpc("bildirim_kaydet", { p_endpoint: a.endpoint, p_p256dh: j.keys!.p256dh, p_auth: j.keys!.auth, p_uygulama: uygulama, p_kampanya: kampanya });
+    if (!error && uygulama === "magaza") yerelYaz("semoza-bildirim-kampanya", kampanya);
     return error ? (error.code === "P0001" ? error.message : hataMesaji(error)) : "";
   } catch { return "Bu telefonda bildirim açılamadı."; }
 }
@@ -36,4 +39,18 @@ export async function bildirimKapat() {
     const a = await abonelik();
     if (a) await sb().rpc("bildirim_kapat", { p_endpoint: a.endpoint });
   } catch { /* çıkışı engellemez */ }
+}
+
+// Kullanıcı ayardan kendisi kapattıysa otomatik açılmaz.
+export async function bildirimElleKapat(uygulama: Uygulama) {
+  yerelYaz(`semoza-bildirim-kapali-${uygulama}`, true);
+  await bildirimKapat();
+}
+
+// İzin daha önce verildiyse sessizce yeniden bağlar (giriş, çıkış veya üyelikten sonra).
+export async function bildirimYenile(uygulama: Uygulama) {
+  if (!bildirimDestegi() || Notification.permission !== "granted" || yerelOku(`semoza-bildirim-kapali-${uygulama}`, false)) return;
+  if (!(await navigator.serviceWorker.getRegistration()) || !(await abonelik())) return;
+  const d = await bildirimDurumu();
+  await bildirimAc(uygulama, d?.kampanya ?? yerelOku("semoza-bildirim-kampanya", false));
 }

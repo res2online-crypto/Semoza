@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { bildirimAc, bildirimDestegi, bildirimDurumu, bildirimKapat, type Uygulama } from "../lib/bildirim";
+import { bildirimAc, bildirimDestegi, bildirimDurumu, bildirimElleKapat, type Uygulama } from "../lib/bildirim";
 
 const anlatim: Record<Uygulama, string> = {
   magaza: "Sipariş durumunuz, ürün fotoğrafı onayı ve özel gün hatırlatmaları telefonunuza gelsin.",
@@ -24,7 +24,7 @@ export default function BildirimAyari({ uygulama }: { uygulama: Uygulama }) {
     setMesgul(false); setHata(sorun);
     if (!sorun) { setAcik(true); setKampanya(k); }
   }
-  async function kapat() { await bildirimKapat(); setAcik(false); setKampanya(false); }
+  async function kapat() { await bildirimElleKapat(uygulama); setAcik(false); setKampanya(false); }
   return (
     <div className="bildirim-ayari">
       <p><b>Telefon bildirimleri: {acik ? "AÇIK" : "KAPALI"}</b></p>

@@ -32,6 +32,7 @@ import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
 import FavoriIndirimleri from "./FavoriIndirimleri";
 import UygulamaKur from "./UygulamaKur";
+import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
@@ -343,6 +344,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && <ReklamSorusu />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
+      <BildirimSor uygulama="magaza" uyeId={uye?.id} />
     </KatalogBaglami.Provider>
   );
 }

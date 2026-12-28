@@ -3,6 +3,7 @@ import KurumsalPaneli from "./KurumsalPaneli";
 import SiparisSesi from "./SiparisSesi";
 import GunKapasitesi from "./GunKapasitesi";
 import BildirimPaneli from "./BildirimPaneli";
+import BildirimSor from "./BildirimSor";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
 import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Operasyon";
@@ -776,6 +777,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
         )}
       </div>
       {bilgi && <div className="bildirim" role="status">{bilgi}</div>}
+      {gorebilir(yetki, "Siparişler") && <BildirimSor uygulama="panel" uyeId={uyeId} />}
     </main>
   );
 }

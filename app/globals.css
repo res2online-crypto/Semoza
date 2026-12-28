@@ -471,3 +471,9 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .uygulama-kur{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;text-align:left}
 .bildirim-ayari{background:#fff;border-radius:12px;padding:4px 0}
 .bildirim-ayari p{margin:6px 0}
+.bildirim-sor{position:fixed;inset:0;background:rgba(10,30,20,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.bildirim-sor>div{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:24px 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.bildirim-sor span{font-size:2.6rem}
+.bildirim-sor h2{margin:6px 0}
+.bildirim-sor label{justify-content:center;margin:12px 0}
+.bildirim-sor button{width:100%;min-height:52px;margin-top:8px}
