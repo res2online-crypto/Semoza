@@ -6,6 +6,7 @@ import { tarihYazisi } from "../lib/teslimat";
 import { yerelOku } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
+import Asistan from "./Asistan";
 import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
@@ -330,6 +331,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>
+
+      {!odemeEkrani && <Asistan yuksek={urunEkrani} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onTakip={() => ac({ tur: "takip" })} onListe={listeAc} onSayfa={(sayfa) => ac({ tur: "bilgi", sayfa })} />}
 
       {!urunEkrani && !odemeEkrani && <nav className="alt-menu" aria-label="Alt menü">
         {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}

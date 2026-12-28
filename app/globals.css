@@ -762,3 +762,28 @@ footer.alt-bilgi .alt-kutular button{display:flex;flex-direction:column;align-it
 footer.alt-bilgi .alt-yasal button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border-top:1px solid var(--cizgi);color:var(--metin);text-decoration:none;text-align:left}
 .alt-imza{margin-top:18px;font-size:.85rem;opacity:.85}
 @media(min-width:760px){footer.alt-bilgi .kap{max-width:640px}}
+/* Semoza Asistan */
+.asistan-ac{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:var(--yesil);color:#fff;font-size:1.5rem;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.22);display:grid;place-items:center}
+.asistan-ac.yuksek{bottom:calc(112px + env(safe-area-inset-bottom))}
+.asistan{position:fixed;inset:0;height:100dvh;z-index:50;display:flex;flex-direction:column;background:#f4f5f5}
+.asistan header{display:flex;align-items:center;gap:12px;background:var(--yesil);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 14px 14px}
+.asistan header div{flex:1;line-height:1.35}
+.asistan header b{display:block;font-size:1.1rem}
+.asistan header small::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#7ee29a;margin-right:6px}
+.asistan-simge,.asistan header button{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem}
+.asistan-govde{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px}
+.asistan .balon{display:inline-block;max-width:85%;background:#fff;border-radius:18px 18px 18px 4px;padding:12px 16px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.07);line-height:1.55}
+.asistan .satir.ben{text-align:right}
+.asistan .satir.ben .balon{background:var(--yesil);color:#fff;border-radius:18px 18px 4px 18px;text-align:left}
+.asistan-secenekler{display:grid;gap:10px;margin-top:4px}
+.asistan-secenekler button{min-height:56px;padding:10px 18px;text-align:left;background:#fff;color:var(--yesil);font-weight:700;border-radius:18px;border:1px solid var(--cizgi);box-shadow:0 3px 10px rgba(20,50,35,.06)}
+.asistan-secenekler button.geri{min-height:44px;background:transparent;border:0;box-shadow:none;text-align:center}
+.asistan-urunler{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;text-align:left}
+.asistan-urunler button{display:flex;flex-direction:column;background:#fff;border:1px solid var(--cizgi);border-radius:14px;overflow:hidden;padding:0 0 8px;text-align:left;color:var(--metin)}
+.asistan-urunler img,.asistan-urunler button>span{width:100%;aspect-ratio:1;object-fit:cover;background:var(--yesil-acik);display:block}
+.asistan-urunler b,.asistan-urunler small{padding:4px 8px 0;font-size:.85rem}
+.asistan-urunler small{color:var(--yesil);font-weight:700}
+.asistan form{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--cizgi)}
+.asistan input{flex:1;min-width:0;font-size:16px;min-height:46px;border:1px solid #9aa39e;border-radius:99px;padding:0 16px}
+.asistan form button{flex:0 0 46px;height:46px;border-radius:50%;background:var(--yesil);color:#fff}
+@media(min-width:760px){.asistan{inset:auto 20px 20px auto;width:400px;height:min(640px,85dvh);border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25)}.asistan-ac,.asistan-ac.yuksek{bottom:110px}}

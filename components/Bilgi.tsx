@@ -1,5 +1,4 @@
 "use client";
-import { useState, type FormEvent } from "react";
 import { bilgiSayfalari, sorular } from "../lib/bilgi";
 import { sadelestir } from "../lib/arama";
 import { useKatalog } from "../lib/katalog";
@@ -27,16 +26,7 @@ export function cevapBul(soru: string, liste: [string, string][] = sorular) {
 }
 
 function Destek() {
-  const { ayar, sayfalar } = useKatalog();
-  const sss = sayfalar.find((x) => x.slug === "sss");
-  const [konusma, setKonusma] = useState<[string, string][]>([]);
-  function sor(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const s = String(new FormData(form).get("soru")).trim();
-    if (s) setKonusma((k) => [...k, [s, cevapBul(s, sss ? sayfaBolumleri(sss.icerik) : sorular)]]);
-    form.reset();
-  }
+  const { ayar } = useKatalog();
   return (
     <>
       <p>Semoza · Şahinbey, Gaziantep</p>
@@ -47,12 +37,8 @@ function Destek() {
         </p>
       ) : <p>Telefon ve WhatsApp numarası yakında eklenecek.</p>}
       <h2>Yardım asistanı</h2>
-      <p className="kucuk">Sık sorulan konularda hazır cevap verir.</p>
-      {konusma.map(([s, c], i) => <div key={i}><p className="soru">{s}</p><p className="form-bilgi">{c}</p></div>)}
-      <form onSubmit={sor}>
-        <label>Sorunuz<input name="soru" maxLength={200} placeholder="Örn. aynı gün teslimat var mı?" /></label>
-        <button className="buton">Sor</button>
-      </form>
+      <p className="kucuk">Çiçek seçimi, teslimat ve sipariş sorularında yardımcı olur.</p>
+      <button className="buton" onClick={() => window.dispatchEvent(new Event("semoza-asistan"))}>💬 Asistanı aç</button>
     </>
   );
 }
