@@ -442,3 +442,17 @@ main.gecis{animation:sayfa-gecis .28s ease-out}
 .sepet-hatirlatma button{min-height:44px;color:var(--yesil)}
 .sepet-hatirlatma button:first-child{flex:1;text-align:left}
 .sepet-hatirlatma button:last-child{flex:0 0 44px}
+
+.rapor-kutular{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+.rapor-kutular .kutu-bilgi{margin:0}
+.rapor-kaydir{overflow-x:auto}
+table.rapor{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:16px}
+table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--cizgi);vertical-align:top}
+.maliyet-satir{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.maliyet-satir span{flex:1}
+.maliyet-satir span small{display:block;opacity:.6}
+.yp .maliyet-satir input{width:120px;margin:0}
+.yp .hesap form.maliyet-satir{display:flex;flex-direction:row;align-items:center}
+.yp .hesap form.maliyet-satir span{flex:1}
+.yp .hesap form.maliyet-satir input{width:120px;margin:0}
+.yp .hesap form.maliyet-satir button{width:auto;margin:0}

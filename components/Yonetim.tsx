@@ -1,4 +1,5 @@
 "use client";
+import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
@@ -472,7 +473,7 @@ function Saatler({ yap }: { yap: Yap }) {
 
 const ayarAdlari: Record<string, string> = {
   son_siparis: "Aynı gün son sipariş saati (SS:DD)", hazirlik_dk: "Hazırlık süresi (dakika)", gun_sayisi: "Kaç gün ileriye sipariş", gunluk_kapasite: "Günlük sipariş kapasitesi",
-  puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı", kampanya_yazi: "Kategori sayfası kampanya yazısı", kampanya_kodu: "Kampanya kupon kodu (boşsa şerit görünmez)",
+  stok_esik: "Stok uyarısı: kaç adet ve altında", puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı", kampanya_yazi: "Kategori sayfası kampanya yazısı", kampanya_kodu: "Kampanya kupon kodu (boşsa şerit görünmez)",
 };
 
 function Ayarlar({ yap }: { yap: Yap }) {
@@ -486,6 +487,8 @@ function Ayarlar({ yap }: { yap: Yap }) {
 }
 
 function Ozet() {
+  const [a] = useTablo("ayarlar", "anahtar");
+  const esik = Number(a.find((x) => x.anahtar === "stok_esik")?.deger ?? 3);
   const [s] = useTablo("siparisler", "olusturma", "durum,toplam,olusturma,kalemler:siparis_kalemleri(tarih)");
   const [u] = useTablo("urunler", "stok", "kod,ad,stok");
   const [y] = useTablo("yorumlar", "id", "id,onay");
@@ -501,7 +504,7 @@ function Ozet() {
       {kutu("Onay bekleyen yorum", y.filter((x) => !x.onay).length)}
       {kutu("Stok bildirimi bekleyen", b.filter((x) => !x.bildirildi).length)}
       <h2>Azalan stok</h2>
-      {u.filter((x) => x.stok <= 3).map((x) => <p key={x.kod}>{x.ad}: {x.stok}</p>)}
+      {u.filter((x) => x.stok <= esik).map((x) => <p key={x.kod}>{x.ad}: {x.stok}</p>)}
     </>
   );
 }
@@ -595,7 +598,7 @@ const menu: [string, [string, string, string?][]][] = [
   ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Kuryeler", "Kuryeler"]]],
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
-  ["Raporlar", [["Özet", "Özet"]]],
+  ["Raporlar", [["Özet", "Özet"], ...raporMenusu]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
   ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"]]],
 ];
@@ -620,6 +623,23 @@ export function PanelGiris({ kurye = false }: { kurye?: boolean }) {
       {hata && <p className="hata" role="status">{hata}</p>}
     </form>
   );
+}
+
+// Stok eşiğin altına inen ürünler her ekranın üstünde uyarılır (dakikada bir bakılır).
+function StokUyarisi({ sekme, git }: { sekme: string; git: () => void }) {
+  const [azalan, setAzalan] = useState<Satir[]>([]);
+  useEffect(() => {
+    const bak = async () => {
+      const { data: a } = await sb().from("ayarlar").select("deger").eq("anahtar", "stok_esik").maybeSingle();
+      const { data } = await sb().from("urunler").select("kod,ad,stok").eq("aktif", true).lte("stok", Number(a?.deger ?? 3)).order("stok");
+      setAzalan(data ?? []);
+    };
+    bak();
+    const z = setInterval(bak, 60000);
+    return () => clearInterval(z);
+  }, [sekme]);
+  if (!azalan.length) return null;
+  return <p className="yp-uyari"><b>Stok azaldı ({azalan.length} ürün):</b> {azalan.slice(0, 5).map((u) => `${u.ad} (${u.stok})`).join(", ")}{azalan.length > 5 ? "…" : ""} <button className="yp-dugme bos" onClick={git}>Ürünlere git</button></p>;
 }
 
 export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: string; onCikis: () => void; panel?: boolean }) {
@@ -666,10 +686,12 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <input type="search" value={ara} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
           <button onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön"}</button>
         </header>
+        <StokUyarisi sekme={sekme} git={() => { setSekme("Ürünler"); window.scrollTo(0, 0); }} />
         {sekme === "Siparişler" ? <Siparisler yap={yap} ara={ara} filtre={filtre} setFiltre={setFiltre} /> : (
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
+      {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
