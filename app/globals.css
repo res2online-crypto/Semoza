@@ -328,3 +328,6 @@ body:has(.detay){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .yuvarlak-menu i{width:60px;height:60px;border-radius:50%;background:var(--yesil-acik);overflow:hidden;display:grid;place-items:center;flex:0 0 60px}
 .hesap-menu.yuvarlak-menu button i svg{width:46px;height:46px}
 .yuvarlak-menu i img{width:100%;height:100%;object-fit:cover}
+.arac-cubugu{padding-right:12px}
+section.kap.liste{padding-top:0}
+.liste .yol{padding-top:8px}
