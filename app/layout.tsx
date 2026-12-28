@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import "./kurye.css";
+import "./acilis.css";
+import Acilis from "../components/Acilis";
 
 export const metadata: Metadata = {
   title: "Semoza | Gaziantep Çiçek Siparişi ve Aynı Gün Teslimat",
@@ -19,6 +21,8 @@ var u=/^(semoza-)?kurye\\./.test(h)?["kurye","Semoza Kurye","/kurye-sw.js","semo
 var ekle=function(t,o){var e=document.createElement(t);for(var k in o)e.setAttribute(k,o[k]);document.head.appendChild(e)};
 ekle("link",{rel:"manifest",href:"/"+u[0]+".webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/"+u[0]+"-180.png"});
 ekle("meta",{name:"apple-mobile-web-app-capable",content:"yes"});ekle("meta",{name:"apple-mobile-web-app-title",content:u[1]});ekle("meta",{name:"theme-color",content:"#163d2b"});
+// Açılış animasyonu yalnızca ana ekrana eklenmiş mağaza uygulamasında, her açılışta bir kez.
+try{if(u[0]==="magaza"&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)&&!sessionStorage.getItem("semoza-acilis")){sessionStorage.setItem("semoza-acilis","1");document.documentElement.classList.add("acilis")}}catch(e){}
 if(u[0]==="kurye")ekle("meta",{name:"apple-mobile-web-app-status-bar-style",content:"black-translucent"});
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kurulum=e;dispatchEvent(new Event("kurulum-hazir"))});
 if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register(u[2]).then(function(){return caches.open(u[3])}).then(function(c){
@@ -26,5 +30,5 @@ var l=["/"].concat(performance.getEntriesByType("resource").map(function(r){retu
 return Promise.all(l.map(function(x){return c.add(x).catch(function(){})}))}).catch(function(){})})})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: uygulama }} /></head><body>{children}</body></html>);
+  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: uygulama }} /></head><body><Acilis />{children}</body></html>);
 }
