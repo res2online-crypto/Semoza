@@ -1,15 +1,16 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji } from "../lib/supabase";
 import { tl } from "../lib/arama";
 import { useKatalog } from "../lib/katalog";
 import { bugun, tarihYazisi } from "../lib/teslimat";
+import { KurumsalUst, KurumsalAlt } from "./KurumsalTanitim";
 import { aliciListesi, talepDurumu, type Firma, type Talep } from "../lib/kurumsal";
 
 const mesajı = (e: { code?: string; message: string }) => (e.code === "P0001" ? e.message : hataMesaji(e));
 
-export default function Kurumsal({ uye, onGiris }: { uye: User | null; onGiris: () => void }) {
+export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null; onGiris: () => void; onYardim: () => void }) {
   const [firma, setFirma] = useState<Firma | null | undefined>(undefined);
   const [talepler, setTalepler] = useState<Talep[]>([]);
   const [hata, setHata] = useState("");
@@ -34,17 +35,23 @@ export default function Kurumsal({ uye, onGiris }: { uye: User | null; onGiris: 
     const { error } = await sb().rpc("kurumsal_cevap", { p_id: id, p_kabul: kabul });
     setHata(error ? mesajı(error) : ""); yukle();
   }
-  const bas = <><h1>Kurumsal sipariş</h1><p className="kucuk">Fabrika, okul, hastane ve firmalar için toplu çiçek siparişi.</p></>;
-
-  if (!uye) return (
-    <section className="kap hesap">{bas}
-      <p>Başvurmak veya sipariş vermek için önce kurum e-postanızla giriş yapın ya da üye olun.</p>
-      <button className="buton sepete" onClick={onGiris}>Giriş yap / Üye ol</button>
+  const bas = <><h1>Kurumsal Müşterilerimiz</h1><p className="kucuk">Fabrika, okul, hastane ve firmalar için.</p></>;
+  // Onaylı firma dışındaki herkes tanıtım sayfasını görür; hesap işlemleri formun altında.
+  const sayfa = (hesap: ReactNode) => (
+    <section className="kap hesap kurumsal">{bas}
+      <KurumsalUst />
+      <div className="kr-hesap">{hesap}</div>
+      <KurumsalAlt onYardim={onYardim} />
     </section>
   );
+
+  if (!uye) return sayfa(<>
+    <h2>Toplu sipariş hesabı</h2>
+    <p>Online teklif istemek için kurum e-postanızla giriş yapın ya da üye olun.</p>
+    <button className="buton acik" onClick={onGiris}>Giriş yap / Üye ol</button>
+  </>);
   if (firma === undefined) return <section className="kap hesap">{bas}<p>Yükleniyor…</p></section>;
-  if (!firma) return (
-    <section className="kap hesap">{bas}
+  if (!firma) return sayfa(<>
       <h2>Kurumsal hesap başvurusu</h2>
       <form onSubmit={basvur}>
         <label>Kurum / firma adı<input name="firma" required minLength={2} maxLength={120} /></label>
@@ -56,12 +63,9 @@ export default function Kurumsal({ uye, onGiris }: { uye: User | null; onGiris: 
       </form>
       {hata && <p className="hata" role="status">{hata}</p>}
       <p className="kucuk">Deneme sürümü: gerçek bilgi yazmayın.</p>
-    </section>
-  );
-  if (firma.durum !== "onayli") return (
-    <section className="kap hesap">{bas}
-      <p className="form-bilgi">{firma.durum === "beklemede" ? `${firma.firma} başvurunuz inceleniyor. Onaylanınca toplu sipariş bu sayfada açılır.` : "Başvurunuz onaylanmadı. Bilgi için bize ulaşın."}</p>
-    </section>
+  </>);
+  if (firma.durum !== "onayli") return sayfa(
+    <p className="form-bilgi">{firma.durum === "beklemede" ? `${firma.firma} başvurunuz inceleniyor. Onaylanınca toplu sipariş bu sayfada açılır.` : "Başvurunuz onaylanmadı. Bilgi için bize ulaşın."}</p>
   );
   return (
     <section className="kap hesap">{bas}

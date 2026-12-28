@@ -5,14 +5,17 @@ import { tl } from "../lib/arama";
 import { tarihYazisi } from "../lib/teslimat";
 import { talepDurumu, type Firma, type Talep } from "../lib/kurumsal";
 
+type Mesaj = { id: string; ad: string; telefon: string; eposta: string; mesaj: string; durum: string; olusturma: string };
+
 export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void> }) {
-  const [veri, setVeri] = useState<{ firmalar: Firma[]; talepler: Talep[] } | null>(null);
+  const [veri, setVeri] = useState<{ firmalar: Firma[]; talepler: Talep[]; mesajlar: Mesaj[] } | null>(null);
   const yukle = useCallback(async () => {
-    const [f, t] = await Promise.all([
+    const [f, t, m] = await Promise.all([
       sb().from("kurumsal_firmalar").select("*").order("olusturma", { ascending: false }),
       sb().from("kurumsal_talepler").select("*").order("olusturma", { ascending: false }).limit(200),
+      sb().from("kurumsal_mesajlar").select("*").order("olusturma", { ascending: false }).limit(100),
     ]);
-    setVeri({ firmalar: (f.data as Firma[]) ?? [], talepler: (t.data as Talep[]) ?? [] });
+    setVeri({ firmalar: (f.data as Firma[]) ?? [], talepler: (t.data as Talep[]) ?? [], mesajlar: (m.data as Mesaj[]) ?? [] });
   }, []);
   useEffect(() => { yukle(); }, [yukle]);
   if (!veri) return <p>Yükleniyor…</p>;
@@ -27,6 +30,16 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
 
   return (
     <>
+      <h3>Aranmak isteyenler</h3>
+      {!veri.mesajlar.length && <p>Henüz form gönderen yok.</p>}
+      {veri.mesajlar.map((m) => (
+        <div className="panel-satir" key={m.id}>
+          <p><b>{m.ad}</b> · {m.durum === "yeni" ? "Yeni" : "Arandı"} · {new Date(m.olusturma).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}<br />
+            <a href={`tel:${m.telefon}`}>{m.telefon}</a> · {m.eposta}
+            {m.mesaj && <><br />{m.mesaj}</>}</p>
+          {m.durum === "yeni" && <p className="dugmeler"><button className="buton" onClick={() => yap(sb().from("kurumsal_mesajlar").update({ durum: "arandi" }).eq("id", m.id), yukle)}>Arandı olarak işaretle</button></p>}
+        </div>
+      ))}
       <h3>Toplu sipariş talepleri</h3>
       {!veri.talepler.length && <p>Henüz talep yok.</p>}
       {veri.talepler.map((t) => (

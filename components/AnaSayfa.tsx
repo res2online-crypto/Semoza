@@ -228,7 +228,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "siparis" ? (
           <Siparis sepetim={sepetim} uye={uye} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} onTakip={() => ac({ tur: "takip" })} />
         ) : gorunum.tur === "kurumsal" ? (
-          <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} />
+          <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "takip" ? (
           <Takip />
         ) : gorunum.tur === "bilgi" ? (
