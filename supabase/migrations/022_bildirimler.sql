@@ -46,7 +46,8 @@ begin
   begin
     if tg_op = 'INSERT' then
       perform public.bildirim_panele('Yeni sipariş', new.no || ' · ' || new.mahalle);
-    elsif new.durum is distinct from old.durum then
+    -- siparis_olustur indirim hesabı için yeni siparişi bir anlığına 'iptal' yapar; o bildirilmez.
+    elsif new.durum is distinct from old.durum and not (new.durum = 'iptal' and old.olusturma = now()) then
       if new.durum = 'teslim_edilemedi' then perform public.bildirim_panele('Teslim edilemedi', new.no || ' · ' || new.mahalle); end if;
       baslik := case new.durum when 'hazirlaniyor' then 'Siparişiniz hazırlanıyor' when 'kuryede' then 'Siparişiniz yola çıkıyor'
         when 'teslim_edildi' then 'Siparişiniz teslim edildi' when 'teslim_edilemedi' then 'Siparişiniz teslim edilemedi'

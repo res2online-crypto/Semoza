@@ -1,6 +1,7 @@
 "use client";
 import KurumsalPaneli from "./KurumsalPaneli";
 import SiparisSesi from "./SiparisSesi";
+import GunKapasitesi from "./GunKapasitesi";
 import BildirimPaneli from "./BildirimPaneli";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
@@ -506,7 +507,7 @@ const ayarAdlari: Record<string, string> = {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru").map((a) => (
+  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru").map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -754,6 +755,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Ürünler" && <Urunler yap={yap} />}
       {sekme === "Teslimat" && (<>
         <Saatler yap={yap} />
+        <GunKapasitesi />
         <h2>Mahalleler</h2>
         <p className="kucuk">Mahalleye dokunup bölgesini (yakin / uzak) ve 90 dakika durumunu değiştirebilirsiniz.</p>
         <TopluMahalle yap={yap} />
