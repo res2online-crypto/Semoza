@@ -122,22 +122,65 @@ function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik:
   );
 }
 
-function Siparisler({ yap }: { yap: Yap }) {
+const gruplananDurum = (d: string) => (d === "odeme_onaylandi" ? "yeni" : d === "hazir" ? "hazirlaniyor" : d);
+const onayKaydi = (s: Satir): Satir | undefined => (Array.isArray(s.onay) ? s.onay[0] : s.onay);
+const sayaclar: [string, string, (s: Satir) => boolean][] = [
+  ["", "Tümü", () => true],
+  ...["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"].map((d): [string, string, (s: Satir) => boolean] => [d, durumAdlari[d], (s) => gruplananDurum(s.durum) === d]),
+  ["onay_bekliyor", "Onay bekliyor", (s) => gruplananDurum(s.durum) === "hazirlaniyor" && onayKaydi(s)?.durum === "bekliyor"],
+  ["onay_red", "Müşteri reddetti", (s) => gruplananDurum(s.durum) === "hazirlaniyor" && onayKaydi(s)?.durum === "reddedildi"],
+  ["teslim_edilemedi", durumAdlari.teslim_edilemedi, (s) => s.durum === "teslim_edilemedi"],
+  ["iptal", "İptal edildi", (s) => s.durum === "iptal"],
+];
+const SAYFA = 20;
+
+// Teslimata ne kadar kaldığı (Gaziantep saati, UTC+3)
+function kalanYazi(s: Satir) {
+  const k = s.kalemler[0];
+  if (!k || ["teslim_edildi", "iptal"].includes(s.durum)) return "";
+  const saat = String(k.saat_yazi).match(/\d{1,2}:\d{2}/g)?.pop() ?? "23:59";
+  const dk = Math.round((new Date(`${k.tarih}T${saat.padStart(5, "0")}:00+03:00`).getTime() - Date.now()) / 60000);
+  if (Number.isNaN(dk)) return "";
+  if (dk < 0) return "Süresi geçti";
+  return dk >= 1440 ? `${Math.floor(dk / 1440)} gün ${Math.floor((dk % 1440) / 60)} saat` : `${Math.floor(dk / 60)} saat ${dk % 60} dk`;
+}
+
+function excelIndir(liste: Satir[]) {
+  const hucre = (x: unknown) => { const t = String(x ?? ""); return `"${(/^[=+\-@\t\r]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
+  const satirlar = [["Sipariş No", "Durum", "Teslimat günü", "Saat", "Ürünler", "Toplam (TL)", "Alıcı", "Alıcı telefon", "Adres", "Gönderen", "Gönderen telefon", "Not"],
+    ...liste.map((s) => [s.no, durumAdlari[s.durum], s.kalemler[0]?.tarih, s.kalemler[0]?.saat_yazi, s.kalemler.map((k: Satir) => `${k.ad} x${k.adet}`).join(", "), s.toplam, s.alici_adi, s.alici_telefon, `${s.acik_adres}, ${s.mahalle}, ${s.ilce}`, s.gonderen_adi, s.gonderen_telefon, s.siparis_notu])];
+  const url = URL.createObjectURL(new Blob(["\ufeff" + satirlar.map((x) => x.map(hucre).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `semoza-siparisler-${bugun()}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; filtre: string; setFiltre: (f: string) => void }) {
   const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani), onay:onaylar(*)");
   const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
+  const [urunler] = useTablo("urunler", "kod", "kod,fotograflar");
   const onayAcik = ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
   // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
   useEffect(() => {
     const z = setInterval(async () => { if (!document.hidden) { await sb().rpc("onay_suresi_dolanlar"); yukle(); } }, 20000);
     return () => clearInterval(z);
   }, [yukle]);
-  const [ara, setAra] = useState("");
-  const [durum, setDurum] = useState("");
-  const [gun, setGun] = useState("");
+  const [bas, setBas] = useState("");
+  const [bit, setBit] = useState("");
+  const [sayfa, setSayfa] = useState(0);
+  const [secili, setSecili] = useState<string[]>([]);
   const [acik, setAcik] = useState("");
+  useEffect(() => { setSayfa(0); setSecili([]); setAcik(""); }, [filtre, ara, bas, bit]);
+
+  const uyar = sayaclar.find(([k]) => k === filtre)?.[2] ?? (() => true);
   const liste = [...veri].reverse().filter((s) =>
-    (!durum || s.durum === durum) && (!gun || s.kalemler.some((k: Satir) => k.tarih === gun)) &&
+    uyar(s) && ((!bas && !bit) || s.kalemler.some((k: Satir) => (!bas || k.tarih >= bas) && (!bit || k.tarih <= bit))) &&
     (!ara || eslesir(`${s.no} ${s.alici_adi} ${s.gonderen_adi} ${s.alici_telefon} ${s.gonderen_telefon} ${s.mahalle} ${s.kalemler.map((k: Satir) => k.ad).join(" ")}`, ara)));
+  const sayfaSayisi = Math.max(1, Math.ceil(liste.length / SAYFA));
+  const no = Math.min(sayfa, sayfaSayisi - 1);
+  const gorunen = liste.slice(no * SAYFA, (no + 1) * SAYFA);
+  const secilenler = liste.filter((s) => secili.includes(s.id));
+  const foto = (kod: string) => urunler.find((u) => u.kod === kod)?.fotograflar?.[0];
 
   async function gorselAc(yol: string, kova = "musteri-gorselleri") {
     const pencere = window.open("", "_blank");
@@ -145,61 +188,126 @@ function Siparisler({ yap }: { yap: Yap }) {
     if (data && pencere) pencere.location.href = data.signedUrl; else pencere?.close();
   }
 
+  // Toplu ilerletme: yalnızca Yeni → Hazırlanıyor ve Hazırlanıyor → Arabaya verildi.
+  // "Teslim edildi" toplu yapılmaz; teslim fotoğrafı her siparişte ayrı çekilir.
+  async function topluIlerlet() {
+    const isler = secilenler.map((s) => ({ s, hedef: gruplananDurum(s.durum) === "yeni" ? "hazirlaniyor" : gruplananDurum(s.durum) === "hazirlaniyor" ? "kuryede" : "" })).filter((x) => x.hedef);
+    if (!isler.length) return alert("Seçilenlerde ilerletilebilecek sipariş yok. Toplu ilerletme Yeni ve Hazırlanıyor siparişlerinde çalışır.");
+    if (!confirm(`${isler.length} sipariş bir sonraki aşamaya geçirilsin mi?`)) return;
+    const olmayan: string[] = [];
+    for (const { s, hedef } of isler) {
+      const { error } = await sb().from("siparisler").update({ durum: hedef }).eq("id", s.id);
+      if (error) olmayan.push(s.no);
+    }
+    setSecili([]); yukle();
+    if (olmayan.length) alert(`Şunlar ilerletilemedi (fotoğraf onayı bekliyor olabilir): ${olmayan.join(", ")}`);
+  }
+
+  const s = acik ? veri.find((x) => x.id === acik) : undefined;
+  if (s) {
+    const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
+    const kuryeAdresi = gorev && `${magazaKoku()}/#kurye-${gorev.token}`;
+    const mesaj = `Semoza: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
+    return (
+      <div className="yp-kart">
+        <button className="ince" onClick={() => setAcik("")}>‹ Listeye dön</button>
+        <h2>{s.no} · {durumAdlari[s.durum]}</h2>
+      <div>
+        <p><b>Alıcı:</b> {s.alici_adi}, {s.alici_telefon}<br />{s.acik_adres}, {s.mahalle}, {s.ilce}</p>
+        <p><b>Gönderen:</b> {s.gonderen_adi}, {s.gonderen_telefon}{s.gonderen_gizli && " (alıcıdan gizli)"}</p>
+        {s.once_ara && <p className="hata">Teslimattan önce alıcı aranacak.</p>}
+        {s.siparis_notu && <p>Sipariş notu: {s.siparis_notu}</p>}
+        {s.kalemler.map((k: Satir) => (
+          <p key={k.id}><b>{k.ad} × {k.adet}</b> ({k.urun_kodu})<br />{tarihYazisi(k.tarih)}, {k.saat_yazi}
+            {k.celenk_yazisi && <><br />Çelenk yazısı: {k.celenk_yazisi}</>}
+            {k.secim?.hediyeMesaji && <><br />Mesaj: {k.secim.hediyeMesaji}</>}
+            {k.gorsel && <><br /><button onClick={() => gorselAc(k.gorsel)}>Müşteri görselini aç</button></>}
+          </p>
+        ))}
+        <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
+        {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
+        <Asama siparis={s} onayAcik={onayAcik} yap={yap} yukle={yukle} />
+        <label>Durumu elle düzelt
+          <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
+            {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <p className="dugmeler">
+          <a className="ince" href={`/#yazdir-${s.no}`} target="_blank">Notu yazdır</a>
+          {kuryeAdresi && <a className="ince" href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer">Kuryeye gönder</a>}
+          {kuryeAdresi && <a className="ince" href={kuryeAdresi} target="_blank" rel="noreferrer">Kurye sayfası</a>}
+          <a className="ince" href={wa(s.gonderen_telefon, mesaj)} target="_blank" rel="noreferrer">WhatsApp'tan bildir</a>
+          <a className="ince" href={`tel:${s.alici_telefon}`}>Alıcıyı ara</a>
+          <a className="ince" href={`tel:${s.gonderen_telefon}`}>Göndericiyi ara</a>
+        </p>
+      </div>
+      </div>
+    );
+  }
+
   return (
     <>
-      <button className={onayAcik ? "buton sepete" : "ince sepete"} aria-pressed={onayAcik}
-        onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
-        Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"} (değiştir)
-      </button>
-      <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ara: numara, isim, telefon, ürün" aria-label="Sipariş ara" />
-      <div className="satir-form">
-        <select value={durum} onChange={(e) => setDurum(e.target.value)} aria-label="Durum"><option value="">Tüm durumlar</option>{Object.entries(durumAdlari).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-        <input type="date" value={gun} onChange={(e) => setGun(e.target.value)} aria-label="Teslimat günü" />
+      <div className="yp-sayaclar">
+        {sayaclar.map(([k, ad, uygun]) => <button key={k} aria-pressed={k === filtre} onClick={() => setFiltre(k)}>{ad}: <b>{veri.filter(uygun).length}</b></button>)}
       </div>
-      <button className="ince" onClick={yukle}>Yenile ({liste.length})</button>
-      {liste.map((s) => {
-        const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
-        const kuryeAdresi = gorev && `${magazaKoku()}/#kurye-${gorev.token}`;
-        const mesaj = `Semoza: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
-        return (
-          <div className="panel-satir" key={s.id}>
-            <button className="panel-baslik" onClick={() => setAcik(acik === s.id ? "" : s.id)}>
-              {s.no} · {durumAdlari[s.durum]}<br /><small>{s.alici_adi} · {s.mahalle} · {s.kalemler[0]?.tarih} {s.kalemler[0]?.saat_yazi} · {tl(s.toplam)}</small>
-            </button>
-            {acik === s.id && (
-              <div>
-                <p><b>Alıcı:</b> {s.alici_adi}, {s.alici_telefon}<br />{s.acik_adres}, {s.mahalle}, {s.ilce}</p>
-                <p><b>Gönderen:</b> {s.gonderen_adi}, {s.gonderen_telefon}{s.gonderen_gizli && " (alıcıdan gizli)"}</p>
-                {s.once_ara && <p className="hata">Teslimattan önce alıcı aranacak.</p>}
-                {s.siparis_notu && <p>Sipariş notu: {s.siparis_notu}</p>}
-                {s.kalemler.map((k: Satir) => (
-                  <p key={k.id}><b>{k.ad} × {k.adet}</b> ({k.urun_kodu})<br />{tarihYazisi(k.tarih)}, {k.saat_yazi}
-                    {k.celenk_yazisi && <><br />Çelenk yazısı: {k.celenk_yazisi}</>}
-                    {k.secim?.hediyeMesaji && <><br />Mesaj: {k.secim.hediyeMesaji}</>}
-                    {k.gorsel && <><br /><button onClick={() => gorselAc(k.gorsel)}>Müşteri görselini aç</button></>}
-                  </p>
-                ))}
-                <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
-                {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
-                <Asama siparis={s} onayAcik={onayAcik} yap={yap} yukle={yukle} />
-                <label>Durumu elle düzelt
-                  <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
-                    {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                  </select>
-                </label>
-                <p className="dugmeler">
-                  <a className="ince" href={`/#yazdir-${s.no}`} target="_blank">Notu yazdır</a>
-                  {kuryeAdresi && <a className="ince" href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer">Kuryeye gönder</a>}
-                  {kuryeAdresi && <a className="ince" href={kuryeAdresi} target="_blank" rel="noreferrer">Kurye sayfası</a>}
-                  <a className="ince" href={wa(s.gonderen_telefon, mesaj)} target="_blank" rel="noreferrer">WhatsApp'tan bildir</a>
-                  <a className="ince" href={`tel:${s.alici_telefon}`}>Alıcıyı ara</a>
-                  <a className="ince" href={`tel:${s.gonderen_telefon}`}>Göndericiyi ara</a>
-                </p>
-              </div>
-            )}
+      <div className="yp-kart">
+        <div className="yp-baslik">
+          <h2>Sipariş Listesi</h2>
+          <button className="yp-dugme" onClick={() => excelIndir(secilenler.length ? secilenler : liste)}>Excel’e aktar</button>
+        </div>
+        <div className="yp-arac">
+          <button className="yp-dugme" disabled={!secilenler.length} onClick={() => window.open(`/#yazdir-${secilenler.map((x) => x.no).join("_")}`, "_blank")}>Yazdır ({secilenler.length})</button>
+          <button className="yp-dugme" disabled={!secilenler.length} onClick={topluIlerlet}>Toplu ilerlet</button>
+          <select value={filtre} onChange={(e) => setFiltre(e.target.value)} aria-label="Durum">{sayaclar.map(([k, ad]) => <option key={k} value={k}>{k ? ad : "Tüm durumlar"}</option>)}</select>
+          <label>Başlangıç<input type="date" value={bas} onChange={(e) => setBas(e.target.value)} /></label>
+          <label>Bitiş<input type="date" value={bit} onChange={(e) => setBit(e.target.value)} /></label>
+          <select value={no} onChange={(e) => setSayfa(Number(e.target.value))} aria-label="Sayfa">{Array.from({ length: sayfaSayisi }, (_, i) => <option key={i} value={i}>{i + 1}. Sayfa</option>)}</select>
+          <button className="yp-dugme bos" onClick={yukle}>Yenile</button>
+          <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
+            onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
+            Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"}
+          </button>
+        </div>
+        {!liste.length ? <p className="hata">Sipariş bulunamadı</p> : (
+          <div className="yp-tablo">
+            <table>
+              <thead><tr>
+                <th><label><input type="checkbox" checked={gorunen.every((x) => secili.includes(x.id))} onChange={(e) => setSecili(e.target.checked ? gorunen.map((x) => x.id) : [])} />Tümünü seç</label></th>
+                <th>Görsel</th><th>Ürünler</th><th>Sipariş No</th><th>Sipariş Durumu</th><th>Teslimat Zamanı</th><th>Fiyat</th><th>Adres</th><th>Açıklama</th><th>İşlem</th>
+              </tr></thead>
+              <tbody>{gorunen.map((s) => {
+                const o = onayKaydi(s);
+                const kalan = kalanYazi(s);
+                return (
+                  <tr key={s.id}>
+                    <td><input type="checkbox" aria-label={`${s.no} seç`} checked={secili.includes(s.id)} onChange={(e) => setSecili(e.target.checked ? [...secili, s.id] : secili.filter((x) => x !== s.id))} /></td>
+                    <td>{foto(s.kalemler[0]?.urun_kodu) ? <img src={foto(s.kalemler[0].urun_kodu)} alt="" /> : <span className="yp-bos">Fotoğraf yok</span>}</td>
+                    <td>{s.kalemler.map((k: Satir) => <p key={k.id}>{k.ad}<br /><small>{k.urun_kodu} ({k.adet} adet)</small></p>)}</td>
+                    <td><b>{s.no}</b></td>
+                    <td><span className={`yp-rozet ${gruplananDurum(s.durum)}`}>{durumAdlari[s.durum]}</span></td>
+                    <td>{s.kalemler[0] && <>{tarihYazisi(s.kalemler[0].tarih)}<br />{s.kalemler[0].saat_yazi}</>}{kalan && <><br /><small className={kalan === "Süresi geçti" ? "hata" : ""}>{kalan}</small></>}</td>
+                    <td>{tl(s.toplam)}</td>
+                    <td><b>{s.alici_adi}</b><br />{s.alici_telefon}<br />{s.acik_adres}<br />{s.mahalle}, {s.ilce}</td>
+                    <td>
+                      {s.kalemler.map((k: Satir) => <p key={k.id}>{k.celenk_yazisi && <>Çelenk: {k.celenk_yazisi}</>}{k.secim?.hediyeMesaji && <>Mesaj: {k.secim.hediyeMesaji}</>}{k.gorsel && <span className="yp-rozet uyari">Müşteri görseli var</span>}</p>)}
+                      {s.siparis_notu && <p>Not: {s.siparis_notu}</p>}
+                      {s.once_ara && <span className="yp-rozet uyari">Önce alıcıyı ara</span>}
+                      {o?.durum === "bekliyor" && <span className="yp-rozet uyari">Onay bekliyor</span>}
+                      {o?.durum === "onaylandi" && <span className="yp-rozet teslim_edildi">Fotoğraf onaylı</span>}
+                      {o?.durum === "reddedildi" && <span className="yp-rozet iptal">Fotoğraf reddedildi</span>}
+                    </td>
+                    <td className="yp-islem">
+                      <button className="yp-dugme" onClick={() => { setAcik(s.id); window.scrollTo(0, 0); }}>Sipariş detay</button>
+                      <a className="yp-dugme bos" href={`/#yazdir-${s.no}`} target="_blank">Fiş yazdır</a>
+                    </td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
           </div>
-        );
-      })}
+        )}
+        {liste.length > 0 && <p className="kucuk">{liste.length} sipariş. Tabloyu sağa kaydırarak tüm sütunları görebilirsiniz.</p>}
+      </div>
     </>
   );
 }
@@ -386,7 +494,14 @@ function Yorumlar({ yap }: { yap: Yap }) {
   ))}</>;
 }
 
-const sekmeler = ["Özet", "Siparişler", "Ürünler", "Teslimat", "Kampanyalar", "Yorumlar", "Müşteriler", "Ayarlar"];
+// Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
+const menu: [string, [string, string, string?][]][] = [
+  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"]]],
+  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"]]],
+  ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
+  ["Raporlar", [["Özet", "Özet"]]],
+  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Site ayarları"]]],
+];
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
 function PanelGiris() {
@@ -412,7 +527,10 @@ function PanelGiris() {
 
 export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: string; onCikis: () => void; panel?: boolean }) {
   const [yetki, setYetki] = useState<boolean | null>(null);
-  const [sekme, setSekme] = useState(sekmeler[0]);
+  const [sekme, setSekme] = useState("Siparişler");
+  const [filtre, setFiltre] = useState("");
+  const [ara, setAra] = useState("");
+  const [menuAcik, setMenuAcik] = useState(false);
   const [bilgi, setBilgi] = useState("");
   useEffect(() => { setYetki(null); if (uyeId) sb().rpc("yonetici_mi").then(({ data }) => setYetki(Boolean(data))); }, [uyeId]);
 
@@ -431,12 +549,31 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
     </main>
   );
   return (
-    <main className="kap hesap panel">
-      <button onClick={onCikis}>{panel ? "Çıkış yap" : "‹ Siteye dön"}</button>
-      <h1>Yönetim</h1>
-      <div className="cipler">{sekmeler.map((s) => <button key={s} aria-pressed={s === sekme} onClick={() => setSekme(s)}>{s}</button>)}</div>
+    <main className={menuAcik ? "yp menu-acik" : "yp"}>
+      {menuAcik && <button className="yp-perde" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)} />}
+      <nav className="yp-yan" aria-label="Yönetim menüsü">
+        <p className="yp-logo">semoza<small>Yönetim</small></p>
+        {menu.map(([grup, ogeler]) => (
+          <details key={grup} open>
+            <summary>{grup}</summary>
+            {ogeler.map(([hedef, ad, suzgec]) => (
+              <button key={ad} aria-current={sekme === hedef && (suzgec === undefined || suzgec === filtre) ? "page" : undefined}
+                onClick={() => { setSekme(hedef); if (suzgec !== undefined) setFiltre(suzgec); setMenuAcik(false); window.scrollTo(0, 0); }}>{ad}</button>
+            ))}
+          </details>
+        ))}
+      </nav>
+      <div className="yp-ana">
+        <header className="yp-ust">
+          <button className="yp-kare menu" aria-label="Menü" aria-expanded={menuAcik} onClick={() => setMenuAcik(!menuAcik)}>☰</button>
+          <input type="search" value={ara} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
+          <button onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön"}</button>
+        </header>
+        {sekme === "Siparişler" ? <Siparisler yap={yap} ara={ara} filtre={filtre} setFiltre={setFiltre} /> : (
+          <div className="yp-kart hesap panel">
+            <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
-      {sekme === "Siparişler" && <Siparisler yap={yap} />}
+      
       {sekme === "Ürünler" && <Urunler yap={yap} />}
       {sekme === "Teslimat" && (<>
         <Saatler yap={yap} />
@@ -456,6 +593,9 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Yorumlar" && <Yorumlar yap={yap} />}
       {sekme === "Müşteriler" && <Musteriler yap={yap} />}
       {sekme === "Ayarlar" && <Ayarlar yap={yap} />}
+          </div>
+        )}
+      </div>
       {bilgi && <div className="bildirim" role="status">{bilgi}</div>}
     </main>
   );

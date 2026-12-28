@@ -10,18 +10,18 @@ type S = {
 
 // Firma not kâğıdına yazdırılan sayfa. Yalnızca yönetici okuyabilir.
 export default function Yazdir({ no }: { no: string }) {
-  const [s, setS] = useState<S | null>(null);
+  const [s, setS] = useState<S[] | null>(null);
   const [bilgi, setBilgi] = useState("Yükleniyor…");
   useEffect(() => {
     // Oturum hazır olduktan sonra okunur.
-    sb().auth.getSession().then(() => sb().from("siparisler").select("*, kalemler:siparis_kalemleri(*)").eq("no", no).maybeSingle())
-      .then(({ data }) => (data ? setS(data as S) : setBilgi("Sipariş bulunamadı veya yönetici girişi gerekli.")));
+    sb().auth.getSession().then(() => sb().from("siparisler").select("*, kalemler:siparis_kalemleri(*)").in("no", no.split("_")))
+      .then(({ data }) => (data?.length ? setS(data as S[]) : setBilgi("Sipariş bulunamadı veya yönetici girişi gerekli.")));
   }, [no]);
   if (!s) return <main className="kap hesap"><p>{bilgi}</p></main>;
   return (
     <main className="yazdir">
       <button className="buton yazdirma-yok" onClick={() => window.print()}>Yazdır</button>
-      {s.kalemler.map((k) => (
+      {s.flatMap((s) => s.kalemler.map((k) => (
         <article className="not-kagidi" key={k.id}>
           <header><strong>semoza</strong><small>Gaziantep</small></header>
           <p className="not-metni">{k.celenk_yazisi || k.secim?.hediyeMesaji || " "}</p>
@@ -32,7 +32,7 @@ export default function Yazdir({ no }: { no: string }) {
             <p>{s.no} · {k.ad} · {tarihYazisi(k.tarih)} {k.saat_yazi}</p>
           </footer>
         </article>
-      ))}
+      )))}
     </main>
   );
 }
