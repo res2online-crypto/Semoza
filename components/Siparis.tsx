@@ -153,7 +153,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         </>)}
         {nokta && <p className="kucuk">Konum işaretlendi ✓</p>}
         {onay(onceAra, setOnceAra, "Teslimattan önce alıcı aransın")}
-        <label>Sipariş notu (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={300} /></label>
+        <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={300} /></label>
 
         <h2>Özet</h2>
         {sepet.map((s) => <div className="sepet-satir" key={s.id}><div><h2>{urunu(k, s.urunKodu)?.ad} × {s.adet}</h2><SatirOzeti s={s} /></div></div>)}

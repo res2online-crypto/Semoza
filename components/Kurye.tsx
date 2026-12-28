@@ -78,7 +78,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
       {g.adres && (<>
         <p>{g.alici_adi}<br />{g.adres}</p>
         {g.kalemler?.map((x) => <p key={x}>{x}</p>)}
-        {g.not && <p>Not: {g.not}</p>}
+        {g.not && <p>Satıcıya not: {g.not}</p>}
         {g.once_ara && <p className="hata">Gitmeden önce alıcıyı arayın.</p>}
         <p className="dugmeler">
           <a className="ince" href={`tel:${g.alici_telefon}`}>Alıcıyı ara</a>

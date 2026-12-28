@@ -248,7 +248,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
         <p><b>Alıcı:</b> {s.alici_adi}, {s.alici_telefon}<br />{s.acik_adres}, {s.mahalle}, {s.ilce}</p>
         <p><b>Gönderen:</b> {s.gonderen_adi}, {s.gonderen_telefon}{s.gonderen_gizli && " (alıcıdan gizli)"}</p>
         {s.once_ara && <p className="hata">Teslimattan önce alıcı aranacak.</p>}
-        {s.siparis_notu && <p>Sipariş notu: {s.siparis_notu}</p>}
+        {s.siparis_notu && <p>Satıcıya not: {s.siparis_notu}</p>}
         {s.kalemler.map((k: Satir) => (
           <p key={k.id}><b>{k.ad} × {k.adet}</b> ({k.urun_kodu})<br />{tarihYazisi(k.tarih)}, {k.saat_yazi}
             {k.celenk_yazisi && <><br />Çelenk yazısı: {k.celenk_yazisi}</>}
@@ -336,7 +336,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
                     <td><b>{s.alici_adi}</b><br />{s.alici_telefon}<br />{s.acik_adres}<br />{s.mahalle}, {s.ilce}</td>
                     <td>
                       {s.kalemler.map((k: Satir) => <p key={k.id}>{k.celenk_yazisi && <>Çelenk: {k.celenk_yazisi}</>}{k.secim?.hediyeMesaji && <>Mesaj: {k.secim.hediyeMesaji}</>}{k.gorsel && <span className="yp-rozet uyari">Müşteri görseli var</span>}</p>)}
-                      {s.siparis_notu && <p>Not: {s.siparis_notu}</p>}
+                      {s.siparis_notu && <p>Satıcıya not: {s.siparis_notu}</p>}
                       {s.once_ara && <span className="yp-rozet uyari">Önce alıcıyı ara</span>}
                       {o?.durum === "bekliyor" && <span className="yp-rozet uyari">Onay bekliyor</span>}
                       {o?.durum === "onaylandi" && <span className="yp-rozet teslim_edildi">Fotoğraf onaylı</span>}
