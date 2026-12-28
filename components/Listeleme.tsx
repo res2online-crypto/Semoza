@@ -2,19 +2,19 @@
 import { useState, type ReactNode } from "react";
 import type { Urun } from "../lib/veri";
 import { useKatalog } from "../lib/katalog";
-import KonumSecimi from "./KonumSecimi";
+import { teslimEdilebilir } from "../lib/teslimat";
 import Ikon from "./Ikon";
 import { useYorumlar } from "./AnaEkler";
 import { bosFiltre, fiyatAraliklari, filtrele, kategoriAdi, kategoridekiler, type Filtre, type Siralama } from "../lib/filtre";
 
 const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
 
-export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, onMahalle }: {
-  mahalleId: number; onMahalle: (id: number) => void; etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
+export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId }: {
+  mahalleId: number; etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
 }) {
-  const { urunler, mahalleler, ayar, kategoriler } = useKatalog();
+  const katalog = useKatalog();
+  const { urunler, mahalleler, ayar, kategoriler } = katalog;
   const mahalle = mahalleler.find((m) => m.id === mahalleId);
-  const [adresAcik, setAdresAcik] = useState(false);
   const [filtreAcik, setFiltreAcik] = useState(true);
   const [tekli, setTekli] = useState(false);
   const [kopyalandi, setKopyalandi] = useState(false);
@@ -22,7 +22,7 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
   const [adet, setAdet] = useState(SAYFA);
   const degistir = (y: Partial<Filtre>) => { setF({ ...f, ...y }); setAdet(SAYFA); };
 
-  const hepsi = kategoridekiler(urunler, etiket);
+  const hepsi = kategoridekiler(urunler, etiket).filter((u) => teslimEdilebilir(u, mahalle, katalog));
   const yorumlar = useYorumlar();
   const puan: Record<string, number> = {};
   [...new Set(yorumlar.map((y) => y.urun_kodu))].forEach((kod) => { const l = yorumlar.filter((y) => y.urun_kodu === kod); puan[kod] = l.reduce((t, y) => t + y.puan, 0) / l.length; });
@@ -42,11 +42,6 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
       <p className="yol"><button onClick={onAna}>Anasayfa</button> › {kategoriAdi(etiket, kategoriler)}</p>
       <h1>{kategoriAdi(etiket, kategoriler)}</h1>
       <p className="sayi" role="status"><b>{sonuc.length}</b> ürün listeleniyor</p>
-
-      <button className="adres-kutu" aria-expanded={adresAcik} onClick={() => setAdresAcik(!adresAcik)}>
-        <Ikon ad="adres" /><span>{mahalle ? `${mahalle.ad}, ${mahalle.ilce}` : "Teslimat mahallenizi seçin"}</span><Ikon ad="ileri" />
-      </button>
-      {adresAcik && <KonumSecimi mahalleId={mahalleId} onSec={(id) => { onMahalle(id); if (id) setAdresAcik(false); }} />}
 
       <div className="arac-cubugu">
         <button aria-pressed={filtreAcik} onClick={() => setFiltreAcik(!filtreAcik)}>Filtreler{filtreli ? " •" : ""}</button>

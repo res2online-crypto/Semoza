@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { kategoriler, type Urun } from "../lib/veri";
 import Ikon from "./Ikon";
 import Cizim from "./Cicek";
@@ -11,7 +11,6 @@ import type { Sepetim } from "../lib/sepet";
 import { sb, onizlemeMi, hataMesaji } from "../lib/supabase";
 import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
 import Galeri from "./Galeri";
-import KonumSecimi from "./KonumSecimi";
 import YorumFotografi from "./YorumFotografi";
 import HediyeNotu from "./HediyeNotu";
 
@@ -19,13 +18,17 @@ type Yorum = { id: number; ad: string; puan: number; metin: string; foto?: strin
 const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 export const yildiz = (n: number) => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
 
-export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKategori, onAna, onMesaj, onSepet }: {
+export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKategori, onAna, onMesaj, onSepet, onKonum }: {
+  onKonum: () => void;
   urun: Urun; sepetim: Sepetim; kart: (u: Urun) => ReactNode; favori: boolean; onFavori: () => void; onKategori: (etiket: string) => void;
   onAna: () => void; onMesaj: (m: string) => void; onSepet: () => void;
 }) {
   const k = useKatalog();
   const mahalle = k.mahalleler.find((m) => m.id === sepetim.mahalleId);
   const [zaman, setZaman] = useState({ tarih: "", saat: "" });
+  // Mahalle değişince seçilen gün ve saat sıfırlanır.
+  const oncekiMahalle = useRef(sepetim.mahalleId);
+  useEffect(() => { if (oncekiMahalle.current !== sepetim.mahalleId) { oncekiMahalle.current = sepetim.mahalleId; setZaman({ tarih: "", saat: "" }); } }, [sepetim.mahalleId]);
   const [hediyeMesaji, setHediye] = useState("");
   const [celenkYazisi, setCelenk] = useState("");
   const [gorsel, setGorsel] = useState({ yol: "", ad: "" });
@@ -170,14 +173,9 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
               {mahalle ? (
                 <div className="adres-serit">
                   <Ikon ad="adres" /><span>{mahalle.ad}, {mahalle.ilce}</span>
-                  <button type="button" aria-label="Adresi değiştir" onClick={() => { sepetim.mahalleSec(0); setZaman({ tarih: "", saat: "" }); }}>✕</button>
+                  <button type="button" onClick={onKonum}>Değiştir</button>
                 </div>
-              ) : (
-                <fieldset>
-                  <legend>Teslimat adresi</legend>
-                  <KonumSecimi mahalleId={sepetim.mahalleId} onSec={(id) => { sepetim.mahalleSec(id); setZaman({ tarih: "", saat: "" }); }} />
-                </fieldset>
-              )}
+              ) : <button type="button" className="ince sepete" onClick={onKonum}>📍 Teslimat mahallenizi seçin</button>}
               {mahalle && hazir && (<>
                 <div className="gun-kutulari">
                   {gunListesi.slice(0, 3).map((g, i) => {

@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Urun } from "../lib/veri";
 import { benzerUrunler } from "../lib/urun";
 import { tarihYazisi } from "../lib/teslimat";
-import { yerelOku } from "../lib/yerel";
+import { yerelOku, yerelYaz } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
 import Asistan from "./Asistan";
@@ -11,7 +11,8 @@ import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
 import { MusteriYorumlari, Duyuru } from "./AnaEkler";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
-import KonumSecimi from "./KonumSecimi";
+import KonumPenceresi from "./KonumPenceresi";
+import { teslimEdilebilir } from "../lib/teslimat";
 import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
 import KuryeEkrani from "./KuryeEkrani";
@@ -129,6 +130,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     if (!error) form.reset();
   }
 
+  // İlk girişte, gezinmeye başlamadan teslimat mahallesi sorulur.
+  const [konumAcik, setKonumAcik] = useState(false);
+  useEffect(() => {
+    if (!katalog.hazir || gorunum.tur !== "ana" || panel || kuryeSitesi || panelAdresiMi() || kuryeAdresiMi()) return;
+    if (!yerelOku("semoza-mahalle", 0) && !yerelOku("semoza-konum-soruldu", false)) setKonumAcik(true);
+  }, [katalog.hazir, gorunum.tur, panel, kuryeSitesi]);
+  const konumKapat = () => { yerelYaz("semoza-konum-soruldu", true); setKonumAcik(false); };
   const ac = (g: Gorunum) => { setKatArama(false); setAra(""); setGorunum(g); adresYaz(g); window.scrollTo(0, 0); };
   const listeAc = (etiket: string) => ac({ tur: "liste", etiket });
 
@@ -142,10 +150,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     />
   );
 
+  const mahalle = katalog.mahalleler.find((m) => m.id === sepetim.mahalleId);
+  const uygunlar = urunler.filter((u) => teslimEdilebilir(u, mahalle, katalog));
   const urun = gorunum.tur === "urun" ? urunler.find((u) => u.slug === gorunum.slug) : undefined;
 
   const sonuc = ara.trim()
-    ? urunler.filter((u) =>
+    ? uygunlar.filter((u) =>
         eslesir(`${u.ad} ${u.kod} ${u.tur} ${kategoriler.filter((k) => u.etiketler.includes(k.etiket)).map((k) => k.ad).join(" ")}`, ara))
     : null;
 
@@ -157,7 +167,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   );
 
   const bolum = (b: Kategori) => {
-    const liste = urunler.filter((u) => u.etiketler.includes(b.etiket));
+    const liste = uygunlar.filter((u) => u.etiketler.includes(b.etiket));
     if (!liste.length) return null;
     // Çok satanlarda gerçek satış sırası öne alınır.
     const sira = (u: Urun) => { const i = katalog.satis?.indexOf(u.kod) ?? -1; return i < 0 ? 99 : i; };
@@ -175,8 +185,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const serit = (baslik: string, liste: Urun[]) => liste.length > 0 && (
     <section className="urun-bolumu kap"><div className="baslik-satir"><h2>{baslik}</h2></div><div className="serit">{liste.map(kart)}</div></section>
   );
-  const gezilen = gorulen.map((kod) => urunler.find((u) => u.kod === kod)).filter(Boolean) as Urun[];
-  const onerilen = gezilen.length ? benzerUrunler(urunler.filter((u) => !gorulen.includes(u.kod)), gezilen[0], 6) : [];
+  const gezilen = gorulen.map((kod) => uygunlar.find((u) => u.kod === kod)).filter(Boolean) as Urun[];
+  const onerilen = gezilen.length ? benzerUrunler(uygunlar.filter((u) => !gorulen.includes(u.kod)), gezilen[0], 6) : [];
   const sepetAdedi = sepetim.sepet.reduce((t, s) => t + s.adet, 0);
   // Panelden fotoğraf yüklenmişse o, yoksa çizim gösterilir.
   const gorsel = (foto: string, kap: Urun["kap"], renk: string) => (foto ? <img className="site-gorsel" src={foto} alt="" /> : <Cizim kap={kap} renk={renk} />);
@@ -212,7 +222,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
         </form>
-        {gorunum.tur !== "liste" && <div className="kap teslimat"><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></div>}
+        {gorunum.tur === "ana" && <button type="button" className="konum-satiri" onClick={() => setKonumAcik(true)}>📍 {mahalle ? <>{mahalle.ad}, {mahalle.ilce} <u>Değiştir</u></> : <u>Teslimat mahallenizi seçin</u>}</button>}
       </header>}
 
       <main className="gecis" key={sonuc ? "arama" : `${gorunum.tur}-${urun?.kod ?? ""}-${"etiket" in gorunum ? gorunum.etiket : ""}-${"sayfa" in gorunum ? gorunum.sayfa : ""}`}>
@@ -231,7 +241,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <Hesap uye={uye} ilkBolum={hesapBolum} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "sepet" ? (
           <Sepet sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
-            onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
+            onKonum={() => setKonumAcik(true)} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
         ) : gorunum.tur === "siparis" ? (
           <Siparis sepetim={sepetim} uye={uye} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} onTakip={() => ac({ tur: "takip" })} />
         ) : gorunum.tur === "kurumsal" ? (
@@ -241,11 +251,11 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "bilgi" ? (
           <Bilgi key={gorunum.sayfa} sayfa={gorunum.sayfa} />
         ) : urun ? (
-          <UrunDetay key={urun.kod} urun={urun} sepetim={sepetim} kart={kart} favori={favoriler.includes(urun.kod)} onFavori={() => favoriDegistir(urun.kod)} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj} onSepet={() => ac({ tur: "sepet" })} />
+          <UrunDetay key={urun.kod} urun={urun} onKonum={() => setKonumAcik(true)} sepetim={sepetim} kart={kart} favori={favoriler.includes(urun.kod)} onFavori={() => favoriDegistir(urun.kod)} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj} onSepet={() => ac({ tur: "sepet" })} />
         ) : gorunum.tur === "urun" ? (
           <p className="kap">{katalog.hazir ? "Bu ürün bulunamadı." : "Yükleniyor…"}</p>
         ) : gorunum.tur === "liste" ? (
-          <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} mahalleId={sepetim.mahalleId} onMahalle={sepetim.mahalleSec} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
+          <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} mahalleId={sepetim.mahalleId} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
         ) : gorunum.tur === "favoriler" ? (
           <>
             <FavoriIndirimleri uyeId={uye?.id} urunler={urunler} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} />
@@ -354,8 +364,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => { setHesapBolum(""); ac({ tur: "hesap" }); })}
       </nav>}
 
-      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && <ReklamSorusu />}
-      {gorunum.tur === "ana" && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
+      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && !konumAcik && <ReklamSorusu />}
+      {gorunum.tur === "ana" && !konumAcik && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
+      {konumAcik && <KonumPenceresi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} onKapat={konumKapat} />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
       <BildirimSor uygulama="magaza" uyeId={uye?.id} />
     </KatalogBaglami.Provider>

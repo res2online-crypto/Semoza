@@ -5,7 +5,6 @@ import { ekUrunMu, fiyati } from "../lib/urun";
 import { useKatalog } from "../lib/katalog";
 import { satirHatasi, satirTutari, sepetToplami, urunu, type Satir, type Sepetim } from "../lib/sepet";
 import { dilimYazisi, tarihYazisi, uygunDilimler } from "../lib/teslimat";
-import KonumSecimi from "./KonumSecimi";
 import Cizim from "./Cicek";
 
 export function SatirOzeti({ s }: { s: Satir }) {
@@ -31,7 +30,8 @@ export function EkKartlari({ ekler, ekle }: { ekler: Urun[]; ekle: (u: Urun) => 
   ))}</>;
 }
 
-export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra }: {
+export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra, onKonum }: {
+  onKonum: () => void;
   sepetim: Sepetim; onOde: () => void; onTakip: () => void; onAlisveris: () => void; onUrun: (u: Urun) => void; onSonra: (kod: string) => void;
 }) {
   const k = useKatalog();
@@ -52,7 +52,7 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
         <p>Sepetiniz boş.</p>
         <button className="buton sepete" onClick={onAlisveris}>Çiçeklere göz at</button>
       </div>)}
-      {sepet.length > 0 && (<><h2>Teslimat mahallesi</h2><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></>)}
+      {sepet.length > 0 && <button type="button" className="konum-satiri" onClick={onKonum}>📍 {mahalle ? <>{mahalle.ad}, {mahalle.ilce} <u>Değiştir</u></> : <u>Teslimat mahallenizi seçin</u>}</button>}
 
       {sepet.map((s) => {
         const u = urunu(k, s.urunKodu);

@@ -57,3 +57,7 @@ export function gunler(urun: Urun, mahalle: Mahalle | undefined, k: Kurallar, an
     return { tarih, yazi: on + tarihYazisi(tarih), uygun: uygunDilimler(tarih, urun, mahalle, k, an).length > 0 };
   });
 }
+
+// Seçilen mahalleye önümüzdeki günlerde en az bir saatte gönderilebilen ürün. Mahalle seçilmediyse hepsi görünür.
+export const teslimEdilebilir = (urun: Urun, mahalle: Mahalle | undefined, k: Kurallar) =>
+  !mahalle || !k.dilimler.length || gunler(urun, mahalle, k).some((g) => g.uygun);
