@@ -167,6 +167,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         <p className="toplam"><span>Ara toplam</span><span>{tl(ara)}</span></p>
         {ind.indirim > 0 && <p className="toplam"><span>İndirim ({ind.kupon})</span><span>−{tl(ind.indirim)}</span></p>}
         {ind.puan > 0 && <p className="toplam"><span>Puan</span><span>−{tl(ind.puan)}</span></p>}
+        <p className="toplam"><span>Teslimat</span><span>Ücretsiz</span></p>
         <p className="toplam"><span>Toplam</span><strong>{tl(toplam)}</strong></p>
 
         <h2>Ödeme</h2>

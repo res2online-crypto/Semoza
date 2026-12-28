@@ -136,7 +136,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
         <div>
           <section className="blok">
             <h1>{urun.ad}</h1>
-            <p className="teslim-satiri"><Ikon ad="kamyon" /> {ilkGun ? (ilkGun.tarih === bugun() ? "Bugün teslimat" : `En erken teslimat: ${ilkGun.yazi}`) : "Gaziantep içi aynı gün teslimat"}</p>
+            <p className="teslim-satiri"><Ikon ad="kamyon" /> {ilkGun ? (ilkGun.tarih === bugun() ? "Bugün / Ücretsiz teslimat" : `${ilkGun.yazi} / Ücretsiz teslimat`) : "Aynı gün / Ücretsiz teslimat"}</p>
             {urun.stok > 0 && urun.stok <= 3 && <p className="stok">Son {urun.stok} adet</p>}
             {kazanc > 0 && <p className="puan-kutu"><Ikon ad="puan" /><span>Üye olarak bu ürünle <b>{kazanc} puan</b> ({tl(kazanc)} değerinde) kazanabilirsiniz.</span></p>}
           </section>
@@ -238,7 +238,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
       </section>
 
       <div className="satin-al">
-        <p>{urun.indirimli ? <s>{tl(urun.fiyat)}</s> : null}<strong>{tl(fiyati(urun))}</strong><small>Gaziantep içi teslimat</small></p>
+        <p>{urun.indirimli ? <s>{tl(urun.fiyat)}</s> : null}<strong>{tl(fiyati(urun))}</strong><small>Ücretsiz teslimat</small></p>
         <button className="buton" disabled={urun.stok <= 0 || yukleniyor} onClick={ekle}>{urun.stok <= 0 ? "Tükendi" : "Sipariş ver"}</button>
       </div>
     </article>

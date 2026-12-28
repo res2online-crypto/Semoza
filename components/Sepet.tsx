@@ -60,6 +60,7 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
       })}
 
       {sepet.length > 0 && (<>
+        <p className="toplam"><span>Teslimat</span><span>Ücretsiz</span></p>
         <p className="toplam"><span>Ara toplam</span><strong>{tl(sepetToplami(sepet, k))}</strong></p>
         <p className="kucuk">Kupon ve puan bir sonraki adımda uygulanır.</p>
         <button className="buton sepete" disabled={sorunlu} onClick={onOde}>Siparişi tamamla</button>
