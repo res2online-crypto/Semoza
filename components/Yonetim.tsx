@@ -80,7 +80,7 @@ function Liste({ tablo, anahtar, sira, alanlar, baslik, yap, yeni = {}, silinir 
 const wa = (tel: string, metin: string) => `https://wa.me/${tel.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(metin)}`;
 
 // Sıradaki aşama düğmesi ve hazırlanan ürünün fotoğraf onayı
-function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik: boolean; yap: Yap; yukle: () => void }) {
+function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; onayAcik: boolean; ozelGun: boolean; yap: Yap; yukle: () => void }) {
   const [yukleniyor, setYukleniyor] = useState(false);
   const o: Satir | undefined = Array.isArray(s.onay) ? s.onay[0] : s.onay;
   const ilerle = (durum: string) => yap(sb().from("siparisler").update({ durum }).eq("id", s.id), yukle);
@@ -98,6 +98,11 @@ function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik:
     await yap(sb().from("onaylar").upsert({ siparis_id: s.id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false }), yukle);
   }
 
+  // Özel günde her aşamadan doğrudan "Teslim edildi" denebilir.
+  const teslimDugmesi = ozelGun && <button className="buton sepete" onClick={() => confirm("Sipariş teslim edildi olarak işaretlensin mi?") && ilerle("teslim_edildi")}>Teslim edildi</button>;
+  if (ozelGun && s.durum === "kuryede") return <>{teslimDugmesi}</>;
+  if (ozelGun && (s.durum === "hazirlaniyor" || s.durum === "hazir")) return <><button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>{teslimDugmesi}</>;
+  if (ozelGun && (s.durum === "yeni" || s.durum === "odeme_onaylandi")) return <><button className="buton sepete" onClick={() => ilerle("hazirlaniyor")}>Hazırlanmaya başla</button>{teslimDugmesi}</>;
   if (s.durum === "yeni" || s.durum === "odeme_onaylandi") return <button className="buton sepete" onClick={() => ilerle("hazirlaniyor")}>Hazırlanmaya başla</button>;
   if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim fotoğrafını kurye kendi sayfasından çeker. Buradan işaretlerseniz FOTOĞRAF KAYDEDİLMEZ. Devam edilsin mi?") && ilerle("teslim_edildi")}>Fotoğrafsız teslim edildi</button>;
   if (s.durum !== "hazirlaniyor" && s.durum !== "hazir") return null;
@@ -159,7 +164,8 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
   const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani), onay:onaylar(*)");
   const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
   const [urunler] = useTablo("urunler", "kod", "kod,fotograflar");
-  const onayAcik = ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
+  const ozelGun = ayarlar.find((a) => a.anahtar === "ozel_gun")?.deger === "acik";
+  const onayAcik = !ozelGun && ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
   // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
   useEffect(() => {
     const z = setInterval(async () => { if (!document.hidden) { await sb().rpc("onay_suresi_dolanlar"); yukle(); } }, 20000);
@@ -203,6 +209,15 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
     if (olmayan.length) alert(`Şunlar ilerletilemedi (fotoğraf onayı bekliyor olabilir): ${olmayan.join(", ")}`);
   }
 
+  async function topluTeslim() {
+    const isler = secilenler.filter((s) => !["teslim_edildi", "iptal"].includes(s.durum));
+    if (!isler.length) return alert("Seçilenlerde teslim edildi yapılacak sipariş yok.");
+    if (!confirm(`${isler.length} sipariş "Teslim edildi" olarak işaretlensin mi? Teslim fotoğrafı kaydedilmeyecek.`)) return;
+    const { error } = await sb().from("siparisler").update({ durum: "teslim_edildi", sorun: "" }).in("id", isler.map((s) => s.id));
+    setSecili([]); yukle();
+    if (error) alert("İşaretlenemedi. Tekrar deneyin.");
+  }
+
   const s = acik ? veri.find((x) => x.id === acik) : undefined;
   if (s) {
     const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
@@ -226,7 +241,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
         ))}
         <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
         {gorev?.teslim_foto && <p><b>Teslim:</b> {new Date(gorev.teslim_zamani).toLocaleString("tr-TR")}<br /><button className="ince" onClick={() => gorselAc(gorev.teslim_foto, "teslim-fotograflari")}>Teslim fotoğrafını aç</button></p>}
-        <Asama siparis={s} onayAcik={onayAcik} yap={yap} yukle={yukle} />
+        <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
         <label>Durumu elle düzelt
           <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
             {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -250,6 +265,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
       <div className="yp-sayaclar">
         {sayaclar.map(([k, ad, uygun]) => <button key={k} aria-pressed={k === filtre} onClick={() => setFiltre(k)}>{ad}: <b>{veri.filter(uygun).length}</b></button>)}
       </div>
+      {ozelGun && <p className="yp-uyari"><b>Özel gün modu AÇIK.</b> Ürün fotoğrafı ve teslim fotoğrafı istenmiyor. Özel gün bitince kapatmayı unutmayın.</p>}
       <div className="yp-kart">
         <div className="yp-baslik">
           <h2>Sipariş Listesi</h2>
@@ -258,15 +274,20 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
         <div className="yp-arac">
           <button className="yp-dugme" disabled={!secilenler.length} onClick={() => window.open(`/#yazdir-${secilenler.map((x) => x.no).join("_")}`, "_blank")}>Yazdır ({secilenler.length})</button>
           <button className="yp-dugme" disabled={!secilenler.length} onClick={topluIlerlet}>Toplu ilerlet</button>
+          {ozelGun && <button className="yp-dugme" disabled={!secilenler.length} onClick={topluTeslim}>Teslim edildi ({secilenler.length})</button>}
           <select value={filtre} onChange={(e) => setFiltre(e.target.value)} aria-label="Durum">{sayaclar.map(([k, ad]) => <option key={k} value={k}>{k ? ad : "Tüm durumlar"}</option>)}</select>
           <label>Başlangıç<input type="date" value={bas} onChange={(e) => setBas(e.target.value)} /></label>
           <label>Bitiş<input type="date" value={bit} onChange={(e) => setBit(e.target.value)} /></label>
           <select value={no} onChange={(e) => setSayfa(Number(e.target.value))} aria-label="Sayfa">{Array.from({ length: sayfaSayisi }, (_, i) => <option key={i} value={i}>{i + 1}. Sayfa</option>)}</select>
           <button className="yp-dugme bos" onClick={yukle}>Yenile</button>
-          <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
+          <button className={ozelGun ? "yp-dugme ozel" : "yp-dugme bos"} aria-pressed={ozelGun}
+            onClick={() => confirm(ozelGun ? "Özel gün modu KAPATILSIN mı? Fotoğraflar yeniden istenir." : "Özel gün modu AÇILSIN mı? Ürün fotoğrafı ve teslim fotoğrafı istenmez.") && yap(sb().from("ayarlar").update({ deger: ozelGun ? "kapali" : "acik" }).eq("anahtar", "ozel_gun"), ayarYukle)}>
+            Özel gün modu: {ozelGun ? "AÇIK" : "KAPALI"}
+          </button>
+          {!ozelGun && <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
             onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
             Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"}
-          </button>
+          </button>}
         </div>
         {!liste.length ? <p className="hata">Sipariş bulunamadı</p> : (
           <div className="yp-tablo">
@@ -298,6 +319,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
                     </td>
                     <td className="yp-islem">
                       <button className="yp-dugme" onClick={() => { setAcik(s.id); window.scrollTo(0, 0); }}>Sipariş detay</button>
+                      {ozelGun && !["teslim_edildi", "iptal"].includes(s.durum) && <button className="yp-dugme" onClick={() => confirm(`${s.no} teslim edildi olarak işaretlensin mi?`) && yap(sb().from("siparisler").update({ durum: "teslim_edildi", sorun: "" }).eq("id", s.id), yukle)}>Teslim edildi</button>}
                       <a className="yp-dugme bos" href={`/#yazdir-${s.no}`} target="_blank">Fiş yazdır</a>
                     </td>
                   </tr>
@@ -430,7 +452,7 @@ const ayarAdlari: Record<string, string> = {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => a.anahtar !== "foto_onay").map((a) => (
+  return <>{veri.filter((a) => a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun").map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -496,7 +518,7 @@ function Yorumlar({ yap }: { yap: Yap }) {
 
 // Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
 const menu: [string, [string, string, string?][]][] = [
-  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"]]],
+  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"]]],
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
   ["Raporlar", [["Özet", "Özet"]]],

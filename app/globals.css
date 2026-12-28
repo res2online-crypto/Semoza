@@ -379,3 +379,5 @@ section.kap.liste{padding-top:0}
   .yp-kare.menu,.yp-perde{display:none}
 }
 .yp .yp-arac select,.yp .yp-arac input{width:auto;margin:0;flex:0 0 auto}
+.yp-uyari{background:#fdf0d5;color:#8a5a00;border-radius:8px;padding:10px 12px;margin:0 0 10px}
+.yp-dugme.ozel{background:#8a5a00;border-color:#8a5a00}

@@ -13,9 +13,12 @@ export default function Kurye({ token }: { token: string }) {
   const [sorun, setSorun] = useState("");
   const son = useRef(0);
   const [yukleniyor, setYukleniyor] = useState(false);
+  const [ozelGun, setOzelGun] = useState(false);
 
   const oku = async () => {
     const { data, error } = await sb().rpc("kurye_gorev", { p_token: token });
+    const ayar = await sb().from("ayarlar").select("deger").eq("anahtar", "ozel_gun").maybeSingle();
+    setOzelGun((ayar.data as { deger?: string } | null)?.deger === "acik");
     if (error || !data) setBilgi("Görev bulunamadı. Bağlantıyı kontrol edin.");
     else setG(data as Gorev);
   };
@@ -41,6 +44,13 @@ export default function Kurye({ token }: { token: string }) {
       if (error) return setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
       await oku();
     } finally { setYukleniyor(false); }
+  }
+
+  async function fotosuzTeslim() {
+    if (!confirm("Sipariş teslim edildi mi?")) return;
+    const { error } = await sb().rpc("kurye_teslim", { p_token: token, p_foto: "" });
+    if (error) setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
+    oku();
   }
 
   const yolda = g?.durum === "kuryede";
@@ -72,7 +82,8 @@ export default function Kurye({ token }: { token: string }) {
         </p>
         {!yolda && g.durum !== "teslim_edilemedi" && <button className="buton sepete" onClick={() => guncelle("yola")}>Yola çıktım</button>}
         {yolda && <p className="form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
-        {(yolda || g.durum === "teslim_edilemedi") && (
+        {ozelGun && (yolda || g.durum === "teslim_edilemedi") && <button className="buton sepete" onClick={fotosuzTeslim}>Teslim ettim</button>}
+        {!ozelGun && (yolda || g.durum === "teslim_edilemedi") && (
           <label className="buton sepete kamera">{yukleniyor ? "Kaydediliyor…" : "Teslim ettim: fotoğraf çek"}
             <input type="file" accept="image/*" capture="environment" disabled={yukleniyor} onChange={(e) => { teslimEt(e.target.files?.[0]); e.target.value = ""; }} />
           </label>
