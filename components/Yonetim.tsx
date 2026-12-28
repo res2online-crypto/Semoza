@@ -1,4 +1,5 @@
 "use client";
+import { girisEpostasi, kuryeAdi } from "../lib/kurye";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
 import { tl, eslesir } from "../lib/arama";
@@ -509,10 +510,12 @@ function Musteriler({ yap }: { yap: Yap }) {
   const [p] = useTablo("profiller", "olusturma");
   const [b, bYukle] = useTablo("stok_bildirimleri", "id");
   const [a] = useTablo("aboneler", "olusturma");
+  const [kuryeler] = useTablo("kuryeler", "ad");
+  const uyeler = p.filter((x) => !kuryeler.some((k) => k.kullanici_adi && k.kullanici_id === x.id));
   return (
     <>
-      <h2>Üyeler ({p.length})</h2>
-      {p.map((x) => <p key={x.id}>{x.ad_soyad || "(isimsiz)"} · {x.telefon}</p>)}
+      <h2>Üyeler ({uyeler.length})</h2>
+      {uyeler.map((x) => <p key={x.id}>{x.ad_soyad || "(isimsiz)"} · {x.telefon}</p>)}
       <h2>Stok bildirimi isteyenler</h2>
       {b.filter((x) => !x.bildirildi).map((x) => (
         <p className="dugmeler" key={x.id}>{x.urun_kodu} · {x.telefon}
@@ -540,30 +543,47 @@ function Yorumlar({ yap }: { yap: Yap }) {
   ))}</>;
 }
 
+// Kurye hesabı işlemleri sunucuda yapılır (yalnızca yönetici).
+const kuryeHesap = async (body: Record<string, string>) => {
+  const { error } = await sb().functions.invoke("kurye-hesap", { body });
+  if (!error) return { error: null };
+  const g = await (error as { context?: Response }).context?.json?.().catch(() => null);
+  return { error: g?.hata ? { code: "P0001", message: g.hata as string } : { message: "fetch" } };
+};
+
 function Kuryeler({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("kuryeler", "ad");
+  const [sifreAcik, setSifreAcik] = useState("");
   function ekle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    yap(sb().rpc("kurye_ekle", { p_eposta: String(f.get("eposta")), p_ad: String(f.get("ad")), p_telefon: String(f.get("telefon")) }), () => { form.reset(); yukle(); });
+    yap(kuryeHesap({ islem: "ekle", ad: String(f.get("ad")), kullanici: kuryeAdi(String(f.get("kullanici"))), sifre: String(f.get("sifre")), telefon: String(f.get("telefon")) }), () => { form.reset(); yukle(); });
   }
   return (
     <>
-      <p className="kucuk">Kurye önce mağaza sitesinde Hesabım bölümünden kendi e-postasıyla üye olur. Sonra aynı e-postayı buraya yazıp eklersiniz.</p>
+      <p className="kucuk">Kullanıcı adını ve şifreyi siz belirleyin, kuryeye söyleyin. Kurye bunlarla kurye ekranına girer. Şifre sonradan görüntülenemez; unutulursa yenisini verirsiniz.</p>
       <form onSubmit={ekle}>
         <label>Kuryenin adı<input name="ad" required maxLength={60} /></label>
-        <label>Üye olduğu e-posta<input name="eposta" type="email" required /></label>
+        <label>Kullanıcı adı<input name="kullanici" required minLength={3} maxLength={30} autoCapitalize="none" autoComplete="off" /></label>
+        <label>Şifre (en az 8 karakter)<input name="sifre" required minLength={8} maxLength={72} autoCapitalize="none" autoComplete="off" /></label>
         <label>Telefonu<input name="telefon" type="tel" /></label>
-        <button className="buton">Kurye ekle</button>
+        <button className="buton">Kurye hesabı aç</button>
       </form>
       {veri.map((k) => (
         <div className="panel-satir" key={k.kullanici_id}>
-          <p><b>{k.ad}</b>{k.aktif ? "" : " · kapalı"}<br />{k.eposta} {k.telefon}</p>
+          <p><b>{k.ad}</b>{k.aktif ? "" : " · kapalı"}<br />{k.kullanici_adi ? `Kullanıcı adı: ${k.kullanici_adi}` : k.eposta} {k.telefon}</p>
           <p className="dugmeler">
+            {k.kullanici_adi && <button className="ince" onClick={() => setSifreAcik(sifreAcik === k.kullanici_id ? "" : k.kullanici_id)}>Yeni şifre ver</button>}
             <button className="ince" onClick={() => yap(sb().from("kuryeler").update({ aktif: !k.aktif }).eq("kullanici_id", k.kullanici_id), yukle)}>{k.aktif ? "Girişini kapat" : "Girişini aç"}</button>
-            <button className="hata" onClick={() => confirm("Kurye silinsin mi?") && yap(sb().from("kuryeler").delete().eq("kullanici_id", k.kullanici_id), yukle)}>Sil</button>
+            <button className="hata" onClick={() => confirm("Kurye silinsin mi?") && yap(k.kullanici_adi ? kuryeHesap({ islem: "sil", id: k.kullanici_id }) : sb().from("kuryeler").delete().eq("kullanici_id", k.kullanici_id), yukle)}>Sil</button>
           </p>
+          {sifreAcik === k.kullanici_id && (
+            <form onSubmit={(e) => { e.preventDefault(); yap(kuryeHesap({ islem: "sifre", id: k.kullanici_id, sifre: String(new FormData(e.currentTarget).get("sifre")) }), () => setSifreAcik("")); }}>
+              <label>Yeni şifre<input name="sifre" required minLength={8} maxLength={72} autoCapitalize="none" autoComplete="off" /></label>
+              <button className="buton">Şifreyi kaydet</button>
+            </form>
+          )}
         </div>
       ))}
     </>
@@ -581,20 +601,20 @@ const menu: [string, [string, string, string?][]][] = [
 ];
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
-export function PanelGiris() {
+export function PanelGiris({ kurye = false }: { kurye?: boolean }) {
   const [hata, setHata] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   async function gir(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const v = new FormData(e.currentTarget);
     setBekliyor(true); setHata("");
-    const { error } = await sb().auth.signInWithPassword({ email: String(v.get("eposta")), password: String(v.get("sifre")) });
+    const { error } = await sb().auth.signInWithPassword({ email: kurye ? girisEpostasi(String(v.get("eposta"))) : String(v.get("eposta")), password: String(v.get("sifre")) });
     setBekliyor(false);
-    if (error) setHata(hataMesaji(error));
+    if (error) setHata(kurye && /invalid login/i.test(error.message) ? "Kullanıcı adı veya şifre hatalı." : hataMesaji(error));
   }
   return (
     <form onSubmit={gir}>
-      <label>E-posta<input name="eposta" type="email" autoComplete="username" required /></label>
+      <label>{kurye ? "Kullanıcı adı" : "E-posta"}<input name="eposta" type={kurye ? "text" : "email"} autoComplete="username" autoCapitalize="none" required /></label>
       <label>Şifre<input name="sifre" type="password" autoComplete="current-password" required /></label>
       <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : "Giriş yap"}</button>
       {hata && <p className="hata" role="status">{hata}</p>}

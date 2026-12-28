@@ -87,7 +87,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
     return () => clearInterval(z);
   }, [uyeId, yukle]);
 
-  if (!uyeId) return <main className="kap hesap"><h1>Semoza Kurye</h1><p>Kurye hesabınızla giriş yapın.</p><PanelGiris /></main>;
+  if (!uyeId) return <main className="kap hesap"><h1>Semoza Kurye</h1><p>Kurye hesabınızla giriş yapın.</p><PanelGiris kurye /></main>;
   if (acik) return <Kurye token={acik} sahiplen onGeri={() => { setAcik(""); yukle(); }} />;
 
   if (okut) return <Okutma onAc={(token) => { setOkut(false); setAcik(token); }} onKapat={() => { setOkut(false); yukle(); }} />;
