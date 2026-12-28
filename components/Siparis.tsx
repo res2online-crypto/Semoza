@@ -5,7 +5,7 @@ import { tl } from "../lib/arama";
 import { useKatalog } from "../lib/katalog";
 import { satirHatasi, sepetToplami, urunu, type Sepetim } from "../lib/sepet";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
-import { yeniKimlik } from "../lib/yerel";
+import { yeniKimlik, yerelOku, yerelYaz } from "../lib/yerel";
 import { SatirOzeti } from "./Sepet";
 import KonumSecimi from "./KonumSecimi";
 import Harita, { type Nokta } from "./Harita";
@@ -36,6 +36,11 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   const [hata, setHata] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   const [sonuc, setSonuc] = useState<{ no: string; toplam: number } | null>(null);
+  // "Bizi nereden gördünüz?" seçiminden gelen indirim kodu
+  useEffect(() => {
+    const kod = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
+    if (kod) { setKupon(kod); setKuponYazi(kod); }
+  }, []);
   // Aynı sipariş iki kez gönderilirse veritabanı ikinci kaydı açmaz.
   const istek = useRef("");
   const ara = sepetToplami(sepet, k);
@@ -97,7 +102,10 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         },
       });
       if (error) setHata(error.code === "P0001" ? error.message : hataMesaji(error));
-      else { setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
+      else {
+        const reklam = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
+        if (reklam) sb().rpc("reklam_siparis", { p_kod: reklam, p_no: (data as { no: string }).no }).then(() => yerelYaz("semoza-reklam", { gecti: true }));
+        setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
     } catch (x) {
       setHata(hataMesaji(x as Error));
     } finally { setBekliyor(false); }

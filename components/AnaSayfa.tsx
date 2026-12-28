@@ -6,6 +6,7 @@ import { tarihYazisi } from "../lib/teslimat";
 import { yerelOku } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
+import ReklamSorusu from "./ReklamSorusu";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Yonetim from "./Yonetim";
@@ -324,6 +325,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => ac({ tur: "hesap" }))}
       </nav>}
 
+      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && <ReklamSorusu />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
     </KatalogBaglami.Provider>
   );

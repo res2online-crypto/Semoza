@@ -456,3 +456,8 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .yp .hesap form.maliyet-satir span{flex:1}
 .yp .hesap form.maliyet-satir input{width:120px;margin:0}
 .yp .hesap form.maliyet-satir button{width:auto;margin:0}
+
+.pencere-arka{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.pencere{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow:auto;text-align:center}
+.pencere .ince.sepete{margin-top:8px}
+.pencere .gec{display:block;margin:10px auto 0;min-height:44px;text-decoration:underline;opacity:.7}
