@@ -466,3 +466,6 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .yogun i{display:block;height:12px;background:var(--yesil);border-radius:6px;min-width:2px}
 .sira{display:flex;gap:6px;justify-content:flex-end;margin-top:-4px}
 .yorum-foto{max-width:140px;border-radius:8px;display:block;margin-top:6px}
+.yp-foto{position:relative;text-align:center;cursor:pointer}
+.yp-foto input{position:absolute;inset:0;opacity:0;width:100%}
+.uygulama-kur{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;text-align:left}

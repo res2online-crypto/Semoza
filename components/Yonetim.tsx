@@ -1,5 +1,6 @@
 "use client";
 import KurumsalPaneli from "./KurumsalPaneli";
+import SiparisSesi from "./SiparisSesi";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
 import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Operasyon";
@@ -101,6 +102,15 @@ function Liste({ tablo, anahtar, sira, alanlar, baslik, yap, yeni = {}, silinir 
 
 const wa = (tel: string, metin: string) => `https://wa.me/${tel.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(metin)}`;
 
+async function hazirlikFotoYukle(id: string, dosya: File, yap: Yap, yukle: () => void) {
+  const kucuk = await fotografKucult(dosya);
+  const yol = `hazirlik/${crypto.randomUUID()}.${kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg"}`;
+  const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
+  if (error) return alert("Fotoğraf yüklenemedi. Tekrar deneyin.");
+  const foto = sb().storage.from("urun-gorselleri").getPublicUrl(yol).data.publicUrl;
+  await yap(sb().from("onaylar").upsert({ siparis_id: id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false }), yukle);
+}
+
 // Sıradaki aşama düğmesi ve hazırlanan ürünün fotoğraf onayı
 function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; onayAcik: boolean; ozelGun: boolean; yap: Yap; yukle: () => void }) {
   const [yukleniyor, setYukleniyor] = useState(false);
@@ -111,13 +121,8 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
   async function fotografEkle(dosya?: File) {
     if (!dosya) return;
     setYukleniyor(true);
-    const kucuk = await fotografKucult(dosya);
-    const yol = `hazirlik/${crypto.randomUUID()}.${kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg"}`;
-    const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
+    await hazirlikFotoYukle(s.id, dosya, yap, yukle);
     setYukleniyor(false);
-    if (error) return alert("Fotoğraf yüklenemedi. Tekrar deneyin.");
-    const foto = sb().storage.from("urun-gorselleri").getPublicUrl(yol).data.publicUrl;
-    await yap(sb().from("onaylar").upsert({ siparis_id: s.id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false }), yukle);
   }
 
   // Özel günde her aşamadan doğrudan "Teslim edildi" denebilir.
@@ -322,6 +327,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
           <label>Bitiş<input type="date" value={bit} onChange={(e) => setBit(e.target.value)} /></label>
           <select value={no} onChange={(e) => setSayfa(Number(e.target.value))} aria-label="Sayfa">{Array.from({ length: sayfaSayisi }, (_, i) => <option key={i} value={i}>{i + 1}. Sayfa</option>)}</select>
           <button className="yp-dugme bos" onClick={yukle}>Yenile</button>
+          <SiparisSesi />
           {sahip && <button className={ozelGun ? "yp-dugme ozel" : "yp-dugme bos"} aria-pressed={ozelGun}
             onClick={() => confirm(ozelGun ? "Özel gün modu KAPATILSIN mı? Fotoğraflar yeniden istenir." : "Özel gün modu AÇILSIN mı? Ürün fotoğrafı ve teslim fotoğrafı istenmez.") && yap(sb().from("ayarlar").update({ deger: ozelGun ? "kapali" : "acik" }).eq("anahtar", "ozel_gun"), ayarYukle)}>
             Özel gün modu: {ozelGun ? "AÇIK" : "KAPALI"}
@@ -362,6 +368,11 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
                     <td className="yp-islem">
                       <button className="yp-dugme" onClick={() => { setAcik(s.id); window.scrollTo(0, 0); }}>Sipariş detay</button>
                       {ozelGun && !["teslim_edildi", "iptal"].includes(s.durum) && <button className="yp-dugme" onClick={() => confirm(`${s.no} teslim edildi olarak işaretlensin mi?`) && yap(sb().from("siparisler").update({ durum: "teslim_edildi", sorun: "" }).eq("id", s.id), yukle)}>Teslim edildi</button>}
+                      {onayAcik && gruplananDurum(s.durum) === "hazirlaniyor" && o?.durum !== "onaylandi" && (
+                        <label className="yp-dugme yp-foto">{o ? "Fotoğrafı değiştir" : "Fotoğraf yükle"}
+                          <input type="file" accept="image/*" onChange={(e) => { const d = e.target.files?.[0]; if (d) hazirlikFotoYukle(s.id, d, yap, yukle); e.target.value = ""; }} />
+                        </label>
+                      )}
                       <a className="yp-dugme bos" href={`/#yazdir-${s.no}`} target="_blank">Fiş yazdır</a>
                     </td>
                   </tr>

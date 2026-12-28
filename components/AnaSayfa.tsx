@@ -31,6 +31,7 @@ import Takip from "./Takip";
 import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
 import FavoriIndirimleri from "./FavoriIndirimleri";
+import UygulamaKur from "./UygulamaKur";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
@@ -204,6 +205,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <button aria-label="Hatırlatmayı kapat" onClick={() => setSepetNotuKapali(true)}>✕</button>
           </div></div>
         )}
+        {gorunum.tur === "ana" && !sonuc && <UygulamaKur />}
         {dogum && gorunum.tur === "ana" && <p className="kap form-bilgi">🎂 Doğum gününüz kutlu olsun! %{dogum.yuzde} indirim hesabınıza tanımlandı; {tarihYazisi(dogum.bitis)} gününe kadar siparişte kendiliğinden uygulanır.</p>}
         {hatirlatma && gorunum.tur === "ana" && <p className="kap form-bilgi">🎁 {hatirlatma}. Teslimatı şimdiden planlayabilirsiniz.</p>}
         {sonuc ? (

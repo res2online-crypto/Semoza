@@ -13,15 +13,18 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 // Yönetim ve kurye adreslerinde, doğru ekran hazır olana kadar mağaza ana sayfası gösterilmez.
 const gizle = `if(/^(semoza-)?(yonetim|kurye)\\./.test(location.hostname))document.documentElement.classList.add("ozel-adres")`;
 
-// Kurye adresi telefona "Ana Ekrana Ekle" ile uygulama gibi kurulabilir ve internetsiz açılır.
-const kuryeUygulamasi = `if(/^(semoza-)?kurye\\./.test(location.hostname)){
+// Üç adres de telefona "Ana Ekrana Ekle" ile uygulama gibi kurulabilir; her birinin adı ve simgesi ayrıdır.
+const uygulama = `(function(){var h=location.hostname;
+var u=/^(semoza-)?kurye\\./.test(h)?["kurye","Semoza Kurye","/kurye-sw.js","semoza-kurye-1"]:/^(semoza-)?yonetim\\./.test(h)?["panel","Semoza Panel","/sw.js","semoza-1"]:["magaza","Semoza","/sw.js","semoza-1"];
 var ekle=function(t,o){var e=document.createElement(t);for(var k in o)e.setAttribute(k,o[k]);document.head.appendChild(e)};
-ekle("link",{rel:"manifest",href:"/kurye.webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/kurye-180.png"});
-ekle("meta",{name:"apple-mobile-web-app-capable",content:"yes"});ekle("meta",{name:"apple-mobile-web-app-title",content:"Semoza Kurye"});ekle("meta",{name:"apple-mobile-web-app-status-bar-style",content:"black-translucent"});ekle("meta",{name:"theme-color",content:"#163d2b"});
-if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/kurye-sw.js").then(function(){return caches.open("semoza-kurye-1")}).then(function(c){
+ekle("link",{rel:"manifest",href:"/"+u[0]+".webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/"+u[0]+"-180.png"});
+ekle("meta",{name:"apple-mobile-web-app-capable",content:"yes"});ekle("meta",{name:"apple-mobile-web-app-title",content:u[1]});ekle("meta",{name:"theme-color",content:"#163d2b"});
+if(u[0]==="kurye")ekle("meta",{name:"apple-mobile-web-app-status-bar-style",content:"black-translucent"});
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__kurulum=e;dispatchEvent(new Event("kurulum-hazir"))});
+if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register(u[2]).then(function(){return caches.open(u[3])}).then(function(c){
 var l=["/"].concat(performance.getEntriesByType("resource").map(function(r){return r.name}).filter(function(n){return n.indexOf(location.origin+"/_next/")===0}));
-return Promise.all(l.map(function(u){return c.add(u).catch(function(){})}))}).catch(function(){})})}`;
+return Promise.all(l.map(function(x){return c.add(x).catch(function(){})}))}).catch(function(){})})})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: kuryeUygulamasi }} /></head><body>{children}</body></html>);
+  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: uygulama }} /></head><body>{children}</body></html>);
 }
