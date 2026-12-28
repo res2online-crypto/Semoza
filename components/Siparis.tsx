@@ -40,6 +40,9 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   useEffect(() => {
     const kod = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
     if (kod) { setKupon(kod); setKuponYazi(kod); }
+    // "Tekrar sipariş ver" ile gelen alıcı bilgisi
+    const tekrar = yerelOku<{ alici_adi?: string; alici_telefon?: string; acik_adres?: string } | null>("semoza-tekrar", null);
+    if (tekrar?.alici_adi) setAlici((a) => (a.alici_adi ? a : { alici_adi: tekrar.alici_adi!, alici_telefon: tekrar.alici_telefon ?? "", acik_adres: tekrar.acik_adres ?? "" }));
   }, []);
   // Aynı sipariş iki kez gönderilirse veritabanı ikinci kaydı açmaz.
   const istek = useRef("");
@@ -105,7 +108,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
       else {
         const reklam = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
         if (reklam) sb().rpc("reklam_siparis", { p_kod: reklam, p_no: (data as { no: string }).no }).then(() => yerelYaz("semoza-reklam", { gecti: true }));
-        setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
+        yerelYaz("semoza-tekrar", null); setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
     } catch (x) {
       setHata(hataMesaji(x as Error));
     } finally { setBekliyor(false); }

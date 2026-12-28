@@ -5,6 +5,8 @@ import { tl } from "../lib/arama";
 import { tarihYazisi } from "../lib/teslimat";
 import { useKatalog } from "../lib/katalog";
 import Harita, { type Nokta } from "./Harita";
+import { fotografKucult } from "../lib/kucult";
+import { yerelYaz } from "../lib/yerel";
 
 export const durumAdlari: Record<string, string> = {
   yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
@@ -12,7 +14,7 @@ export const durumAdlari: Record<string, string> = {
 };
 const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
 
-type Kalem = { ad: string; adet: number; tarih: string; saat_yazi: string; urun_kodu?: string };
+type Kalem = { ad: string; adet: number; tarih: string; saat_yazi: string; urun_kodu?: string; secim?: { hediyeMesaji?: string } };
 type SiparisBilgi = { no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
 
 // Kuş uçuşu mesafeden yaklaşık varış süresi (şehir içi 25 km/sa)
@@ -58,6 +60,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
         <Harita hedef={hedef} kurye={s.kurye} />
       </>) : <p>Kurye yola çıktı; konumu henüz gelmedi.</p>)}
       {s.kalemler.map((x, i) => <p key={i}>{x.ad} × {x.adet} · {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
+      {k.ayar.sirket_whatsapp && <p><a className="ince" href={`https://wa.me/${k.ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(`Merhaba, ${s.no} numaralı siparişimin durumunu öğrenmek istiyorum.`)}`} target="_blank" rel="noreferrer">WhatsApp'tan sorun</a></p>}
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
     </div>
   );
@@ -69,12 +72,24 @@ function YorumFormu({ kod, ad }: { kod: string; ad: string }) {
     e.preventDefault();
     const v = new FormData(e.currentTarget);
     const { error } = await sb().rpc("yorum_yaz", { p_kod: kod, p_puan: Number(v.get("puan")), p_metin: String(v.get("metin")) });
-    setBilgi(error ? (error.code === "P0001" ? error.message : hataMesaji(error)) : "Teşekkürler. Yorumunuz onaydan sonra yayınlanacak.");
+    if (error) return setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
+    const dosya = v.get("foto");
+    if (dosya instanceof File && dosya.size) {
+      const kucuk = await fotografKucult(dosya);
+      const uid = (await sb().auth.getSession()).data.session?.user.id;
+      const uz = ({ "image/png": "png", "image/webp": "webp" } as Record<string, string>)[kucuk.type] ?? "jpg";
+      const yol = `${uid}/${crypto.randomUUID()}.${uz}`;
+      const yukleme = await sb().storage.from("yorum-fotograflari").upload(yol, kucuk, { contentType: kucuk.type });
+      const foto = yukleme.error ? yukleme : await sb().rpc("yorum_foto", { p_kod: kod, p_foto: yol });
+      if (foto.error) return setBilgi("Yorumunuz kaydedildi ama fotoğraf yüklenemedi.");
+    }
+    setBilgi("Teşekkürler. Yorumunuz onaydan sonra yayınlanacak.");
   }
   return (
     <form onSubmit={gonder}>
       <label>{ad} için puanınız<select name="puan" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} yıldız</option>)}</select></label>
       <label>Yorumunuz<textarea name="metin" rows={2} maxLength={500} /></label>
+      <label>Fotoğraf ekle (isteğe bağlı)<input name="foto" type="file" accept="image/*" /></label>
       <button className="ince">Yorumu gönder</button>
       {bilgi && <p className="form-bilgi">{bilgi}</p>}
     </form>
@@ -83,11 +98,12 @@ function YorumFormu({ kod, ad }: { kod: string; ad: string }) {
 
 // Üyenin kendi siparişleri
 export function Siparislerim({ uyeId }: { uyeId: string }) {
-  const [liste, setListe] = useState<{ no: string; durum: string; toplam: number; kalemler: Kalem[] }[] | null>(null);
+  const [liste, setListe] = useState<{ no: string; durum: string; toplam: number; alici_adi: string; alici_telefon: string; acik_adres: string; kalemler: Kalem[] }[] | null>(null);
   const [hata, setHata] = useState("");
+  const k = useKatalog();
   const [acik, setAcik] = useState("");
   useEffect(() => {
-    sb().from("siparisler").select("no,durum,toplam,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
+    sb().from("siparisler").select("no,durum,toplam,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
       .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe(data ?? [])));
   }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;
@@ -98,6 +114,14 @@ export function Siparislerim({ uyeId }: { uyeId: string }) {
       <h2>{s.no}</h2>
       <p><b>{durumAdlari[s.durum]}</b> · {tl(s.toplam)}</p>
       <button onClick={() => setAcik(acik === s.no ? "" : s.no)}>{acik === s.no ? "Kapat" : "Takip et / ayrıntı"}</button>
+      {/* Alıcı bilgisi hazır gelir; gün ve saat ürün sayfasında yeniden seçilir. */}
+      {s.kalemler.map((x, i) => {
+        const u = k.urunler.find((y) => y.kod === x.urun_kodu);
+        return u && <button key={i} className="ince" onClick={() => {
+          yerelYaz("semoza-tekrar", { alici_adi: s.alici_adi, alici_telefon: s.alici_telefon, acik_adres: s.acik_adres });
+          window.location.href = `/urun/${u.slug}`;
+        }}>Tekrar sipariş ver: {x.ad}</button>;
+      })}
       {acik === s.no && (<>
         <Durum no={s.no} telefon="" />
         {s.durum === "teslim_edildi" && s.kalemler.map((x, i) => <YorumFormu key={i} kod={x.urun_kodu!} ad={x.ad} />)}

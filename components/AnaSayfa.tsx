@@ -30,6 +30,7 @@ import Siparis from "./Siparis";
 import Takip from "./Takip";
 import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
+import FavoriIndirimleri from "./FavoriIndirimleri";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
@@ -227,7 +228,10 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "liste" ? (
           <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} mahalleId={sepetim.mahalleId} onMahalle={sepetim.mahalleSec} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
         ) : gorunum.tur === "favoriler" ? (
-          izgara("Favorilerim", urunler.filter((u) => favoriler.includes(u.kod)), "Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.")
+          <>
+            <FavoriIndirimleri uyeId={uye?.id} urunler={urunler} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} />
+            {izgara("Favorilerim", urunler.filter((u) => favoriler.includes(u.kod)), "Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.")}
+          </>
         ) : gorunum.tur === "kategoriler" ? (
           <section className="kap kategori-ekrani">
             <div className="hesap-ust">

@@ -461,3 +461,8 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .pencere{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow:auto;text-align:center}
 .pencere .ince.sepete{margin-top:8px}
 .pencere .gec{display:block;margin:10px auto 0;min-height:44px;text-decoration:underline;opacity:.7}
+.yogun{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.85rem}
+.yogun span{width:35%;flex:none}
+.yogun i{display:block;height:12px;background:var(--yesil);border-radius:6px;min-width:2px}
+.sira{display:flex;gap:6px;justify-content:flex-end;margin-top:-4px}
+.yorum-foto{max-width:140px;border-radius:8px;display:block;margin-top:6px}

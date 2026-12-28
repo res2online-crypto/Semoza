@@ -12,8 +12,9 @@ import { sb, onizlemeMi, hataMesaji } from "../lib/supabase";
 import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
 import Galeri from "./Galeri";
 import KonumSecimi from "./KonumSecimi";
+import YorumFotografi from "./YorumFotografi";
 
-type Yorum = { id: number; ad: string; puan: number; metin: string };
+type Yorum = { id: number; ad: string; puan: number; metin: string; foto?: string };
 const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 export const yildiz = (n: number) => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
 
@@ -49,7 +50,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
     setGorulen(eski);
     yerelYaz("semoza-gorulen", [urun.kod, ...eski].slice(0, 8));
     if (onizlemeMi()) return;
-    sb().from("yorumlar").select("id,ad,puan,metin").eq("urun_kodu", urun.kod).eq("onay", true).order("olusturma", { ascending: false }).limit(20)
+    sb().from("yorumlar").select("id,ad,puan,metin,foto").eq("urun_kodu", urun.kod).eq("onay", true).order("olusturma", { ascending: false }).limit(20)
       .then(({ data }) => setYorumlar((data as Yorum[]) ?? []));
     sb().rpc("birlikte_alinan", { p_kod: urun.kod }).then(({ data }) => setBirlikte((data as string[]) ?? []));
   }, [urun.kod]);
@@ -233,7 +234,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
 
           <section className="blok" id="yorumlar">
             <h2>Müşteri yorumları</h2>
-            {yorumlar.length ? yorumlar.map((y) => <p key={y.id}><b>{yildiz(y.puan)} {y.ad}</b><br />{y.metin}</p>)
+            {yorumlar.length ? yorumlar.map((y) => <div key={y.id}><p><b>{yildiz(y.puan)} {y.ad}</b><br />{y.metin}</p>{y.foto && <YorumFotografi yol={y.foto} />}</div>)
               : <p>Henüz yorum yok. Yorumlar yalnızca bu ürün kendisine teslim edilen üyelerden alınır.</p>}
           </section>
         </div>

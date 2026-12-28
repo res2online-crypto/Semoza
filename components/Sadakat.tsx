@@ -3,10 +3,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 
 export function Puanlar({ uyeId }: { uyeId: string }) {
-  const [hareket, setHareket] = useState<{ id: number; puan: number; aciklama: string }[]>([]);
+  const [hareket, setHareket] = useState<{ id: number; puan: number; aciklama: string; olusturma: string; siparis: { no: string } | null }[]>([]);
+  const [tumu, setTumu] = useState(false);
   const [kod, setKod] = useState("");
   useEffect(() => {
-    sb().from("puan_hareketleri").select("id,puan,aciklama").eq("kullanici_id", uyeId).order("olusturma", { ascending: false }).then(({ data }) => setHareket(data ?? []));
+    sb().from("puan_hareketleri").select("id,puan,aciklama,olusturma,siparis:siparisler(no)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false }).then(({ data }) => setHareket((data as never) ?? []));
     sb().from("profiller").select("davet_kodu").eq("id", uyeId).maybeSingle().then(({ data }) => setKod(data?.davet_kodu ?? ""));
   }, [uyeId]);
 
@@ -23,7 +24,9 @@ export function Puanlar({ uyeId }: { uyeId: string }) {
     <>
       <h2>Sadakat puanım: {hareket.reduce((t, h) => t + h.puan, 0)}</h2>
       <p>1 puan = 1 TL. Puanlar sipariş teslim edilince eklenir.</p>
-      {hareket.slice(0, 10).map((h) => <p key={h.id}>{h.puan > 0 ? "+" : ""}{h.puan} · {h.aciklama}</p>)}
+      {hareket.length > 0 && <p>Kazanılan: <b>{hareket.filter((h) => h.puan > 0).reduce((t, h) => t + h.puan, 0)}</b> · Harcanan / düşülen: <b>{-hareket.filter((h) => h.puan < 0).reduce((t, h) => t + h.puan, 0)}</b></p>}
+      {(tumu ? hareket : hareket.slice(0, 10)).map((h) => <p key={h.id}><b>{h.puan > 0 ? "+" : ""}{h.puan}</b> · {h.aciklama}<br /><small>{new Date(h.olusturma).toLocaleDateString("tr-TR")}{h.siparis && ` · ${h.siparis.no}`}</small></p>)}
+      {hareket.length > 10 && !tumu && <button className="ince" onClick={() => setTumu(true)}>Tümünü göster ({hareket.length})</button>}
       {kod && (<>
         <h2>Arkadaşını davet et</h2>
         <p>Davet kodunuz: <b className="siparis-no">{kod}</b><br />Arkadaşınızın ilk siparişi teslim edilince ikiniz de puan kazanırsınız.</p>

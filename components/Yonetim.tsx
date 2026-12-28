@@ -1,5 +1,8 @@
 "use client";
 import KurumsalPaneli from "./KurumsalPaneli";
+import SiparisIslemleri from "./SiparisIslemleri";
+import YorumFotografi from "./YorumFotografi";
+import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Operasyon";
 import ReklamPaneli from "./ReklamPaneli";
 import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
@@ -179,7 +182,7 @@ function excelIndir(liste: Satir[]) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; filtre: string; setFiltre: (f: string) => void }) {
+function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: string; filtre: string; setFiltre: (f: string) => void; sahip: boolean }) {
   const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token,teslim_foto,teslim_zamani,kurye_id), onay:onaylar(*)");
   const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
   const [urunler] = useTablo("urunler", "kod", "kod,fotograflar");
@@ -238,6 +241,12 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
     if (error) alert("İşaretlenemedi. Tekrar deneyin.");
   }
 
+  async function kuryeAta(kurye: string) {
+    const isler = secilenler.filter((s) => !["teslim_edildi", "iptal"].includes(s.durum));
+    if (!isler.length) return alert("Seçilenlerde kurye atanacak sipariş yok.");
+    await yap(sb().from("kurye_gorevleri").update({ kurye_id: kurye || null }).in("siparis_id", isler.map((s) => s.id)), () => { setSecili([]); yukle(); });
+  }
+
   const s = acik ? veri.find((x) => x.id === acik) : undefined;
   if (s) {
     const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
@@ -271,10 +280,11 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
         )}
         <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
         <label>Durumu elle düzelt
-          <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
-            {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
+            {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi" && k !== "iptal")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
+        <SiparisIslemleri siparis={s} sahip={sahip} yukle={yukle} />
         <p className="dugmeler">
           <a className="ince" href={`/#yazdir-${s.no}`} target="_blank">Notu yazdır</a>
           {kuryeAdresi && <a className="ince" href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer">Kuryeye gönder</a>}
@@ -303,16 +313,20 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
           <button className="yp-dugme" disabled={!secilenler.length} onClick={() => window.open(`/#yazdir-${secilenler.map((x) => x.no).join("_")}`, "_blank")}>Yazdır ({secilenler.length})</button>
           <button className="yp-dugme" disabled={!secilenler.length} onClick={topluIlerlet}>Toplu ilerlet</button>
           {ozelGun && <button className="yp-dugme" disabled={!secilenler.length} onClick={topluTeslim}>Teslim edildi ({secilenler.length})</button>}
+          {kuryeler.length > 0 && <select value="-" disabled={!secilenler.length} aria-label="Seçilenlere kurye ata" onChange={(e) => kuryeAta(e.target.value)}>
+            <option value="-" disabled>Kurye ata ({secilenler.length})</option><option value="">Atamayı kaldır</option>
+            {kuryeler.filter((k) => k.aktif).map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}
+          </select>}
           <select value={filtre} onChange={(e) => setFiltre(e.target.value)} aria-label="Durum">{sayaclar.map(([k, ad]) => <option key={k} value={k}>{k ? ad : "Tüm durumlar"}</option>)}</select>
           <label>Başlangıç<input type="date" value={bas} onChange={(e) => setBas(e.target.value)} /></label>
           <label>Bitiş<input type="date" value={bit} onChange={(e) => setBit(e.target.value)} /></label>
           <select value={no} onChange={(e) => setSayfa(Number(e.target.value))} aria-label="Sayfa">{Array.from({ length: sayfaSayisi }, (_, i) => <option key={i} value={i}>{i + 1}. Sayfa</option>)}</select>
           <button className="yp-dugme bos" onClick={yukle}>Yenile</button>
-          <button className={ozelGun ? "yp-dugme ozel" : "yp-dugme bos"} aria-pressed={ozelGun}
+          {sahip && <button className={ozelGun ? "yp-dugme ozel" : "yp-dugme bos"} aria-pressed={ozelGun}
             onClick={() => confirm(ozelGun ? "Özel gün modu KAPATILSIN mı? Fotoğraflar yeniden istenir." : "Özel gün modu AÇILSIN mı? Ürün fotoğrafı ve teslim fotoğrafı istenmez.") && yap(sb().from("ayarlar").update({ deger: ozelGun ? "kapali" : "acik" }).eq("anahtar", "ozel_gun"), ayarYukle)}>
             Özel gün modu: {ozelGun ? "AÇIK" : "KAPALI"}
-          </button>
-          {!ozelGun && <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
+          </button>}
+          {sahip && !ozelGun && <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
             onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
             Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"}
           </button>}
@@ -540,6 +554,7 @@ function Yorumlar({ yap }: { yap: Yap }) {
   return <>{[...veri].reverse().map((y) => (
     <div className="panel-satir" key={y.id}>
       <p>{y.urun_kodu} · {y.puan}★ · {y.ad}<br />{y.metin}</p>
+      {y.foto && <YorumFotografi yol={y.foto} />}
       <p className="dugmeler">
         <button className="ince" onClick={() => yap(sb().from("yorumlar").update({ onay: !y.onay }).eq("id", y.id), yukle)}>{y.onay ? "Yayından kaldır" : "Onayla"}</button>
         <button className="hata" onClick={() => confirm("Silinsin mi?") && yap(sb().from("yorumlar").delete().eq("id", y.id), yukle)}>Sil</button>
@@ -598,12 +613,16 @@ function Kuryeler({ yap }: { yap: Yap }) {
 // Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
 const menu: [string, [string, string, string?][]][] = [
   ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Kuryeler", "Kuryeler"]]],
-  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
-  ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"]]],
-  ["Raporlar", [["Özet", "Özet"], ...raporMenusu]],
+  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Malzemeler", "Malzeme ve reçete"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
+  ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
+  ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
-  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"]]],
+  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
 ];
+
+// Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
+const bolumYetkisi: Record<string, string> = { "Siparişler": "siparis", "Ürünler": "urun", Malzemeler: "urun", Kategoriler: "urun", "Müşteriler": "musteri", Yorumlar: "musteri", Gruplar: "rapor", Yogunluk: "rapor" };
+export const gorebilir = (yetkiler: string[], bolum: string) => yetkiler.includes("sahip") || yetkiler.includes(bolum.startsWith("rapor-") ? "rapor" : bolumYetkisi[bolum] ?? "sahip");
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
 export function PanelGiris({ kurye = false }: { kurye?: boolean }) {
@@ -645,13 +664,23 @@ function StokUyarisi({ sekme, git }: { sekme: string; git: () => void }) {
 }
 
 export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: string; onCikis: () => void; panel?: boolean }) {
-  const [yetki, setYetki] = useState<boolean | null>(null);
+  const [yetki, setYetki] = useState<string[] | null>(null);
   const [sekme, setSekme] = useState("Siparişler");
   const [filtre, setFiltre] = useState("");
   const [ara, setAra] = useState("");
   const [menuAcik, setMenuAcik] = useState(false);
   const [bilgi, setBilgi] = useState("");
-  useEffect(() => { setYetki(null); if (uyeId) sb().rpc("yonetici_mi").then(({ data }) => setYetki(Boolean(data))); }, [uyeId]);
+  useEffect(() => {
+    setYetki(null);
+    if (!uyeId) return;
+    sb().rpc("benim_yetkilerim").then(({ data }) => {
+      const y = (data as string[] | null) ?? [];
+      setYetki(y);
+      // Sipariş yetkisi olmayan personel ilk yetkili olduğu bölümde başlar.
+      const ilk = menu.flatMap(([, o]) => o).find(([h]) => gorebilir(y, h));
+      if (ilk && !gorebilir(y, "Siparişler")) setSekme(ilk[0]);
+    });
+  }, [uyeId]);
 
   const yap: Yap = async (is, sonra) => {
     const { error } = await is;
@@ -660,19 +689,20 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
     setTimeout(() => setBilgi(""), 3000);
   };
 
-  if (!uyeId || !yetki) return (
+  if (!uyeId || !yetki?.length) return (
     <main className="kap hesap"><h1>Yönetim paneli</h1>
-      <p>{!uyeId ? "Yönetici hesabınızla giriş yapın." : yetki === null ? "Kontrol ediliyor…" : "Bu hesabın yönetici yetkisi yok."}</p>
+      <p>{!uyeId ? "Yönetici hesabınızla giriş yapın." : yetki === null ? "Kontrol ediliyor…" : "Bu hesabın panel yetkisi yok."}</p>
       {panel && !uyeId && <PanelGiris />}
       {(!panel || uyeId) && <button className="buton sepete" onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön / giriş yap"}</button>}
     </main>
   );
+  const sahip = yetki.includes("sahip");
   return (
     <main className={menuAcik ? "yp menu-acik" : "yp"}>
       {menuAcik && <button className="yp-perde" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)} />}
       <nav className="yp-yan" aria-label="Yönetim menüsü">
         <p className="yp-logo">semoza<small>Yönetim</small></p>
-        {menu.map(([grup, ogeler]) => (
+        {menu.map(([grup, tum]): [string, [string, string, string?][]] => [grup, tum.filter(([h]) => gorebilir(yetki, h))]).filter(([, o]) => o.length).map(([grup, ogeler]) => (
           <details key={grup} open>
             <summary>{grup}</summary>
             {ogeler.map(([hedef, ad, suzgec]) => (
@@ -685,14 +715,20 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       <div className="yp-ana">
         <header className="yp-ust">
           <button className="yp-kare menu" aria-label="Menü" aria-expanded={menuAcik} onClick={() => setMenuAcik(!menuAcik)}>☰</button>
-          <input type="search" value={ara} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
+          <input type="search" value={ara} disabled={!gorebilir(yetki, "Siparişler")} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
           <button onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön"}</button>
         </header>
-        <StokUyarisi sekme={sekme} git={() => { setSekme("Ürünler"); window.scrollTo(0, 0); }} />
-        {sekme === "Siparişler" ? <Siparisler yap={yap} ara={ara} filtre={filtre} setFiltre={setFiltre} /> : (
+        {gorebilir(yetki, "Ürünler") && <StokUyarisi sekme={sekme} git={() => { setSekme("Ürünler"); window.scrollTo(0, 0); }} />}
+        {sekme === "Siparişler" ? <Siparisler yap={yap} ara={ara} filtre={filtre} setFiltre={setFiltre} sahip={sahip} /> : (
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
+      {sekme === "Malzemeler" && <Malzemeler />}
+      {sekme === "Gruplar" && <Gruplar />}
+      {sekme === "Yogunluk" && <Yogunluk />}
+      {sekme === "Personel" && <Personel />}
+      {sekme === "Kayitlar" && <Kayitlar />}
+      {sekme === "Yedek" && <Yedek />}
       {sekme === "Kurumsal" && <KurumsalPaneli yap={yap} />}
       {sekme === "Reklam" && <ReklamPaneli yap={yap} />}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
