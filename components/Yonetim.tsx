@@ -6,6 +6,7 @@ import { slugla } from "../lib/urun";
 import { bugun, tarihYazisi } from "../lib/teslimat";
 import { bolumler, ilceler } from "../lib/veri";
 import { durumAdlari } from "./Takip";
+import { magazaKoku } from "../lib/adres";
 import { fotografKucult } from "../lib/kucult";
 
 type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -101,7 +102,7 @@ function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik:
   if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim fotoğrafını kurye kendi sayfasından çeker. Buradan işaretlerseniz FOTOĞRAF KAYDEDİLMEZ. Devam edilsin mi?") && ilerle("teslim_edildi")}>Fotoğrafsız teslim edildi</button>;
   if (s.durum !== "hazirlaniyor" && s.durum !== "hazir") return null;
   if (!onayAcik) return <button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>;
-  const mesaj = o && `Semoza: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${window.location.origin}/#onay-${o.token}`;
+  const mesaj = o && `Semoza: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${magazaKoku()}/#onay-${o.token}`;
   return (
     <div className="onay-kutu">
       {o && <a href={o.foto} target="_blank" rel="noreferrer"><img src={o.foto} alt="Hazırlanan ürün" /></a>}
@@ -158,7 +159,7 @@ function Siparisler({ yap }: { yap: Yap }) {
       <button className="ince" onClick={yukle}>Yenile ({liste.length})</button>
       {liste.map((s) => {
         const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
-        const kuryeAdresi = gorev && `${window.location.origin}/#kurye-${gorev.token}`;
+        const kuryeAdresi = gorev && `${magazaKoku()}/#kurye-${gorev.token}`;
         const mesaj = `Semoza: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
         return (
           <div className="panel-satir" key={s.id}>
@@ -387,11 +388,33 @@ function Yorumlar({ yap }: { yap: Yap }) {
 
 const sekmeler = ["Özet", "Siparişler", "Ürünler", "Teslimat", "Kampanyalar", "Yorumlar", "Müşteriler", "Ayarlar"];
 
-export default function Yonetim({ uyeId, onCikis }: { uyeId?: string; onCikis: () => void }) {
+// Ayrı panel adresindeki giriş formu (üyelik açma yok).
+function PanelGiris() {
+  const [hata, setHata] = useState("");
+  const [bekliyor, setBekliyor] = useState(false);
+  async function gir(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const v = new FormData(e.currentTarget);
+    setBekliyor(true); setHata("");
+    const { error } = await sb().auth.signInWithPassword({ email: String(v.get("eposta")), password: String(v.get("sifre")) });
+    setBekliyor(false);
+    if (error) setHata(hataMesaji(error));
+  }
+  return (
+    <form onSubmit={gir}>
+      <label>E-posta<input name="eposta" type="email" autoComplete="username" required /></label>
+      <label>Şifre<input name="sifre" type="password" autoComplete="current-password" required /></label>
+      <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : "Giriş yap"}</button>
+      {hata && <p className="hata" role="status">{hata}</p>}
+    </form>
+  );
+}
+
+export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: string; onCikis: () => void; panel?: boolean }) {
   const [yetki, setYetki] = useState<boolean | null>(null);
   const [sekme, setSekme] = useState(sekmeler[0]);
   const [bilgi, setBilgi] = useState("");
-  useEffect(() => { if (uyeId) sb().rpc("yonetici_mi").then(({ data }) => setYetki(Boolean(data))); }, [uyeId]);
+  useEffect(() => { setYetki(null); if (uyeId) sb().rpc("yonetici_mi").then(({ data }) => setYetki(Boolean(data))); }, [uyeId]);
 
   const yap: Yap = async (is, sonra) => {
     const { error } = await is;
@@ -402,13 +425,14 @@ export default function Yonetim({ uyeId, onCikis }: { uyeId?: string; onCikis: (
 
   if (!uyeId || !yetki) return (
     <main className="kap hesap"><h1>Yönetim paneli</h1>
-      <p>{!uyeId ? "Önce yönetici hesabınızla giriş yapın." : yetki === null ? "Kontrol ediliyor…" : "Bu hesabın yönetici yetkisi yok."}</p>
-      <button className="buton sepete" onClick={onCikis}>Siteye dön / giriş yap</button>
+      <p>{!uyeId ? "Yönetici hesabınızla giriş yapın." : yetki === null ? "Kontrol ediliyor…" : "Bu hesabın yönetici yetkisi yok."}</p>
+      {panel && !uyeId && <PanelGiris />}
+      {(!panel || uyeId) && <button className="buton sepete" onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön / giriş yap"}</button>}
     </main>
   );
   return (
     <main className="kap hesap panel">
-      <button onClick={onCikis}>‹ Siteye dön</button>
+      <button onClick={onCikis}>{panel ? "Çıkış yap" : "‹ Siteye dön"}</button>
       <h1>Yönetim</h1>
       <div className="cipler">{sekmeler.map((s) => <button key={s} aria-pressed={s === sekme} onClick={() => setSekme(s)}>{s}</button>)}</div>
       {sekme === "Özet" && <Ozet />}

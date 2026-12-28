@@ -22,14 +22,16 @@ import Siparis from "./Siparis";
 import Takip from "./Takip";
 import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
-import { adresYaz, adresOku, type Gorunum } from "../lib/adres";
+import { adresYaz, adresOku, panelAdresiMi, type Gorunum } from "../lib/adres";
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
   const [katArama, setKatArama] = useState(false);
+  const [panel, setPanel] = useState(false);
+  useEffect(() => { if (panelAdresiMi()) { setPanel(true); setTimeout(() => (document.title = "Semoza Yönetim"), 400); } }, []);
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
-  const katalog = useKatalogYukle(gorunum.tur === "yonetim");
+  const katalog = useKatalogYukle(gorunum.tur === "yonetim" && !panel);
   const { urunler } = katalog;
   const [mesaj, setMesaj] = useState("");
 
@@ -121,7 +123,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const sade = urunEkrani || hesapEkrani || kategoriEkrani;
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
-  const tekSayfa = gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
+  const tekSayfa = panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
+    : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />
     : gorunum.tur === "yazdir" ? <Yazdir no={gorunum.no} /> : null;
