@@ -7,13 +7,13 @@ import { useKatalog } from "../lib/katalog";
 import Harita, { type Nokta } from "./Harita";
 
 export const durumAdlari: Record<string, string> = {
-  yeni: "Sipariş alındı", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
-  kuryede: "Kuryeye verildi", teslim_edildi: "Teslim edildi", teslim_edilemedi: "Teslim edilemedi", iptal: "İptal edildi",
+  yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
+  kuryede: "Arabaya verildi", teslim_edildi: "Teslim edildi", teslim_edilemedi: "Teslim edilemedi", iptal: "İptal edildi",
 };
-const asamalar = ["yeni", "hazirlaniyor", "hazir", "kuryede", "teslim_edildi"];
+const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
 
 type Kalem = { ad: string; adet: number; tarih: string; saat_yazi: string; urun_kodu?: string };
-type SiparisBilgi = { no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
+type SiparisBilgi = { no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
 
 // Kuş uçuşu mesafeden yaklaşık varış süresi (şehir içi 25 km/sa)
 export function varisDakika(a: Nokta, b: Nokta) {
@@ -43,7 +43,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
   }, [no, telefon]);
 
   if (!s) return <p className="form-bilgi">{hata || "Yükleniyor…"}</p>;
-  const adim = asamalar.indexOf(s.durum === "odeme_onaylandi" ? "yeni" : s.durum);
+  const adim = asamalar.indexOf(s.durum === "odeme_onaylandi" ? "yeni" : s.durum === "hazir" ? "hazirlaniyor" : s.durum);
   const hedef = s.lat && s.lng ? { lat: s.lat, lng: s.lng } : null;
   const destek = k.ayar.sirket_telefon;
   return (
@@ -51,6 +51,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       <h2>{s.no}</h2>
       <p><b>{durumAdlari[s.durum] ?? s.durum}</b> · {tl(s.toplam)}</p>
       {adim >= 0 && <ol className="asamalar">{asamalar.map((a, i) => <li key={a} className={i <= adim ? "gecti" : ""}>{durumAdlari[a]}</li>)}</ol>}
+      {s.onay && <p><a className="buton" href={`/#onay-${s.onay}`} target="_blank">Ürün fotoğrafını onaylayın</a></p>}
       {s.durum === "teslim_edilemedi" && <p className="hata">Teslimat yapılamadı{s.sorun ? `: ${s.sorun}` : ""}. Sizinle iletişime geçeceğiz.</p>}
       {s.durum === "kuryede" && (s.kurye ? (<>
         <p>{hedef ? `Tahmini varış: yaklaşık ${varisDakika(s.kurye, hedef)} dakika` : "Kuryenin konumu haritada."}<br /><small>Son konum: {new Date(s.kurye.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></p>

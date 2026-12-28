@@ -5,6 +5,7 @@ import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
+import Onay from "./Onay";
 import Yazdir from "./Yazdir";
 import Bilgi from "./Bilgi";
 import { kalanGun } from "./Sadakat";
@@ -115,6 +116,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
+    : gorunum.tur === "onay" ? <Onay token={gorunum.token} />
     : gorunum.tur === "yazdir" ? <Yazdir no={gorunum.no} /> : null;
   if (tekSayfa) return <KatalogBaglami.Provider value={katalog}>{tekSayfa}</KatalogBaglami.Provider>;
 

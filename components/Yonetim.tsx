@@ -78,8 +78,58 @@ function Liste({ tablo, anahtar, sira, alanlar, baslik, yap, yeni = {}, silinir 
 
 const wa = (tel: string, metin: string) => `https://wa.me/${tel.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(metin)}`;
 
+// Sıradaki aşama düğmesi ve hazırlanan ürünün fotoğraf onayı
+function Asama({ siparis: s, onayAcik, yap, yukle }: { siparis: Satir; onayAcik: boolean; yap: Yap; yukle: () => void }) {
+  const [yukleniyor, setYukleniyor] = useState(false);
+  const o: Satir | undefined = Array.isArray(s.onay) ? s.onay[0] : s.onay;
+  const ilerle = (durum: string) => yap(sb().from("siparisler").update({ durum }).eq("id", s.id), yukle);
+  const onayla = (deger: Satir) => yap(sb().from("onaylar").update(deger).eq("siparis_id", s.id), yukle);
+
+  async function fotografEkle(dosya?: File) {
+    if (!dosya) return;
+    setYukleniyor(true);
+    const kucuk = await fotografKucult(dosya);
+    const yol = `hazirlik/${crypto.randomUUID()}.${kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg"}`;
+    const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
+    setYukleniyor(false);
+    if (error) return alert("Fotoğraf yüklenemedi. Tekrar deneyin.");
+    const foto = sb().storage.from("urun-gorselleri").getPublicUrl(yol).data.publicUrl;
+    await yap(sb().from("onaylar").upsert({ siparis_id: s.id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false }), yukle);
+  }
+
+  if (s.durum === "yeni" || s.durum === "odeme_onaylandi") return <button className="buton sepete" onClick={() => ilerle("hazirlaniyor")}>Hazırlanmaya başla</button>;
+  if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim edildi olarak işaretlensin mi?") && ilerle("teslim_edildi")}>Teslim edildi</button>;
+  if (s.durum !== "hazirlaniyor" && s.durum !== "hazir") return null;
+  if (!onayAcik) return <button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>;
+  const mesaj = o && `Semoza: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${window.location.origin}/#onay-${o.token}`;
+  return (
+    <div className="onay-kutu">
+      {o && <a href={o.foto} target="_blank" rel="noreferrer"><img src={o.foto} alt="Hazırlanan ürün" /></a>}
+      {o?.durum === "bekliyor" && <p><b>Müşteri onayı bekleniyor.</b> Otomatik onay: {new Date(new Date(o.gonderim).getTime() + 15 * 60000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</p>}
+      {o?.durum === "onaylandi" && <p><b>✓ {o.otomatik ? "Süre doldu, otomatik onaylandı" : "Müşteri onayladı"}</b></p>}
+      {o?.durum === "reddedildi" && <p className="hata"><b>Müşteri reddetti.</b>{o.sebep && ` ${o.sebep}`}</p>}
+      {o?.durum !== "onaylandi" && <label>{o ? "Yeni fotoğraf çek" : "Hazırlanan ürünün fotoğrafını çek"}<input type="file" accept="image/*" disabled={yukleniyor} onChange={(e) => { fotografEkle(e.target.files?.[0]); e.target.value = ""; }} /></label>}
+      {yukleniyor && <p>Yükleniyor…</p>}
+      {o && (o.durum === "hazir" || o.durum === "bekliyor") && (
+        <a className="buton sepete" href={wa(s.gonderen_telefon, mesaj!)} target="_blank" rel="noreferrer" onClick={() => { if (o.durum === "hazir") onayla({ durum: "bekliyor" }); }}>
+          {o.durum === "hazir" ? "Müşteriye WhatsApp'tan gönder" : "Bağlantıyı tekrar gönder"}
+        </a>
+      )}
+      {o && o.durum !== "onaylandi" && <button onClick={() => confirm("Müşteri telefonda onayladı mı?") && onayla({ durum: "onaylandi", otomatik: false })}>Müşteri telefonda onayladı</button>}
+      {o?.durum === "onaylandi" && <button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>}
+    </div>
+  );
+}
+
 function Siparisler({ yap }: { yap: Yap }) {
-  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token)");
+  const [veri, yukle] = useTablo("siparisler", "olusturma", "*, kalemler:siparis_kalemleri(*), gorev:kurye_gorevleri(token), onay:onaylar(*)");
+  const [ayarlar, ayarYukle] = useTablo("ayarlar", "anahtar");
+  const onayAcik = ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
+  // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
+  useEffect(() => {
+    const z = setInterval(async () => { if (!document.hidden) { await sb().rpc("onay_suresi_dolanlar"); yukle(); } }, 20000);
+    return () => clearInterval(z);
+  }, [yukle]);
   const [ara, setAra] = useState("");
   const [durum, setDurum] = useState("");
   const [gun, setGun] = useState("");
@@ -96,6 +146,10 @@ function Siparisler({ yap }: { yap: Yap }) {
 
   return (
     <>
+      <button className={onayAcik ? "buton sepete" : "ince sepete"} aria-pressed={onayAcik}
+        onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
+        Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"} (değiştir)
+      </button>
       <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ara: numara, isim, telefon, ürün" aria-label="Sipariş ara" />
       <div className="satir-form">
         <select value={durum} onChange={(e) => setDurum(e.target.value)} aria-label="Durum"><option value="">Tüm durumlar</option>{Object.entries(durumAdlari).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
@@ -125,9 +179,10 @@ function Siparisler({ yap }: { yap: Yap }) {
                   </p>
                 ))}
                 <p>Toplam {tl(s.toplam)}{s.indirim > 0 && ` (indirim ${tl(s.indirim)} ${s.kupon_kodu})`}{s.puan_kullanilan > 0 && ` (puan ${s.puan_kullanilan})`}</p>
-                <label>Durum
+                <Asama siparis={s} onayAcik={onayAcik} yap={yap} yukle={yukle} />
+                <label>Durumu elle düzelt
                   <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => (e.target.value !== "iptal" || confirm("Sipariş iptal edilsin mi? Geri alınamaz.")) && yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>
-                    {Object.entries(durumAdlari).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    {Object.entries(durumAdlari).filter(([k]) => k === s.durum || (k !== "hazir" && k !== "odeme_onaylandi")).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                   </select>
                 </label>
                 <p className="dugmeler">
@@ -265,7 +320,7 @@ const ayarAdlari: Record<string, string> = {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.map((a) => (
+  return <>{veri.filter((a) => a.anahtar !== "foto_onay").map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -339,7 +394,7 @@ export default function Yonetim({ uyeId, onCikis }: { uyeId?: string; onCikis: (
 
   const yap: Yap = async (is, sonra) => {
     const { error } = await is;
-    setBilgi(error ? `Kaydedilemedi. ${error.message.includes("duplicate") ? "Bu kayıt zaten var." : error.message.includes("check") ? "Alanları kontrol edin." : hataMesaji(error)}` : "Kaydedildi.");
+    setBilgi(error ? `Kaydedilemedi. ${(error as { code?: string }).code === "P0001" ? error.message : error.message.includes("duplicate") ? "Bu kayıt zaten var." : error.message.includes("check") ? "Alanları kontrol edin." : hataMesaji(error)}` : "Kaydedildi.");
     if (!error) sonra?.();
     setTimeout(() => setBilgi(""), 3000);
   };
