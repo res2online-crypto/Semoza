@@ -9,6 +9,7 @@ import Okutucu from "./Okutucu";
 import { siraOner, siraUygula } from "../lib/sira";
 import { kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
+import Simge from "./KuryeSimge";
 
 type Bulunan = { token: string; no: string; durum: string; alici: string; mahalle: string; ilce: string };
 
@@ -46,9 +47,13 @@ function Okutma({ onAc, onKapat }: { onAc: (token: string) => void; onKapat: () 
   }
 
   return (
-    <main className="kap hesap">
-      <button className="ince" onClick={onKapat}>‹ Listeye dön</button>
-      <h1>Kare kod okut</h1>
+    <main className="ku">
+      <header className="ku-ust">
+        <button className="ku-hap" onClick={onKapat}>‹ Listeye dön</button>
+        <h1>Kare kod okut</h1>
+        <small>Kodu kameraya gösterin</small>
+      </header>
+      <div className="ku-govde ku-ic">
       <Okutucu onKod={ara} dur={Boolean(bulunan) || mesgul} />
       {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
       {bulunan && (
@@ -64,6 +69,7 @@ function Okutma({ onAc, onKapat }: { onAc: (token: string) => void; onKapat: () 
         <label>Kod okunmazsa sipariş numarasını yazın<input name="no" placeholder="SMZ-…" autoCapitalize="characters" /></label>
         <button className="ince">Bul</button>
       </form>
+      </div>
     </main>
   );
 }
@@ -76,6 +82,8 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
   const [hata, setHata] = useState("");
   const [acik, setAcik] = useState("");
   const [okut, setOkut] = useState(false);
+  const [sekme, setSekme] = useState<"is" | "biten" | "hesap">("is");
+  const [duzenle, setDuzenle] = useState(false);
 
   const [sira, setSira] = useState<string[]>([]);
   const [bekleyenFoto, setBekleyenFoto] = useState(0);
@@ -108,49 +116,95 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
     return () => clearInterval(z);
   }, [uyeId, yukle]);
 
-  if (!uyeId) return <main className="kap hesap"><h1>Semoza Kurye</h1><p>Kurye hesabınızla giriş yapın.</p><PanelGiris kurye /></main>;
+  if (!uyeId) return (
+    <main className="ku-giris">
+      <div className="ku-marka"><img src="/kurye-192.png" alt="" /><h1>Semoza Kurye</h1><p>Kurye hesabınızla giriş yapın.</p></div>
+      <section><PanelGiris kurye /></section>
+    </main>
+  );
   if (acik) return <Kurye token={acik} sahiplen onGeri={() => { setAcik(""); yukle(); }} />;
 
   if (okut) return <Okutma onAc={(token) => { setOkut(false); setAcik(token); }} onKapat={() => { setOkut(false); yukle(); }} />;
 
-  const bekleyen = siraUygula(liste?.filter((x) => x.durum !== "teslim_edildi") ?? [], sira);
+  const siraliListe = siraUygula(liste?.filter((x) => x.durum !== "teslim_edildi") ?? [], sira);
+  // Yolda olduğunuz teslimat her zaman en üstte durur.
+  const bekleyen = [...siraliListe].sort((a, b) => Number(b.bana && b.durum === "kuryede") - Number(a.bana && a.durum === "kuryede"));
+  const yolda = (x?: Is) => Boolean(x?.bana && x.durum === "kuryede");
   const tasi = (i: number, yon: number) => {
     const s = bekleyen.map((x) => x.token);
     [s[i], s[i + yon]] = [s[i + yon], s[i]];
     siraKaydet(s);
   };
   const biten = liste?.filter((x) => x.durum === "teslim_edildi") ?? [];
-  const kart = (x: Is) => (
-    <button className="kurye-kart" key={x.token} onClick={() => setAcik(x.token)} disabled={x.durum === "teslim_edildi"}>
-      <span><b>{x.saat}</b>{x.tarih < bugun() && <em> · {tarihYazisi(x.tarih)} (gecikmiş)</em>}</span>
+  const toplam = bekleyen.length + biten.length;
+  const rozet = (x: Is) => <span className={`yp-rozet ${x.durum}`}>{durumAdlari[x.durum]}{x.bana && x.durum !== "teslim_edildi" ? " · sizde" : ""}</span>;
+  const icerik = (x: Is, no?: number) => (
+    <>
+      <span className="ku-saat"><b>{no && <span className="ku-no">{no}</span>}{x.saat}</b>{rozet(x)}</span>
+      {x.tarih < bugun() && <span className="hata">{tarihYazisi(x.tarih)} · gecikmiş</span>}
       <strong>{x.mahalle}, {x.ilce}</strong>
       <span>{x.alici} · {x.no}</span>
-      <span className={`yp-rozet ${x.durum}`}>{durumAdlari[x.durum]}{x.bana && x.durum !== "teslim_edildi" ? " · sizde" : ""}</span>
-    </button>
+    </>
   );
   return (
-    <main className="kap hesap">
-      <h1>Bugünkü teslimatlar</h1>
-      {hata && <p className="hata">{hata}</p>}
-      {liste && <button className="buton sepete" onClick={() => setOkut(true)}>📷 Kare kod okut</button>}
-      {!liste && !hata && <p>Yükleniyor…</p>}
-      {liste && !bekleyen.length && <p>Şu an bekleyen teslimat yok.</p>}
-      {bekleyenFoto > 0 && <p className="yp-uyari">{bekleyenFoto} teslim fotoğrafı internet bekliyor. Silinmez; bağlantı gelince gönderilir.</p>}
-      {bekleyen.length > 1 && <button className="ince sepete" onClick={() => siraKaydet(siraOner(bekleyen).map((x) => x.token))}>Sırayı öner (saat ve yakınlığa göre)</button>}
-      {bekleyen.map((x, i) => (
-        <div key={x.token}>
-          {kart(x)}
-          {bekleyen.length > 1 && <p className="sira">
-            <button className="ince" disabled={!i} onClick={() => tasi(i, -1)} aria-label="Yukarı al">▲</button>
-            <button className="ince" disabled={i === bekleyen.length - 1} onClick={() => tasi(i, 1)} aria-label="Aşağı al">▼</button>
-          </p>}
+    <main className="ku">
+      <header className="ku-ust">
+        <div className="ku-ust-satir">
+          <div>
+            <small>{tarihYazisi(bugun())}</small>
+            <h1>{sekme === "is" ? "Teslimatlar" : sekme === "biten" ? "Tamamlananlar" : "Hesabım"}</h1>
+          </div>
+          <button className="ku-hap" onClick={yukle}>↻ Yenile</button>
         </div>
-      ))}
-      {biten.length > 0 && <><h2>Bugün teslim ettikleriniz ({biten.length})</h2>{biten.map(kart)}</>}
-      <p className="dugmeler">
-        <button className="ince" onClick={yukle}>Yenile</button>
-        <button className="ince" onClick={cikis}>Çıkış yap</button>
-      </p>
+        {sekme !== "hesap" && toplam > 0 && <>
+          <div className="ku-ilerleme"><i style={{ width: `${(biten.length / toplam) * 100}%` }} /></div>
+          <small>{toplam} teslimatın {biten.length} tanesi tamam · {bekleyen.length} kaldı</small>
+        </>}
+      </header>
+      <div className="ku-govde">
+        {hata && <p className="ku-kutu hata">{hata}</p>}
+        {bekleyenFoto > 0 && <p className="ku-kutu yp-uyari">{bekleyenFoto} teslim fotoğrafı internet bekliyor. Silinmez; bağlantı gelince gönderilir.</p>}
+        {!liste && !hata && <p className="ku-bos">Yükleniyor…</p>}
+
+        {sekme === "is" && <>
+          {liste && !bekleyen.length && <div className="ku-bos"><Simge ad="tamam" /><p>Şu an bekleyen teslimat yok.</p></div>}
+          {bekleyen.length > 1 && <div className="ku-dugmeler">
+            <button className="ku-btn acik" onClick={() => siraKaydet(siraOner(bekleyen).map((x) => x.token))}>Sırayı öner</button>
+            <button className="ku-btn acik" aria-pressed={duzenle} onClick={() => setDuzenle(!duzenle)}>{duzenle ? "Bitti" : "Sırayı değiştir"}</button>
+          </div>}
+          {bekleyen.map((x, i) => (
+            <div key={x.token} className={`kurye-kart${i ? "" : " ku-ilk"}`}>
+              {!i && <span className="ku-etiket">SIRADAKİ TESLİMAT</span>}
+              <button className="ku-ac" onClick={() => setAcik(x.token)}>{icerik(x, i + 1)}</button>
+              {!i && <div className="ku-dugmeler">
+                <button className="ku-btn" onClick={() => setAcik(x.token)}>Teslimatı aç</button>
+                {x.lat != null && <a className="ku-btn acik" href={`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}`} target="_blank" rel="noreferrer"><Simge ad="yol" />Yol tarifi</a>}
+              </div>}
+              {duzenle && bekleyen.length > 1 && <p className="sira">
+                <button className="ince" disabled={!i || yolda(x) || yolda(bekleyen[i - 1])} onClick={() => tasi(i, -1)} aria-label="Yukarı al">▲</button>
+                <button className="ince" disabled={i === bekleyen.length - 1 || yolda(x)} onClick={() => tasi(i, 1)} aria-label="Aşağı al">▼</button>
+              </p>}
+            </div>
+          ))}
+        </>}
+
+        {sekme === "biten" && <>
+          {!biten.length && <div className="ku-bos"><p>Bugün henüz tamamlanan teslimat yok.</p></div>}
+          {biten.map((x) => <div key={x.token} className="kurye-kart">{icerik(x)}</div>)}
+        </>}
+
+        {sekme === "hesap" && <div className="ku-kutu">
+          <p>Bugün <b>{biten.length}</b> teslimat tamamladınız.</p>
+          <p>Çıkış yapınca müşteri bilgileri bu telefondan silinir.</p>
+          <div className="ku-dugmeler"><button className="ku-btn acik" onClick={cikis}>Çıkış yap</button></div>
+        </div>}
+      </div>
+      <nav className="ku-alt">
+        <button aria-current={sekme === "is" ? "page" : undefined} onClick={() => setSekme("is")}><Simge ad="liste" />Teslimatlar</button>
+        <button className="ku-okut" onClick={() => setOkut(true)}><span><Simge ad="okut" /></span>Kod okut</button>
+        <button aria-current={sekme === "biten" ? "page" : undefined} onClick={() => setSekme("biten")}><Simge ad="tamam" />Tamamlanan</button>
+        <button aria-current={sekme === "hesap" ? "page" : undefined} onClick={() => setSekme("hesap")}><Simge ad="kisi" />Hesabım</button>
+      </nav>
     </main>
   );
 }

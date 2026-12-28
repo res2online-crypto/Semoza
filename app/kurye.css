@@ -1,0 +1,59 @@
+/* Kurye uygulaması. Bütün sınıflar "ku-" ile başlar; mağaza ve yönetim paneli etkilenmez. */
+.ku{min-height:100dvh;max-width:520px;margin:0 auto;background:var(--zemin);padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.ku-simge{width:22px;height:22px;flex:none}
+.ku-ust{background:linear-gradient(160deg,#1f5a3d,var(--yesil));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 46px;border-radius:0 0 28px 28px}
+.ku-ust h1{font-size:1.6rem;margin:2px 0 0;color:#fff}
+.ku-ust small{opacity:.8;font-size:.9rem}
+.ku-ust-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ku-hap{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-size:.9rem}
+.ku-ilerleme{height:8px;border-radius:9px;background:rgba(255,255,255,.2);margin:16px 0 8px;overflow:hidden}
+.ku-ilerleme i{display:block;height:100%;background:#a9dcbd;border-radius:9px;transition:width .5s}
+.ku-govde{padding:0 16px;margin-top:-28px;display:flex;flex-direction:column;gap:12px}
+.ku-govde>p{margin:0}
+.ku .kurye-kart{margin:0;border:0;border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(22,61,43,.08);gap:6px;color:var(--metin);font:inherit}
+.ku .kurye-kart:disabled{opacity:1}
+.ku-ac{all:unset;display:flex;flex-direction:column;gap:4px;width:100%;cursor:pointer}
+.ku-saat{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+.ku-saat b{color:var(--yesil);font-size:1rem}
+.ku-ilk{outline:2px solid var(--yesil)}
+.ku-ilk strong{font-size:1.5rem!important}
+.ku-etiket{font-size:.72rem;letter-spacing:.08em;font-weight:700;color:#3f7a5a}
+.ku-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yesil-acik);color:var(--yesil);font-weight:700;font-size:.85rem;margin-right:8px}
+.ku-dugmeler{display:flex;gap:8px;width:100%;margin-top:8px}
+.ku-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;border:0;background:var(--yesil);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;position:relative}
+.ku-btn.acik{background:var(--yesil-acik);color:var(--yesil)}
+.ku-btn:disabled{opacity:.6}
+.ku-btn input{position:absolute;inset:0;opacity:0;width:100%}
+.ku-bos{text-align:center;padding:36px 16px;background:#fff;border-radius:20px;color:var(--soluk)}
+.ku-bos .ku-simge{width:44px;height:44px;color:var(--yesil)}
+.ku .sira{margin:6px 0 0}
+.ku .sira button{min-width:52px;min-height:40px}
+.ku-alt{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(22,61,43,.12);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.ku-alt button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;color:var(--soluk);min-height:52px;justify-content:center;cursor:pointer}
+.ku-alt button[aria-current=page]{color:var(--yesil);font-weight:700}
+.ku-alt .ku-okut span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--yesil);color:#fff;margin-top:-34px;border:4px solid #fff}
+.ku-alt button:focus-visible,.ku-ac:focus-visible{outline:2px solid var(--yesil);outline-offset:2px}
+.ku-kutu{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px rgba(22,61,43,.08)}
+.ku-kutu p{margin:4px 0}
+.ku-kutu h2{font-size:1.25rem;margin:0 0 4px}
+.ku-adres{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
+.ku-adres .ku-simge{color:var(--yesil);margin-top:2px}
+.ku-yuvarlaklar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ku-yuvarlaklar a{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:14px 4px;text-decoration:none;color:var(--yesil);font-size:.85rem;font-weight:600;box-shadow:0 6px 20px rgba(22,61,43,.08)}
+.ku-adimlar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:16px;font-size:.8rem}
+.ku-adimlar span{border-top:5px solid rgba(255,255,255,.25);border-radius:3px;padding-top:6px;opacity:.65}
+.ku-adimlar span.oldu{border-color:#a9dcbd;opacity:1;font-weight:700}
+.ku-eylem{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:flex;background:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(22,61,43,.12);z-index:20}
+.ku-eylem .ku-btn{min-height:60px;font-size:1.1rem}
+.ku details summary{font-weight:600;cursor:pointer;color:#a3352f;padding:4px 0}
+.ku details .dugmeler{flex-wrap:wrap}
+.ku-giris{min-height:100dvh;background:linear-gradient(170deg,#1f5a3d,var(--yesil) 55%,#0f2b1e);display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
+.ku-marka{text-align:center;color:#fff;margin-bottom:20px}
+.ku-marka img{width:92px;height:92px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.ku-marka h1{color:#fff;margin:14px 0 4px}
+.ku-giris section{background:#fff;border-radius:24px;padding:20px;width:100%;max-width:420px;margin:0 auto}
+.ku-ic{margin-top:0;padding-top:16px}
+.ku-giris label{display:flex;flex-direction:column;gap:6px;font-weight:600;margin-bottom:12px}
+.ku-giris input{width:100%;box-sizing:border-box;min-height:52px;border:1px solid var(--cizgi);border-radius:14px;padding:0 14px;font:inherit;font-size:1rem;background:var(--zemin)}
+.ku-giris form button{width:100%;min-height:52px;border-radius:16px;font-size:1.05rem}
+.ku-giris form{display:block}

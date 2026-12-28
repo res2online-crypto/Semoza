@@ -5,6 +5,7 @@ import { durumAdlari } from "./Takip";
 import { fotografKucult } from "../lib/kucult";
 import { bekleyenEkle, teslimGonder, kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
+import Simge from "./KuryeSimge";
 
 type Gorev = { no: string; durum: string; alici_adi?: string; alici_telefon?: string; gonderen_telefon?: string; adres?: string; lat?: number | null; lng?: number | null; not?: string; once_ara?: boolean; kalemler?: string[] };
 
@@ -82,35 +83,59 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
     return () => { navigator.geolocation.clearWatch(izle); kilit?.release().catch(() => {}); };
   }, [yolda]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!g) return <main className="kap hesap">{onGeri && <button className="ince" onClick={onGeri}>‹ Listeye dön</button>}<h1>Kurye</h1><p>{bilgi || "Yükleniyor…"}</p></main>;
+  const geri = onGeri && <button className="ku-hap" onClick={onGeri}>‹ Listeye dön</button>;
+  if (!g) return (
+    <main className="ku">
+      <header className="ku-ust">{geri}<h1>Teslimat</h1></header>
+      <div className="ku-govde"><p className="ku-bos">{bilgi || "Yükleniyor…"}</p></div>
+    </main>
+  );
+  const teslimAsamasi = yolda || g.durum === "teslim_edilemedi";
+  const adim = g.durum === "teslim_edildi" ? 3 : yolda || g.durum === "teslim_edilemedi" ? 2 : 1;
   return (
-    <main className="kap hesap">
-      {onGeri && <button className="ince" onClick={onGeri}>‹ Listeye dön</button>}
-      <h1>Teslimat {g.no}</h1>
-      <p><b>{durumAdlari[g.durum]}</b></p>
-      {g.adres && (<>
-        <p>{g.alici_adi}<br />{g.adres}</p>
-        {g.kalemler?.map((x) => <p key={x}>{x}</p>)}
-        {g.not && <p>Satıcıya not: {g.not}</p>}
-        {g.once_ara && <p className="hata">Gitmeden önce alıcıyı arayın.</p>}
-        <p className="dugmeler">
-          <a className="ince" href={`tel:${g.alici_telefon}`}>Alıcıyı ara</a>
-          <a className="ince" href={`tel:${g.gonderen_telefon}`}>Göndericiyi ara</a>
-          <a className="ince" href={`https://www.google.com/maps/dir/?api=1&destination=${g.lat ? `${g.lat},${g.lng}` : encodeURIComponent(g.adres + " Gaziantep")}`} target="_blank" rel="noreferrer">Yol tarifi</a>
-        </p>
-        {!yolda && g.durum !== "teslim_edilemedi" && <button className="buton sepete" onClick={() => guncelle("yola")}>Yola çıktım</button>}
-        {yolda && <p className="form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
-        {ozelGun && (yolda || g.durum === "teslim_edilemedi") && <button className="buton sepete" onClick={fotosuzTeslim}>Teslim ettim</button>}
-        {!ozelGun && (yolda || g.durum === "teslim_edilemedi") && (
-          <label className="buton sepete kamera">{yukleniyor ? "Kaydediliyor…" : "Teslim ettim: fotoğraf çek"}
-            <input type="file" accept="image/*" capture="environment" disabled={yukleniyor} onChange={(e) => { teslimEt(e.target.files?.[0]); e.target.value = ""; }} />
-          </label>
-        )}
-        <p className="dugmeler">{["Alıcı evde yok", "Adres yanlış", "Telefon kapalı", "Alıcı kabul etmedi"].map((x) => <button key={x} className="ince" aria-pressed={sorun === x} onClick={() => setSorun(x)}>{sorun === x ? "✓ " : ""}{x}</button>)}</p>
-        <label>Teslim edilemediyse sebep<input value={sorun} onChange={(e) => setSorun(e.target.value)} maxLength={200} /></label>
-        <button className="ince sepete" onClick={() => (sorun.trim() ? guncelle("basarisiz") : setBilgi("Önce sebebi yazın."))}>Teslim edilemedi</button>
-      </>)}
-      {bilgi && <p className="form-bilgi hata">{bilgi}</p>}
+    <main className="ku">
+      <header className="ku-ust">
+        {geri}
+        <h1>{g.no}</h1>
+        <small>{durumAdlari[g.durum]}</small>
+        <div className="ku-adimlar">{["Hazır", "Yolda", "Teslim"].map((x, i) => <span key={x} className={i < adim ? "oldu" : ""}>{x}</span>)}</div>
+      </header>
+      <div className="ku-govde">
+        {bilgi && <p className="ku-kutu hata" role="status">{bilgi}</p>}
+        {!g.adres && <div className="ku-bos"><Simge ad="tamam" /><p>{durumAdlari[g.durum]}</p></div>}
+        {g.adres && (<>
+          <div className="ku-kutu">
+            <h2>{g.alici_adi}</h2>
+            <div className="ku-adres"><Simge ad="konum" /><span>{g.adres}</span></div>
+          </div>
+          <div className="ku-yuvarlaklar">
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${g.lat ? `${g.lat},${g.lng}` : encodeURIComponent(g.adres + " Gaziantep")}`} target="_blank" rel="noreferrer"><Simge ad="yol" />Yol tarifi</a>
+            <a href={`tel:${g.alici_telefon}`}><Simge ad="ara" />Alıcıyı ara</a>
+            <a href={`tel:${g.gonderen_telefon}`}><Simge ad="ara" />Göndericiyi ara</a>
+          </div>
+          {g.once_ara && <p className="ku-kutu hata"><b>Gitmeden önce alıcıyı arayın.</b></p>}
+          {Boolean(g.kalemler?.length || g.not) && <div className="ku-kutu">
+            {g.kalemler?.map((x) => <p key={x}>{x}</p>)}
+            {g.not && <p>Satıcıya not: {g.not}</p>}
+          </div>}
+          {yolda && <p className="ku-kutu form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
+          <details className="ku-kutu">
+            <summary>Teslim edemedim</summary>
+            <p className="dugmeler">{["Alıcı evde yok", "Adres yanlış", "Telefon kapalı", "Alıcı kabul etmedi"].map((x) => <button key={x} className="ince" aria-pressed={sorun === x} onClick={() => setSorun(x)}>{sorun === x ? "✓ " : ""}{x}</button>)}</p>
+            <label>Sebep<input value={sorun} onChange={(e) => setSorun(e.target.value)} maxLength={200} /></label>
+            <button className="ince sepete" onClick={() => (sorun.trim() ? guncelle("basarisiz") : setBilgi("Önce sebebi yazın."))}>Teslim edilemedi</button>
+          </details>
+          <div className="ku-eylem">
+            {!teslimAsamasi && <button className="ku-btn" onClick={() => guncelle("yola")}>Yola çıktım</button>}
+            {teslimAsamasi && ozelGun && <button className="ku-btn" onClick={fotosuzTeslim}>Teslim ettim</button>}
+            {teslimAsamasi && !ozelGun && (
+              <label className="ku-btn"><Simge ad="kamera" />{yukleniyor ? "Kaydediliyor…" : "Teslim ettim: fotoğraf çek"}
+                <input type="file" accept="image/*" capture="environment" disabled={yukleniyor} onChange={(e) => { teslimEt(e.target.files?.[0]); e.target.value = ""; }} />
+              </label>
+            )}
+          </div>
+        </>)}
+      </div>
     </main>
   );
 }
