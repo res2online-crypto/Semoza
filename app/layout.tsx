@@ -1,3 +1,4 @@
+import HataIzle from "../components/HataIzle";
 import type { Metadata, Viewport } from "next";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
@@ -30,5 +31,5 @@ var l=["/"].concat(performance.getEntriesByType("resource").map(function(r){retu
 return Promise.all(l.map(function(x){return c.add(x).catch(function(){})}))}).catch(function(){})})})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: uygulama }} /></head><body><Acilis />{children}</body></html>);
+  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /><script dangerouslySetInnerHTML={{ __html: uygulama }} /></head><body><Acilis />{children}<HataIzle /></body></html>);
 }

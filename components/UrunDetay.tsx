@@ -56,6 +56,14 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
     sb().rpc("birlikte_alinan", { p_kod: urun.kod }).then(({ data }) => setBirlikte((data as string[]) ?? []));
   }, [urun.kod]);
 
+  // Sekme başlığı ve arama motoru açıklaması (yönetim panelinden değiştirilebilir)
+  useEffect(() => {
+    const eski = document.title, meta = document.querySelector('meta[name="description"]'), eskiAciklama = meta?.getAttribute("content");
+    document.title = urun.seo_baslik || `${urun.ad} | Semoza Gaziantep`;
+    meta?.setAttribute("content", urun.seo_aciklama || `${urun.ad}. Gaziantep içi aynı gün teslimat.`);
+    return () => { document.title = eski; if (eskiAciklama) meta?.setAttribute("content", eskiAciklama); };
+  }, [urun.ad, urun.seo_baslik, urun.seo_aciklama]);
+
   const dilimler = hazir ? uygunDilimler(zaman.tarih, urun, mahalle, k) : [];
   const gunListesi = hazir && mahalle ? gunler(urun, mahalle, k) : [];
   const bugunSaatler = hazir && mahalle ? uygunDilimler(bugun(), urun, mahalle, k) : [];

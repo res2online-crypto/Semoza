@@ -854,3 +854,4 @@ details.panel-satir{border-left-color:var(--cizgi)}
 .duyuru-arka{z-index:70}
 @media print{.yp-yan,.yp-ust,.yp-perde,.yp form,.yp .dugmeler{display:none!important}.yp-ana{margin:0!important;padding:0!important}}
 .sip-kart form label{display:block;margin-bottom:8px}.sip-kart form input,.sip-kart form textarea{display:block;width:100%;margin-top:4px}
+.hata-yazi{word-break:break-word}

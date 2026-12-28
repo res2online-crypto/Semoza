@@ -15,9 +15,34 @@ export function temizle(metin) {
   return m;
 }
 
+// Ürün sayfasının başlık ve açıklaması, arama motorları ve paylaşım önizlemesi için sunucuda yazılır.
+// Anahtar herkese açık türdendir. Veritabanına ulaşılamazsa sayfa olduğu gibi gönderilir.
+const VERI = "https://fgctwkgdhjmrfxgnmwvu.supabase.co/rest/v1/urunler";
+const ANAHTAR = "sb_publishable_o42zISU6c-BKW9xlCCt9ag_xWlidmHE";
+
+async function urunSayfasi(istek, env, slug) {
+  const sayfa = await env.ASSETS.fetch(istek);
+  try {
+    if (istek.method !== "GET" || !(sayfa.headers.get("content-type") ?? "").includes("text/html")) return sayfa;
+    const r = await fetch(`${VERI}?slug=eq.${slug}&aktif=is.true&select=ad,seo_baslik,seo_aciklama`, { headers: { apikey: ANAHTAR }, signal: AbortSignal.timeout(1500), cf: { cacheTtl: 60 } });
+    const u = r.ok ? (await r.json())[0] : null;
+    if (!u) return sayfa;
+    const baslik = u.seo_baslik || `${u.ad} | Semoza Gaziantep`;
+    const aciklama = u.seo_aciklama || `${u.ad}. Gaziantep içi aynı gün teslimat.`;
+    return new HTMLRewriter()
+      .on("title", { element: (e) => void e.setInnerContent(baslik) })
+      .on('meta[name="description"]', { element: (e) => void e.setAttribute("content", aciklama) })
+      .transform(sayfa);
+  } catch {
+    return sayfa;
+  }
+}
+
 export default {
   async fetch(istek, env) {
     const url = new URL(istek.url);
+    const urun = url.pathname.match(/^\/urun\/([a-z0-9-]+)\/?$/);
+    if (urun) return urunSayfasi(istek, env, urun[1]);
     if (url.pathname !== "/api/not") return env.ASSETS.fetch(istek);
     // Yalnızca sitenin kendi sayfasından gelen istekler kabul edilir.
     if (istek.method !== "POST" || istek.headers.get("origin") !== url.origin) return cevap({ hata: "Geçersiz istek." }, 403);

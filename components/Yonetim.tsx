@@ -21,6 +21,7 @@ import { siteVarsayilan, type Kategori } from "../lib/site";
 import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
 import { SiparisEk, Hazirlama, TopluUrun, MalzemeEk, Giderler, KampanyaRaporu, KuryeDurumu } from "./EkYonetim";
+import { GecikmeUyarisi, Kisitlar, MesajAyarlari, HataKayitlari } from "./TakipYonetimi";
 import { TalepPaneli } from "./Talepler";
 import { magazaKoku } from "../lib/adres";
 import { fotografKucult } from "../lib/kucult";
@@ -449,6 +450,7 @@ const urunAlanlari: Alan[] = [
   ["ad", "Ürün adı"], ["tur", "Çiçek türü"], ["tip", "Ürün tipi", "secim", ["cicek", "celenk", "ferforje", "kisisel"]],
   ["fiyat", "Fiyat (TL)", "sayi"], ["indirimli", "İndirimli fiyat (boş bırakılabilir)", "sayi"], ["stok", "Stok", "sayi"],
   ["etiketler", "Kategoriler", "etiket"],
+  ["seo_baslik", "Arama motoru başlığı (boşsa ürün adı, en fazla 70 harf)"], ["seo_aciklama", "Arama motoru açıklaması (en fazla 170 harf)"],
   ["renk_adi", "Renk (müşteri filtresi için, örn. Kırmızı)"], ["sira", "Sıralama (küçük sayı önde görünür)", "sayi"],
   ["hazirlik_gun", "Kaç gün önceden sipariş edilmeli (0 = aynı gün)", "sayi"], ["yayin_tarihi", "Satışa çıkacağı tarih (boşsa hemen)", "tarih"],
   ["aciklama", "Açıklama (ölçüleri ayrı satıra yazın, örn. Ürün Yüksekliği: 30-40 cm)", "uzun"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
@@ -697,7 +699,7 @@ const menu: [string, [string, string, string?][]][] = [
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
   ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu, ["Giderler", "Gelir ve gider"], ["KampanyaRapor", "Kampanya ve teslimat puanı"]]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
-  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
+  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Hatalar", "Hata kayıtları"], ["Yedek", "Yedek indir"]]],
 ];
 
 // Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
@@ -810,6 +812,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <input type="search" value={ara} disabled={!gorebilir(yetki, "Siparişler")} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
           <button onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön"}</button>
         </header>
+        {gorebilir(yetki, "Siparişler") && <GecikmeUyarisi git={() => { setSekme("Siparişler"); setFiltre(""); window.scrollTo(0, 0); }} />}
         {gorebilir(yetki, "Ürünler") && <StokUyarisi sekme={sekme} git={() => { setSekme("Ürünler"); window.scrollTo(0, 0); }} />}
         {sekme === "Siparişler" ? <Siparisler yap={yap} ara={ara} filtre={filtre} setFiltre={setFiltre} sahip={sahip} /> : (
           <div className="yp-kart hesap panel">
@@ -831,7 +834,8 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Reklam" && <ReklamPaneli yap={yap} />}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
-      {sekme === "Bildirimler" && <BildirimPaneli sahip={sahip} />}
+      {sekme === "Bildirimler" && <><BildirimPaneli sahip={sahip} />{sahip && <MesajAyarlari />}</>}
+      {sekme === "Hatalar" && <HataKayitlari />}
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "Acilis" && <AcilisPaneli />}
       {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
@@ -857,7 +861,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           alanlar={[["kod", "Kod (BÜYÜK harf ve rakam, İngilizce harf)"], ["ad", "Kampanya adı"], ["tip", "Tip", "secim", ["yuzde", "tutar"]], ["deger", "Değer (% veya TL)", "sayi"], ["min_tutar", "En az sepet tutarı", "sayi"], ["baslangic", "Başlangıç", "tarih"], ["bitis", "Bitiş", "tarih"], ["limit_sayi", "Kullanım sınırı", "sayi"], ["eposta", "Yalnızca bu e-postaya"], ["ilk_siparis", "Yalnızca ilk alışveriş", "evet"], ["otomatik", "Otomatik uygulansın", "evet"], ["aktif", "Açık", "evet"]]} />
       </>)}
       {sekme === "Yorumlar" && <Yorumlar yap={yap} />}
-      {sekme === "Müşteriler" && <Musteriler yap={yap} />}
+      {sekme === "Müşteriler" && <><Musteriler yap={yap} /><Kisitlar /></>}
       {sekme === "Ayarlar" && <Ayarlar yap={yap} />}
           </div>
         )}
