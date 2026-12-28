@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import KareKod from "./KareKod";
 import { sb } from "../lib/supabase";
 import { tarihYazisi } from "../lib/teslimat";
 
@@ -42,7 +43,10 @@ export default function Yazdir({ no }: { no: string }) {
                   <p className="adres-tel">{s.alici_telefon}</p>
                   <p>{s.acik_adres}</p>
                   <p><b>{s.mahalle}, {s.ilce} / Gaziantep</b></p>
-                  <p className="adres-alt">{tarihYazisi(k.tarih)}, {k.saat_yazi}<br />{k.ad}<br />{s.no}</p>
+                  <div className="adres-alt">
+                    <p>{tarihYazisi(k.tarih)}, {k.saat_yazi}<br />{k.ad}<br />{s.no}</p>
+                    <KareKod metin={s.no} />
+                  </div>
                 </div>
               </article>
             );

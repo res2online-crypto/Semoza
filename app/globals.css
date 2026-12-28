@@ -421,3 +421,6 @@ section.kap.liste{padding-top:0}
 .kurye-kart em{color:#a3352f;font-style:normal}
 .kurye-kart:disabled{opacity:.65;cursor:default}
 body>main.kap.hesap{padding-top:14px}
+.adres-alt{display:flex;justify-content:space-between;align-items:flex-end;gap:3mm}
+.kare-kod{width:28mm;height:28mm;flex:0 0 28mm}
+.okutucu{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#000;margin:10px 0}
