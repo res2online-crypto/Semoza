@@ -751,23 +751,24 @@ details.panel-satir[open]>summary{border-bottom:1px solid var(--cizgi);margin-bo
 .yorum-bos{display:grid;justify-items:center;gap:4px;text-align:center;border:1px dashed var(--cizgi);border-radius:16px;padding:22px 16px}
 .yorum-bos>span{font-size:2rem}
 .yorum-bos small{color:var(--soluk)}
-/* Sitenin alt bölümü */
-footer.alt-bilgi{border-radius:28px 28px 0 0;padding:26px 0 30px;text-align:center}
-.alt-logo{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--yesil);border-radius:99px;padding:10px 24px;font-weight:800;font-size:1.3rem}
-.alt-logo img{height:34px;width:auto}
-.alt-yazi{margin:12px 0 0;opacity:.95}
-.alt-iletisim{display:flex;gap:10px;margin-top:14px}
-.alt-iletisim a{flex:1;background:#fff;color:var(--yesil);border-radius:14px;padding:12px;font-weight:700;text-decoration:none}
-.alt-kutular{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-footer.alt-bilgi .alt-kutular button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;padding:12px;background:#fff;color:var(--metin);border-radius:16px;font-weight:700;text-decoration:none}
-.alt-kutular i,.alt-yasal summary i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--yesil-acik);font-style:normal;font-size:1.3rem}
-.alt-yasal{background:#fff;color:var(--metin);border-radius:16px;margin-top:10px;padding:4px 14px;text-align:left}
-.alt-yasal summary{display:flex;align-items:center;gap:12px;min-height:60px;font-weight:700;cursor:pointer;list-style:none}
-.alt-yasal summary::-webkit-details-marker{display:none}
-.alt-yasal summary::after{content:"›";margin-left:auto;font-size:1.4rem;color:var(--yesil)}
-.alt-yasal[open] summary::after{transform:rotate(90deg)}
-footer.alt-bilgi .alt-yasal button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;border-top:1px solid var(--cizgi);color:var(--metin);text-decoration:none;text-align:left}
-.alt-imza{margin-top:18px;font-size:.85rem;opacity:.85}
+/* Sitenin alt bölümü: açık zemin, açılır başlıklar */
+footer.alt-bilgi{background:#f7f8f7;color:var(--metin);border-top:1px solid var(--cizgi);padding:28px 0 30px;text-align:center}
+.alt-logo{display:inline-flex;align-items:center;color:var(--yesil);font-weight:800;font-size:1.3rem}
+.alt-logo img{height:38px;width:auto}
+.alt-yazi{margin:8px 0 0;color:var(--soluk)}
+.alt-sosyal{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.alt-sosyal:empty{display:none}
+.alt-sosyal a{min-height:44px;display:flex;align-items:center;padding:0 18px;border:1px solid var(--cizgi);border-radius:99px;background:#fff;color:var(--metin);font-weight:600;text-decoration:none}
+.alt-kvkk{margin:18px auto 10px;max-width:460px;font-size:.92rem;line-height:1.6}
+footer.alt-bilgi .alt-kvkk button{display:inline;text-decoration:underline;font-weight:700;color:var(--metin);padding:0;min-height:0}
+footer.alt-bilgi details{text-align:left;border-bottom:1px solid var(--cizgi)}
+footer.alt-bilgi summary{display:flex;align-items:center;justify-content:space-between;min-height:62px;font-size:1.12rem;font-weight:600;cursor:pointer;list-style:none}
+footer.alt-bilgi summary::-webkit-details-marker{display:none}
+footer.alt-bilgi summary::after{content:"";width:9px;height:9px;margin-right:6px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}
+footer.alt-bilgi details[open] summary::after{transform:rotate(225deg)}
+footer.alt-bilgi details button{display:block;width:100%;min-height:46px;padding:0 0 0 18px;text-align:left;color:var(--metin);text-decoration:none}
+footer.alt-bilgi details button:last-child{margin-bottom:10px}
+.alt-imza{margin-top:20px;font-size:.85rem;color:var(--soluk)}
 @media(min-width:760px){footer.alt-bilgi .kap{max-width:640px}}
 /* Semoza Asistan */
 .asistan-ac{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:var(--yesil);color:#fff;font-size:1.5rem;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.22);display:grid;place-items:center}
@@ -820,3 +821,18 @@ footer.alt-bilgi .alt-yasal button{display:flex;justify-content:space-between;wi
 .foto-cek label:has(input:disabled){opacity:.55}
 .foto-cek label:focus-within{outline:3px solid var(--yesil);outline-offset:2px}
 details.panel-satir{border-left-color:var(--cizgi)}
+/* Ana sayfa tanıtım yazıları */
+.tanitim{color:var(--metin);background:#fff;margin-top:28px;padding:8px 0 22px}
+.tanitim h2{color:var(--metin);font-size:1.45rem;margin:26px 0 12px}
+.tanitim p{margin:0 0 12px;line-height:1.7}
+.tanitim ul{margin:0 0 12px;padding-left:20px;line-height:1.65}
+.tanitim li{margin-bottom:10px}
+.tanitim li::marker{color:var(--yesil)}
+/* Ürün sayfasında önerilenler alt alta: resim solda, bilgiler sağda */
+.detay .serit{flex-direction:column;overflow:visible}
+.detay .serit>*{flex:none;max-width:none;width:100%}
+.detay .serit .kart{display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;align-content:start;border:1px solid var(--cizgi);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(20,50,35,.06);background:#fff}
+.detay .serit .kart-gorsel{grid-column:1;grid-row:1/4;aspect-ratio:4/5;border:0;border-radius:0}
+.detay .serit .kart h3{grid-column:2;grid-row:1;flex:none;font-size:1.02rem;margin:12px 10px 4px 0}
+.detay .serit .kart-etiket,.detay .serit .kart .stok{grid-column:2;grid-row:2;justify-self:start;margin:4px 0}
+.detay .serit .fiyat{grid-column:2;grid-row:3;justify-content:flex-start;align-self:end;flex-wrap:wrap;margin:6px 8px 12px 0}

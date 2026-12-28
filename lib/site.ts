@@ -61,6 +61,14 @@ export const siteVarsayilan: Record<string, string> = {
   "kurumsal_kart3_metin": "Doğum günü, yeni iş, emeklilik gibi günlerde çalışanlarınızı mutlu edin. Liste verin, tek tek teslim edelim.",
   "hakkinda_baslik": "Semoza hakkında",
   "hakkinda_metin": "Semoza, Gaziantep merkezli bir çiçek işletmesidir. Aranjmanlarımızı kendimiz hazırlar, Şahinbey’den yola çıkarak kendi teslimat ekibimizle ulaştırırız.",
+  "yazi1_baslik": "Çiçeklerimiz nasıl hazırlanıyor?",
+  "yazi1_metin": "Her sipariş, size özel olarak atölyemizde hazırlanır. Çiçeği, rengi ve sunumu seçtiğiniz tasarıma göre bir araya getiriyoruz.\nÇiçekler doğal olduğu için renk ve boyda küçük farklar olabilir.",
+  "yazi2_baslik": "Neden Semoza?",
+  "yazi2_metin": "Sevdiklerinize çiçek göndermek kolay olsun diye her ayrıntıyı düşünüyoruz.\n- Aynı gün teslimat: Uygun mahallelerde, son sipariş saatine kadar verilen siparişler aynı gün ulaşır.\n- Kendi kuryemiz: Gaziantep içinde çiçeğinizi kendi ekibimiz teslim eder.\n- Ücretsiz teslimat: Teslimat için ek ücret ödemezsiniz.\n- Kişiye özel not: Kartınıza yazılacak mesaj ücretsizdir.\n- Sipariş takibi: Siparişinizin hangi aşamada olduğunu görebilirsiniz.",
+  "yazi3_baslik": "Türe göre çiçeklerimiz",
+  "yazi3_metin": "- Gül: Sevgiyi anlatmanın en klasik yolu. Kırmızı tutkuyu, beyaz saflığı, pembe zarafeti çağrıştırır.\n- Orkide: Uzun ömürlü ve şık; ev ve iş yeri hediyesi olarak çok sevilir.\n- Lilyum: Gösterişli çiçekleri ve güzel kokusuyla özel günlere yakışır.\n- Papatya: Sade, neşeli ve samimi bir sürpriz.\n- Mevsim buketleri: Mevsimin taze çiçekleriyle hazırlanan renkli seçenekler.",
+  "yazi4_baslik": "Özel günler için çiçek",
+  "yazi4_metin": "- Doğum günü: Renkli ve neşeli aranjmanlarla yeni yaşı kutlayın.\n- Yıl dönümü: Güller ve özel tasarımlarla birlikte geçen yılları hatırlatın.\n- Sevgililer günü ve anneler günü: Siparişinizi önceden planlayıp gününü ve saatini seçin.\n- Açılış ve kutlama: Çelenk ve ferforje ile iyi dileklerinizi iletin.\n- Geçmiş olsun: İçinizi ferahlatan sade çiçeklerle yanında olduğunuzu gösterin.",
   "alt_yazi": "Semoza · Yalnızca Gaziantep içine teslimat."
 };
 

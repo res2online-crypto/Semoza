@@ -22,6 +22,7 @@ import { sb, onizlemeMi } from "../lib/supabase";
 import { eslesir } from "../lib/arama";
 import UrunKarti from "./UrunKarti";
 import Vitrin from "./Vitrin";
+import TanitimYazilari from "./TanitimYazilari";
 import Cizim from "./Cicek";
 import Ikon from "./Ikon";
 import Listeleme from "./Listeleme";
@@ -39,8 +40,8 @@ import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
-// Alt bölümde kutu olarak gösterilen sayfalar; diğerleri "Sözleşmeler ve politikalar" altında.
-const altSimge: Record<string, string> = { iletisim: "🎧", sss: "❓", teslimat: "🛵" };
+// Alt bölümde "Kurumsal" başlığı altında duran sayfalar; diğerleri "Faydalı Bilgiler"de.
+const KURUMSAL_SAYFALAR = ["gizlilik", "cerez", "satis", "onbilgi", "kosullar"];
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
@@ -302,6 +303,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
                 <p className="satirli">{ayar.hakkinda_metin}</p>
               </section>}
             </div>
+            <TanitimYazilari ayar={ayar} />
           </>
         )}
       </main>
@@ -310,22 +312,30 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         <div className="kap">
           <div className="alt-logo"><Logo /></div>
           <p className="satirli alt-yazi">{ayar.alt_yazi}</p>
-          {(ayar.sirket_telefon || ayar.sirket_whatsapp) && (
-            <div className="alt-iletisim">
-              {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
-              {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
-            </div>
-          )}
-          <div className="alt-kutular">
-            <button onClick={() => ac({ tur: "kurumsal" })}><i aria-hidden="true">🏢</i>Kurumsal sipariş</button>
-            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => altSimge[sayfa]).map(([sayfa, ad]) => (
-              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}><i aria-hidden="true">{altSimge[sayfa]}</i>{ad}</button>
-            ))}
+          <div className="alt-sosyal">
+            {([["Instagram", ayar.instagram], ["Facebook", ayar.facebook], ["X", ayar.x_adresi]] as const).filter(([, adres]) => adres?.startsWith("https://")).map(([ad, adres]) => <a key={ad} href={adres} target="_blank" rel="noreferrer">{ad}</a>)}
+            {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
+            {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
           </div>
-          <details className="alt-yasal">
-            <summary><i aria-hidden="true">📄</i>Sözleşmeler ve politikalar</summary>
-            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => !altSimge[sayfa]).map(([sayfa, ad]) => (
-              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}<span aria-hidden="true">›</span></button>
+          <p className="alt-kvkk">Semoza olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
+          <details open>
+            <summary>Faydalı Bilgiler</summary>
+            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
+              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
+            ))}
+            <button onClick={() => ac({ tur: "takip" })}>Sipariş takibi</button>
+          </details>
+          <details>
+            <summary>Kurumsal</summary>
+            <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
+            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
+              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
+            ))}
+          </details>
+          <details>
+            <summary>Özel Günler</summary>
+            {([["Sevgi ve yıl dönümü", "gul"], ["Doğum günü", "tasarim"], ["Açılış ve kutlama", "celenk"], ["Yeni ev ve tebrik", "orkide"], ["Geçmiş olsun", "mevsim"]] as const).map(([ad, etiket]) => (
+              <button key={etiket} onClick={() => listeAc(etiket)}>{ad}</button>
             ))}
           </details>
           <p className="alt-imza">© Semoza · Gaziantep</p>

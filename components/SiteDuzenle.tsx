@@ -4,6 +4,7 @@ import { sb } from "../lib/supabase";
 import { slugla } from "../lib/urun";
 import { fotografKucult } from "../lib/kucult";
 import { bilgiSayfalari } from "../lib/bilgi";
+import { YAZI_SAYISI } from "./TanitimYazilari";
 import { metinSayfasi, renkler, siteVarsayilan, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
 
 type Yap = (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void>;
@@ -51,7 +52,7 @@ function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }
 }
 
 // Ayar anahtarları: [anahtar, başlık, tür]
-type Alan = [string, string, ("metin" | "uzun" | "gorsel" | "kategori" | "renk" | "yazi")?];
+type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori" | "renk" | "yazi")?];
 
 function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   const [veri, yukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
@@ -67,7 +68,8 @@ function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
     <form onSubmit={kaydet}>
       {alanlar.map(([a, baslik, tur = "metin"]) => tur === "gorsel" ? <Gorsel key={a} ad={a} baslik={baslik} ilk={deger(a)} /> : (
         <label key={a}>{baslik}
-          {tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
+          {tur === "sayfa" ? <textarea name={a} rows={10} maxLength={4000} defaultValue={deger(a)} />
+            : tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
             : tur === "kategori" ? <select name={a} defaultValue={deger(a)}><option value="tum">Tüm ürünler</option>{kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}</select>
             : tur === "renk" ? <select name={a} defaultValue={deger(a)}>{renkler.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}</select>
             : tur === "yazi" ? <select name={a} defaultValue={deger(a)}>{Object.entries(yaziTipleri).map(([k, v]) => <option key={k} value={k}>{v.ad}</option>)}</select>
@@ -104,7 +106,9 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
     ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"]]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
     ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"]]],
+    ...Array.from({ length: YAZI_SAYISI }, (_, i): [string, Alan[]] => [`Tanıtım yazısı ${i + 1}`, [[`yazi${i + 1}_baslik`, "Başlık (ikisi de boşsa görünmez)"], [`yazi${i + 1}_metin`, "Yazı. Madde için satırın başına tire ve boşluk koyun: - Gül: açıklama", "sayfa"]]]),
     ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
+    ["Sosyal medya bağlantıları", [["instagram", "Instagram adresi (https://… boşsa görünmez)"], ["facebook", "Facebook adresi"], ["x_adresi", "X (Twitter) adresi"]]],
   ];
   return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;
 }
