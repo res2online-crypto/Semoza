@@ -261,3 +261,70 @@ body:has(.detay){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .hesap-menu button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:0 16px;border-bottom:1px solid var(--cizgi);text-align:left;color:var(--metin)}
 .hesap-menu button span{flex:1}
 .hesap-menu button svg:last-child{color:#b9bfbb;width:18px}
+
+/* Ürün: adres, gün ve saat */
+.blok h1.orta{text-align:center}
+.teslim-satiri{justify-content:center}
+.adres-serit{display:flex;align-items:center;gap:10px;background:var(--yesil);color:#fff;border-radius:12px;padding:6px 8px 6px 14px;font-weight:700;min-height:56px}
+.adres-serit span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adres-serit button{color:#fff;min-width:44px;min-height:44px}
+.gun-kutulari{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.gun-kutulari button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;background:var(--zemin);border:1.5px solid var(--cizgi);border-radius:14px;font-size:.88rem;line-height:1.2}
+.gun-kutulari small{font-size:.76rem;opacity:.75}
+.gun-kutulari button[aria-pressed=true]{background:var(--yesil);border-color:var(--yesil);color:#fff}
+.gun-kutulari button:disabled{opacity:.45}
+#teslimat>select{margin-top:8px}
+.saat-seridi{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.saat-seridi button{flex:0 0 auto;min-height:48px;padding:0 16px;background:var(--zemin);border:1.5px solid var(--cizgi);border-radius:12px;font-weight:700}
+.saat-seridi button[aria-pressed=true]{background:var(--yesil-acik);border-color:var(--yesil);color:var(--yesil)}
+.kisa-kartlar{display:flex;gap:8px;margin-top:12px}
+.kisa-kartlar>*{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:1.5px solid var(--cizgi);border-radius:12px;padding:10px;text-align:left;color:var(--yesil)}
+.kisa-kartlar p{flex:1;line-height:1.25;color:var(--metin);font-size:.85rem}
+.kisa-kartlar small{display:block;color:var(--soluk);font-size:.74rem}
+.kisa-kartlar svg{flex:0 0 22px;width:22px}
+.indirim-rozet{align-self:stretch;display:grid;place-items:center;background:#c94a40;color:#fff;border-radius:10px;padding:0 10px;font-weight:700}
+.satin-al p{flex:1;min-width:0}
+.satin-al .buton{flex-basis:44%}
+
+/* Onay */
+.onay-sayfa{padding-bottom:30px;text-align:center}
+.onay-marka{font:700 1.7rem ui-rounded,-apple-system,sans-serif;color:var(--yesil);padding:14px 0 6px}
+.onay-sayfa figure{position:relative;margin:10px 0 44px}
+.onay-sayfa figure img{width:100%;border-radius:22px;margin:0;border:6px solid #fff;box-shadow:0 8px 24px rgba(22,61,43,.14)}
+.sayac{position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);width:86px;height:86px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.14);display:grid;place-items:center}
+.sayac svg{position:absolute;inset:3px;width:80px;height:80px;transform:rotate(-90deg)}
+.sayac circle{fill:none;stroke:var(--yesil-acik);stroke-width:6}
+.sayac circle+circle{stroke:var(--yesil);stroke-linecap:round;transition:stroke-dasharray 1s linear}
+.sayac b{position:relative;font-size:1.15rem;color:var(--yesil);font-variant-numeric:tabular-nums}
+.sayac-yazi{font-size:.9rem;color:var(--soluk)}
+.red-kutu{text-align:left;margin-top:12px}
+.onay-dugmeler{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:16px}
+.onay-dugmeler button{min-height:56px;border-radius:99px;font-weight:700}
+.onay-dugmeler .red{background:#fff;border:1.5px solid #c94a40;color:#a3352f}
+
+/* Kategori sayfası */
+.liste h1,.liste .sayi{text-align:center}
+.liste .sayi{display:block;min-height:0}
+.kampanya-serit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;background:var(--yesil);color:#fff;margin:0 -14px;padding:10px 14px;font-size:.88rem;text-align:center}
+.kampanya-serit button{background:#fff;color:var(--yesil);border-radius:99px;padding:4px 12px;font-weight:700}
+.adres-kutu{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;margin:10px 0;padding:0 14px;background:var(--yesil-acik);border:2px solid var(--yesil);border-radius:14px;color:var(--yesil);font-weight:700;text-align:left}
+.adres-kutu span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arac-cubugu{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin:10px -14px 0;background:#fff;border-block:1px solid var(--cizgi)}
+.arac-cubugu>button{min-height:52px;font-weight:600}
+.arac-cubugu>div{display:flex;gap:4px;padding:0 12px;border-inline:1px solid var(--cizgi)}
+.arac-cubugu>div button{width:44px;height:44px;border-radius:10px;display:grid;place-items:center}
+.arac-cubugu>div button[aria-pressed=true]{background:var(--yesil-acik);color:var(--yesil)}
+.arac-cubugu i{width:18px;height:20px;background:currentColor;border-radius:3px}
+.arac-cubugu select{min-width:0;width:100%;padding:0 6px;background:transparent;color:var(--metin);font-weight:600;text-align-last:center;min-height:52px}
+.liste .cipler select{flex:0 0 auto;width:auto;min-height:40px;border:1px solid var(--cizgi);background:#fff;color:var(--metin);border-radius:99px;font-size:16px;padding:0 14px}
+.liste .izgara.tekli{grid-template-columns:minmax(0,420px);justify-content:center}
+.liste .kart-gorsel{aspect-ratio:4/5;border-radius:12px;overflow:hidden}
+
+/* Kategori menüsü */
+.hesap-ust button.sag{left:auto;right:0}
+.kategori-ekrani{max-width:620px}
+.yuvarlak-menu{background:transparent}
+.yuvarlak-menu button{min-height:80px;border-bottom:0}
+.yuvarlak-menu i{width:60px;height:60px;border-radius:50%;background:var(--yesil-acik);overflow:hidden;display:grid;place-items:center;flex:0 0 60px}
+.hesap-menu.yuvarlak-menu button i svg{width:46px;height:46px}
+.yuvarlak-menu i img{width:100%;height:100%;object-fit:cover}

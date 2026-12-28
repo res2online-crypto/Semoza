@@ -79,7 +79,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
       : celenkMi(urun) && celenkYazisi.trim().length < 2 ? "Çelenk yazısını girin."
       : urun.tip === "kisisel" && !gorsel.yol ? "Saksıya basılacak görseli yükleyin." : "";
     if (hata) {
-      if (hata.startsWith("Teslimat")) { setTakvim(true); document.getElementById("teslimat")?.scrollIntoView({ behavior: "smooth" }); }
+      if (hata.startsWith("Teslimat")) { document.getElementById("teslimat")?.scrollIntoView({ behavior: "smooth" }); }
       return onMesaj(hata);
     }
     sepetim.ekle({ urunKodu: urun.kod, ...zaman, hediyeMesaji, celenkYazisi: celenkMi(urun) ? celenkYazisi : "", gorsel: gorsel.yol, gorselAd: gorsel.ad });
@@ -135,7 +135,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
 
         <div>
           <section className="blok">
-            <h1>{urun.ad}</h1>
+            <h1 className="orta">{urun.ad}</h1>
             <p className="teslim-satiri"><Ikon ad="kamyon" /> {ilkGun ? (ilkGun.tarih === bugun() ? "Bugün / Ücretsiz teslimat" : `${ilkGun.yazi} / Ücretsiz teslimat`) : "Aynı gün / Ücretsiz teslimat"}</p>
             {urun.stok > 0 && urun.stok <= 3 && <p className="stok">Son {urun.stok} adet</p>}
             {kazanc > 0 && <p className="puan-kutu"><Ikon ad="puan" /><span>Üye olarak bu ürünle <b>{kazanc} puan</b> ({tl(kazanc)} değerinde) kazanabilirsiniz.</span></p>}
@@ -151,49 +151,59 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
             </section>
           ) : (<>
             <section className="blok" id="teslimat">
-              <fieldset>
-                <legend>Teslimat adresi</legend>
-                <KonumSecimi mahalleId={sepetim.mahalleId} onSec={(id) => { sepetim.mahalleSec(id); setZaman({ tarih: "", saat: "" }); }} />
-              </fieldset>
-              <button type="button" className="secim-satiri" aria-expanded={takvimAcik} onClick={() => setTakvim(!takvimAcik)}>
-                <Ikon ad="takvim" />
-                <span>{secilenSaat ? `${gunListesi.find((g) => g.tarih === zaman.tarih)?.yazi}, ${dilimYazisi(secilenSaat)}` : "Teslimat tarihi / saati seçiniz"}</span>
-                <Ikon ad="ileri" />
-              </button>
-              {takvimAcik && (
-                <fieldset disabled={!mahalle} className="takvim">
-                  <select value={zaman.tarih} onChange={(e) => setZaman({ tarih: e.target.value, saat: "" })} aria-label="Teslimat günü">
-                    <option value="">{mahalle ? "Gün seçin" : "Önce mahalle seçin"}</option>
-                    {gunListesi.map((g) => <option key={g.tarih} value={g.tarih} disabled={!g.uygun}>{g.yazi}{g.uygun ? "" : " (kapalı)"}</option>)}
-                  </select>
-                  {zaman.tarih && (
-                    <div className="secenekler saatler">
-                      {dilimler.map((d) => (
-                        <button key={d.kod} type="button" aria-pressed={zaman.saat === d.kod} onClick={() => setZaman({ ...zaman, saat: d.kod })}>
-                          {d.grup === "doksan" ? "⚡ " : ""}{dilimYazisi(d)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {mahalle && hazir && (
-                    <ul className="teslimat-bilgi">
-                      <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
-                      {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
-                      {doksan && !zaman.saat && <li>En erken 90 dakika içinde teslim edilebilir.</li>}
-                    </ul>
-                  )}
+              {mahalle ? (
+                <div className="adres-serit">
+                  <Ikon ad="adres" /><span>{mahalle.ad}, {mahalle.ilce}</span>
+                  <button type="button" aria-label="Adresi değiştir" onClick={() => { sepetim.mahalleSec(0); setZaman({ tarih: "", saat: "" }); }}>✕</button>
+                </div>
+              ) : (
+                <fieldset>
+                  <legend>Teslimat adresi</legend>
+                  <KonumSecimi mahalleId={sepetim.mahalleId} onSec={(id) => { sepetim.mahalleSec(id); setZaman({ tarih: "", saat: "" }); }} />
                 </fieldset>
               )}
-            </section>
-
-            {k.ayar.foto_onay !== "kapali" && (
-              <section className="blok">
-                <div className="onay-tanitim">
-                  <Ikon ad="kamera" />
-                  <p><b>Görsel onayı</b><br />Siparişiniz yola çıkmadan görün: hazırlanan ürünün fotoğrafı onayınıza gönderilir. 15 dakika içinde cevap gelmezse onaylanmış sayılır.</p>
+              {mahalle && hazir && (<>
+                <div className="gun-kutulari">
+                  {gunListesi.slice(0, 3).map((g, i) => {
+                    const t = new Date(`${g.tarih}T12:00:00Z`);
+                    return (
+                      <button key={g.tarih} type="button" disabled={!g.uygun} aria-pressed={zaman.tarih === g.tarih} onClick={() => { setZaman({ tarih: g.tarih, saat: "" }); setTakvim(false); }}>
+                        <b>{i === 0 ? "Bugün" : i === 1 ? "Yarın" : t.toLocaleDateString("tr-TR", { weekday: "long", timeZone: "UTC" })}</b>
+                        <small>{g.uygun ? t.toLocaleDateString("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }) : "Kapalı"}</small>
+                      </button>
+                    );
+                  })}
+                  <button type="button" aria-pressed={takvimAcik || gunListesi.findIndex((g) => g.tarih === zaman.tarih) > 2} onClick={() => setTakvim(!takvimAcik)}>
+                    <Ikon ad="takvim" /><b>Takvim</b>
+                  </button>
                 </div>
-              </section>
-            )}
+                {(takvimAcik || gunListesi.findIndex((g) => g.tarih === zaman.tarih) > 2) && (
+                  <select value={zaman.tarih} onChange={(e) => setZaman({ tarih: e.target.value, saat: "" })} aria-label="Teslimat günü">
+                    <option value="">Gün seçin</option>
+                    {gunListesi.map((g) => <option key={g.tarih} value={g.tarih} disabled={!g.uygun}>{g.yazi}{g.uygun ? "" : " (kapalı)"}</option>)}
+                  </select>
+                )}
+                {zaman.tarih && (
+                  <div className="saat-seridi saatler">
+                    {dilimler.map((d) => (
+                      <button key={d.kod} type="button" aria-pressed={zaman.saat === d.kod} onClick={() => setZaman({ ...zaman, saat: d.kod })}>
+                        {d.grup === "doksan" ? "⚡ " : ""}{dilimYazisi(d)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <ul className="teslimat-bilgi">
+                  <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
+                  {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
+                </ul>
+              </>)}
+              <div className="kisa-kartlar">
+                {k.ayar.foto_onay !== "kapali" && (
+                  <div><Ikon ad="kamera" /><p><b>Görsel onay</b><small>Onayınızla yola çıkar</small></p></div>
+                )}
+                <button type="button" onClick={() => git("benzer")}><Ikon ad="panel" /><p><b>Benzer ürünler</b><small>{urun.tur}</small></p><Ikon ad="ileri" /></button>
+              </div>
+            </section>
 
             <section className="blok">
               {urun.tip === "kisisel" && (
@@ -238,7 +248,8 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
       </section>
 
       <div className="satin-al">
-        <p>{urun.indirimli ? <s>{tl(urun.fiyat)}</s> : null}<strong>{tl(fiyati(urun))}</strong><small>Ücretsiz teslimat</small></p>
+        {urun.indirimli ? <span className="indirim-rozet">%{Math.round((1 - urun.indirimli / urun.fiyat) * 100)}</span> : null}
+        <p>{urun.indirimli ? <s>{tl(urun.fiyat)}</s> : null}<strong>{tl(fiyati(urun))}</strong><small>{ilkGun?.tarih === bugun() ? "Bugün / " : ""}Ücretsiz teslimat</small></p>
         <button className="buton" disabled={urun.stok <= 0 || yukleniyor} onClick={ekle}>{urun.stok <= 0 ? "Tükendi" : "Sipariş ver"}</button>
       </div>
     </article>

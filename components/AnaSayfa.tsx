@@ -27,6 +27,7 @@ import { adresYaz, adresOku, type Gorunum } from "../lib/adres";
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
+  const [katArama, setKatArama] = useState(false);
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
   const katalog = useKatalogYukle(gorunum.tur === "yonetim");
   const { urunler } = katalog;
@@ -69,7 +70,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     if (!error) form.reset();
   }
 
-  const ac = (g: Gorunum) => { setAra(""); setGorunum(g); adresYaz(g); window.scrollTo(0, 0); };
+  const ac = (g: Gorunum) => { setKatArama(false); setAra(""); setGorunum(g); adresYaz(g); window.scrollTo(0, 0); };
   const listeAc = (etiket: string) => ac({ tur: "liste", etiket });
 
   const kart = (u: Urun) => (
@@ -116,7 +117,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   // Ürün ve Hesabım ekranları kendi üst çubuklarıyla açılır.
   const urunEkrani = Boolean(urun) && !sonuc;
   const hesapEkrani = gorunum.tur === "hesap" && Boolean(uye) && !yenileme && !sonuc;
-  const sade = urunEkrani || hesapEkrani;
+  const kategoriEkrani = gorunum.tur === "kategoriler" && !katArama && !sonuc;
+  const sade = urunEkrani || hesapEkrani || kategoriEkrani;
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
@@ -138,10 +140,10 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           semoza
         </button>
         <form className="arama kap" onSubmit={(e) => e.preventDefault()} role="search">
-          <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
+          <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
         </form>
-        <div className="kap teslimat"><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></div>
+        {gorunum.tur !== "liste" && <div className="kap teslimat"><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></div>}
       </header>}
 
       <main>
@@ -164,15 +166,26 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "urun" ? (
           <p className="kap">{katalog.hazir ? "Bu ürün bulunamadı." : "Yükleniyor…"}</p>
         ) : gorunum.tur === "liste" ? (
-          <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
+          <Listeleme key={gorunum.etiket} etiket={gorunum.etiket} mahalleId={sepetim.mahalleId} onMahalle={sepetim.mahalleSec} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} kart={kart} />
         ) : gorunum.tur === "favoriler" ? (
           izgara("Favorilerim", urunler.filter((u) => favoriler.includes(u.kod)), "Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.")
         ) : gorunum.tur === "kategoriler" ? (
-          <section className="kap">
-            <h2>Kategoriler</h2>
-            <ul className="kategori-liste">
-              <li><button onClick={() => listeAc("tum")}>Tüm ürünler<span>›</span></button></li>
-              {bolumler.map((b) => <li key={b.id}><button onClick={() => listeAc(b.etiket)}>{b.baslik}<span>›</span></button></li>)}
+          <section className="kap kategori-ekrani">
+            <div className="hesap-ust">
+              <button onClick={() => ac({ tur: "ana" })} aria-label="Anasayfaya dön"><Ikon ad="geri" /></button>
+              <h1>Kategoriler</h1>
+              <button className="sag" onClick={() => setKatArama(true)} aria-label="Ara"><Ikon ad="ara" /></button>
+            </div>
+            <ul className="hesap-menu yuvarlak-menu">
+              {[{ ad: "Tüm ürünler", etiket: "tum", kap: "buket" as const, renk: "#e8799a" }, ...kategoriler,
+                { ad: "Çok satanlar", etiket: "coksatan", kap: "buket" as const, renk: "#c2233b" }, { ad: "Yeni ürünler", etiket: "yeni", kap: "kutu" as const, renk: "#f0a24a" }, { ad: "Kampanyalar", etiket: "kampanya", kap: "vazo" as const, renk: "#9a55a8" }].map((x) => {
+                const foto = urunler.find((u) => (x.etiket === "tum" || u.etiketler.includes(x.etiket)) && u.fotograflar[0])?.fotograflar[0];
+                return (
+                  <li key={x.etiket}><button onClick={() => listeAc(x.etiket)}>
+                    <i>{foto ? <img src={foto} alt="" /> : <Cizim kap={x.kap} renk={x.renk} />}</i><span>{x.ad}</span><Ikon ad="ileri" />
+                  </button></li>
+                );
+              })}
             </ul>
           </section>
         ) : (

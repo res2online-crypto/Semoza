@@ -11,6 +11,7 @@ export default function Onay({ token }: { token: string }) {
   const [sebep, setSebep] = useState("");
   const [hata, setHata] = useState("");
   const [mesgul, setMesgul] = useState(false);
+  const [redAcik, setRed] = useState(false);
 
   const oku = useCallback(async () => {
     const { data, error } = await sb().rpc("onay_getir", { p_token: token });
@@ -36,19 +37,41 @@ export default function Onay({ token }: { token: string }) {
     oku();
   }
 
-  if (!b) return <main className="kap hesap"><h1>Semoza</h1><p>{hata || "Yükleniyor…"}</p></main>;
+  const marka = <p className="onay-marka">semoza</p>;
+  if (!b) return <main className="kap hesap onay-sayfa">{marka}<p>{hata || "Yükleniyor…"}</p></main>;
+  const bekliyor = b.durum === "bekliyor" && !b.kapali;
+  const sure = `${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, "0")}`;
   return (
     <main className="kap hesap onay-sayfa">
-      <h1>Siparişiniz hazır</h1>
-      <p>{b.no}<br />{b.urunler.join(", ")}</p>
-      <img src={b.foto} alt="Hazırlanan ürününüz" />
-      {b.durum === "bekliyor" && !b.kapali && (<>
-        <p><b>Kalan süre: {Math.floor(kalan / 60)}:{String(kalan % 60).padStart(2, "0")}</b><br />Süre dolarsa ürün onaylanmış sayılır.</p>
-        <button className="buton sepete" disabled={mesgul} onClick={() => cevapla(true)}>Onaylıyorum</button>
-        <label>Reddediyorsanız neyi değiştirelim?<input value={sebep} onChange={(e) => setSebep(e.target.value)} maxLength={200} /></label>
-        <button className="ince sepete" disabled={mesgul} onClick={() => confirm("Ürün reddedilsin mi?") && cevapla(false)}>Reddediyorum</button>
+      {marka}
+      <h1>Çiçeğiniz hazır</h1>
+      <p className="kod">{b.no} · {b.urunler.join(", ")}</p>
+      <figure>
+        <img src={b.foto} alt="Hazırlanan ürününüz" />
+        {bekliyor && (
+          <div className="sayac" role="timer" aria-label={`Kalan süre ${sure}`}>
+            <svg viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" />
+              <circle cx="40" cy="40" r="34" pathLength="100" strokeDasharray={`${Math.min(100, (kalan / 900) * 100)} 100`} />
+            </svg>
+            <b>{sure}</b>
+          </div>
+        )}
+      </figure>
+      {bekliyor && (<>
+        <p className="sayac-yazi">Yola çıkmadan önce son söz sizin. Süre dolarsa onaylanmış sayılır.</p>
+        {redAcik && (
+          <div className="red-kutu">
+            <label>Neyi değiştirelim?<input value={sebep} onChange={(e) => setSebep(e.target.value)} maxLength={200} placeholder="Örn. renk, kurdele" /></label>
+            <button className="ince sepete" disabled={mesgul} onClick={() => cevapla(false)}>Reddi gönder</button>
+          </div>
+        )}
+        <div className="onay-dugmeler">
+          <button className="red" aria-expanded={redAcik} onClick={() => setRed(!redAcik)}>{redAcik ? "Vazgeç" : "Reddet"}</button>
+          <button className="buton" disabled={mesgul} onClick={() => cevapla(true)}>Onaylıyorum</button>
+        </div>
       </>)}
-      {b.durum === "onaylandi" && <p className="form-bilgi">{b.otomatik ? "Süre dolduğu için ürün onaylandı." : "Onayladınız. Teşekkürler."}</p>}
+      {b.durum === "onaylandi" && <p className="form-bilgi">{b.otomatik ? "Süre dolduğu için ürün onaylandı." : "✓ Onayladınız. Teşekkürler, birazdan yola çıkacak."}</p>}
       {b.durum === "reddedildi" && <p className="form-bilgi">Reddettiniz. Ürününüzü yeniden hazırlayıp sizinle iletişime geçeceğiz.</p>}
       {hata && <p className="hata" role="status">{hata}</p>}
     </main>

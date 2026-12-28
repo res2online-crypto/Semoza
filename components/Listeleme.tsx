@@ -2,14 +2,21 @@
 import { useState, type ReactNode } from "react";
 import { bolumler, type Urun } from "../lib/veri";
 import { useKatalog } from "../lib/katalog";
+import KonumSecimi from "./KonumSecimi";
+import Ikon from "./Ikon";
 import { bosFiltre, fiyatAraliklari, filtrele, kategoriAdi, kategoridekiler, type Filtre, type Siralama } from "../lib/filtre";
 
 const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
 
-export default function Listeleme({ etiket, onKategori, onAna, kart }: {
-  etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
+export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, onMahalle }: {
+  mahalleId: number; onMahalle: (id: number) => void; etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
 }) {
-  const { urunler } = useKatalog();
+  const { urunler, mahalleler, ayar } = useKatalog();
+  const mahalle = mahalleler.find((m) => m.id === mahalleId);
+  const [adresAcik, setAdresAcik] = useState(false);
+  const [filtreAcik, setFiltreAcik] = useState(true);
+  const [tekli, setTekli] = useState(false);
+  const [kopyalandi, setKopyalandi] = useState(false);
   const [f, setF] = useState<Filtre>(bosFiltre);
   const [adet, setAdet] = useState(SAYFA);
   const degistir = (y: Partial<Filtre>) => { setF({ ...f, ...y }); setAdet(SAYFA); };
@@ -21,40 +28,56 @@ export default function Listeleme({ etiket, onKategori, onAna, kart }: {
 
   return (
     <section className="kap liste">
+      {ayar.kampanya_kodu && (
+        <div className="kampanya-serit">
+          <span>{ayar.kampanya_yazi}</span>
+          <button onClick={() => navigator.clipboard?.writeText(ayar.kampanya_kodu).then(() => setKopyalandi(true)).catch(() => {})}>{ayar.kampanya_kodu} {kopyalandi ? "✓" : "⧉"}</button>
+        </div>
+      )}
       <p className="yol"><button onClick={onAna}>Anasayfa</button> › {kategoriAdi(etiket)}</p>
       <h1>{kategoriAdi(etiket)}</h1>
+      <p className="sayi" role="status"><b>{sonuc.length}</b> ürün listeleniyor</p>
 
-      <div className="cipler">
-        {[{ etiket: "tum", baslik: "Tümü" }, ...bolumler].map((b) => (
-          <button key={b.etiket} aria-pressed={b.etiket === etiket} onClick={() => onKategori(b.etiket)}>{b.baslik}</button>
-        ))}
-      </div>
+      <button className="adres-kutu" aria-expanded={adresAcik} onClick={() => setAdresAcik(!adresAcik)}>
+        <Ikon ad="adres" /><span>{mahalle ? `${mahalle.ad}, ${mahalle.ilce}` : "Teslimat mahallenizi seçin"}</span><Ikon ad="ileri" />
+      </button>
+      {adresAcik && <KonumSecimi mahalleId={mahalleId} onSec={(id) => { onMahalle(id); if (id) setAdresAcik(false); }} />}
 
-      <div className="filtreler">
+      <div className="arac-cubugu">
+        <button aria-pressed={filtreAcik} onClick={() => setFiltreAcik(!filtreAcik)}>Filtreler{filtreli ? " •" : ""}</button>
+        <div>
+          <button aria-pressed={!tekli} aria-label="İkili görünüm" onClick={() => setTekli(false)}><Ikon ad="panel" /></button>
+          <button aria-pressed={tekli} aria-label="Tekli görünüm" onClick={() => setTekli(true)}><i /></button>
+        </div>
         <select aria-label="Sıralama" value={f.sirala} onChange={(e) => degistir({ sirala: e.target.value as Siralama })}>
-          <option value="onerilen">Sırala: Önerilen</option>
+          <option value="onerilen">Sırala</option>
           <option value="ucuz">En düşük fiyat</option>
           <option value="pahali">En yüksek fiyat</option>
           <option value="coksatan">Çok satanlar</option>
           <option value="yeni">Yeni ürünler</option>
         </select>
-        <select aria-label="Çiçek türü" value={f.tur} onChange={(e) => degistir({ tur: e.target.value })}>
-          <option value="">Tüm çiçekler</option>
-          {turler.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <select aria-label="Fiyat aralığı" value={f.fiyat} onChange={(e) => degistir({ fiyat: e.target.value })}>
-          <option value="">Tüm fiyatlar</option>
-          {fiyatAraliklari.map((a) => <option key={a.id} value={a.id}>{a.ad}</option>)}
-        </select>
-        <label><input type="checkbox" checked={f.indirimli} onChange={(e) => degistir({ indirimli: e.target.checked })} /> İndirimli</label>
       </div>
 
-      <p className="sayi" role="status">
-        {sonuc.length} ürün
-        {filtreli && <button onClick={() => degistir({ tur: "", fiyat: "", indirimli: false })}>Filtreleri temizle</button>}
-      </p>
+      {filtreAcik && (
+        <div className="cipler">
+          <select aria-label="Kategori" value={etiket} onChange={(e) => onKategori(e.target.value)}>
+            <option value="tum">Tüm ürünler</option>
+            {bolumler.map((b) => <option key={b.etiket} value={b.etiket}>{b.baslik}</option>)}
+          </select>
+          <select aria-label="Çiçek türü" value={f.tur} onChange={(e) => degistir({ tur: e.target.value })}>
+            <option value="">Çiçek türü</option>
+            {turler.map((t) => <option key={t}>{t}</option>)}
+          </select>
+          <select aria-label="Fiyat aralığı" value={f.fiyat} onChange={(e) => degistir({ fiyat: e.target.value })}>
+            <option value="">Fiyat</option>
+            {fiyatAraliklari.map((a) => <option key={a.id} value={a.id}>{a.ad}</option>)}
+          </select>
+          <button aria-pressed={f.indirimli} onClick={() => degistir({ indirimli: !f.indirimli })}>İndirimli</button>
+          {filtreli && <button onClick={() => degistir({ tur: "", fiyat: "", indirimli: false })}>Temizle ✕</button>}
+        </div>
+      )}
 
-      {sonuc.length ? <div className="izgara">{sonuc.slice(0, adet).map(kart)}</div> : <p>Bu seçimlere uyan ürün yok.</p>}
+      {sonuc.length ? <div className={tekli ? "izgara tekli" : "izgara"}>{sonuc.slice(0, adet).map(kart)}</div> : <p>Bu seçimlere uyan ürün yok.</p>}
       {sonuc.length > adet && <button className="buton daha" onClick={() => setAdet(adet + SAYFA)}>Daha fazla göster</button>}
     </section>
   );
