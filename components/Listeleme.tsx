@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { bolumler, type Urun } from "../lib/veri";
+import type { Urun } from "../lib/veri";
 import { useKatalog } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Ikon from "./Ikon";
@@ -11,7 +11,7 @@ const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
 export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, onMahalle }: {
   mahalleId: number; onMahalle: (id: number) => void; etiket: string; onKategori: (e: string) => void; onAna: () => void; kart: (u: Urun) => ReactNode;
 }) {
-  const { urunler, mahalleler, ayar } = useKatalog();
+  const { urunler, mahalleler, ayar, kategoriler } = useKatalog();
   const mahalle = mahalleler.find((m) => m.id === mahalleId);
   const [adresAcik, setAdresAcik] = useState(false);
   const [filtreAcik, setFiltreAcik] = useState(true);
@@ -34,8 +34,8 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
           <button onClick={() => navigator.clipboard?.writeText(ayar.kampanya_kodu).then(() => setKopyalandi(true)).catch(() => {})}>{ayar.kampanya_kodu} {kopyalandi ? "✓" : "⧉"}</button>
         </div>
       )}
-      <p className="yol"><button onClick={onAna}>Anasayfa</button> › {kategoriAdi(etiket)}</p>
-      <h1>{kategoriAdi(etiket)}</h1>
+      <p className="yol"><button onClick={onAna}>Anasayfa</button> › {kategoriAdi(etiket, kategoriler)}</p>
+      <h1>{kategoriAdi(etiket, kategoriler)}</h1>
       <p className="sayi" role="status"><b>{sonuc.length}</b> ürün listeleniyor</p>
 
       <button className="adres-kutu" aria-expanded={adresAcik} onClick={() => setAdresAcik(!adresAcik)}>
@@ -62,7 +62,7 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
         <div className="cipler">
           <select aria-label="Kategori" value={etiket} onChange={(e) => onKategori(e.target.value)}>
             <option value="tum">Tüm ürünler</option>
-            {bolumler.map((b) => <option key={b.etiket} value={b.etiket}>{b.baslik}</option>)}
+            {kategoriler.map((b) => <option key={b.etiket} value={b.etiket}>{b.baslik || b.ad}</option>)}
           </select>
           <select aria-label="Çiçek türü" value={f.tur} onChange={(e) => degistir({ tur: e.target.value })}>
             <option value="">Çiçek türü</option>

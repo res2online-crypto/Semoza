@@ -1,0 +1,196 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { sb } from "../lib/supabase";
+import { slugla } from "../lib/urun";
+import { fotografKucult } from "../lib/kucult";
+import { bilgiSayfalari } from "../lib/bilgi";
+import { metinSayfasi, renkler, siteVarsayilan, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
+
+type Yap = (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void>;
+
+function useListe<T>(tablo: string, sira: string) {
+  const [veri, setVeri] = useState<T[] | null>(null);
+  const yukle = useCallback(async () => {
+    const { data } = await sb().from(tablo).select("*").order(sira);
+    setVeri((data as T[]) ?? []);
+  }, [tablo, sira]);
+  useEffect(() => { yukle(); }, [yukle]);
+  return [veri, yukle] as const;
+}
+
+async function gorselYukle(dosya: File) {
+  const kucuk = await fotografKucult(dosya);
+  const uz = kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg";
+  const yol = `site/${crypto.randomUUID()}.${uz}`;
+  const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
+  if (error) { alert("Görsel yüklenemedi. JPG, PNG veya WEBP seçip tekrar deneyin."); return ""; }
+  return sb().storage.from("urun-gorselleri").getPublicUrl(yol).data.publicUrl;
+}
+
+// Görsel seçme kutusu; adres gizli alanla formla birlikte kaydedilir.
+function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
+  const [adres, setAdres] = useState(ilk);
+  const [bekliyor, setBekliyor] = useState(false);
+  return (
+    <div className="sd-gorsel">
+      <input type="hidden" name={ad} value={adres} />
+      {adres && <img src={adres} alt="" />}
+      <label>{bekliyor ? "Yükleniyor…" : baslik}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={bekliyor} onChange={async (e) => {
+          const d = e.target.files?.[0]; e.target.value = "";
+          if (!d) return;
+          setBekliyor(true);
+          const yeni = await gorselYukle(d);
+          setBekliyor(false);
+          if (yeni) setAdres(yeni);
+        }} />
+      </label>
+      {adres && <button type="button" className="hata" onClick={() => setAdres("")}>Görseli kaldır</button>}
+    </div>
+  );
+}
+
+// Ayar anahtarları: [anahtar, başlık, tür]
+type Alan = [string, string, ("metin" | "uzun" | "gorsel" | "kategori" | "renk" | "yazi")?];
+
+function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
+  const [veri, yukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
+  const [kategoriler] = useListe<Kategori>("kategoriler", "sira");
+  if (!veri || !kategoriler) return <p>Yükleniyor…</p>;
+  const deger = (a: string) => veri.find((x) => x.anahtar === a)?.deger ?? siteVarsayilan[a] ?? "";
+  function kaydet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    yap(sb().from("ayarlar").upsert(alanlar.map(([a]) => ({ anahtar: a, deger: String(f.get(a) ?? "").trim() }))), yukle);
+  }
+  return (
+    <form onSubmit={kaydet}>
+      {alanlar.map(([a, baslik, tur = "metin"]) => tur === "gorsel" ? <Gorsel key={a} ad={a} baslik={baslik} ilk={deger(a)} /> : (
+        <label key={a}>{baslik}
+          {tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
+            : tur === "kategori" ? <select name={a} defaultValue={deger(a)}><option value="tum">Tüm ürünler</option>{kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}</select>
+            : tur === "renk" ? <select name={a} defaultValue={deger(a)}>{renkler.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}</select>
+            : tur === "yazi" ? <select name={a} defaultValue={deger(a)}>{Object.entries(yaziTipleri).map(([k, v]) => <option key={k} value={k}>{v.ad}</option>)}</select>
+            : <input name={a} maxLength={200} defaultValue={deger(a)} />}
+        </label>
+      ))}
+      <button className="buton">Kaydet</button>
+    </form>
+  );
+}
+
+export function Gorunum({ yap }: { yap: Yap }) {
+  return (
+    <>
+      <p className="kucuk">Logo görseli yüklerseniz logo yazısının yerine o görünür. Kaydet'e basmayı unutmayın.</p>
+      <AyarFormu yap={yap} alanlar={[["logo_yazi", "Logo yazısı"], ["logo_gorsel", "Logo görseli yükle", "gorsel"], ["renk", "Site ana rengi", "renk"], ["yazi_tipi", "Yazı şekli", "yazi"], ["duyuru", "En üstteki duyuru yazısı"]]} />
+    </>
+  );
+}
+
+export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
+  const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"]];
+  const gruplar: [string, Alan[]][] = [
+    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"]]],
+    ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
+    ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"]]],
+    ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
+  ];
+  return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;
+}
+
+function KategoriFormu({ k, yap, bitti }: { k?: Kategori; yap: Yap; bitti: () => void }) {
+  function kaydet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const yazi = (a: string) => String(f.get(a) ?? "").trim();
+    const v = {
+      ad: yazi("ad"), baslik: yazi("baslik"), sira: Number(yazi("sira")) || 100, anasayfa_sira: yazi("anasayfa_sira") ? Number(yazi("anasayfa_sira")) : null,
+      ust: f.has("ust"), menude: f.has("menude"), aktif: f.has("aktif"), gorsel: yazi("gorsel"),
+    };
+    if (k) return yap(sb().from("kategoriler").update(v).eq("etiket", k.etiket), bitti);
+    const etiket = slugla(v.ad).slice(0, 40);
+    if (!etiket || etiket === "tum") return alert("Farklı bir kategori adı yazın.");
+    yap(sb().from("kategoriler").insert({ ...v, etiket }), bitti);
+  }
+  const kutu = (ad: "ust" | "menude" | "aktif", baslik: string, ilk: boolean) => <label className="onay"><input type="checkbox" name={ad} defaultChecked={ilk} /> {baslik}</label>;
+  return (
+    <form onSubmit={kaydet}>
+      <label>Kısa ad (menüde görünür)<input name="ad" required maxLength={40} defaultValue={k?.ad} /></label>
+      <label>Uzun başlık (boş kalabilir)<input name="baslik" maxLength={80} defaultValue={k?.baslik} /></label>
+      <label>Sıra (küçük sayı önde)<input name="sira" type="number" defaultValue={k?.sira ?? 100} /></label>
+      <label>Ana sayfadaki ürün sırası (boşsa gösterilmez)<input name="anasayfa_sira" type="number" defaultValue={k?.anasayfa_sira ?? ""} /></label>
+      {kutu("ust", "Ana sayfanın üstündeki yuvarlaklarda göster", k?.ust ?? false)}
+      {kutu("menude", "Kategoriler menüsünde göster", k?.menude ?? true)}
+      {kutu("aktif", "Açık", k?.aktif ?? true)}
+      <Gorsel ad="gorsel" baslik="Kategori görseli yükle" ilk={k?.gorsel ?? ""} />
+      <button className="buton">Kaydet</button>
+      {k && <button type="button" className="hata" onClick={() => confirm(`"${k.ad}" kategorisi silinsin mi? Ürünler silinmez.`) && yap(sb().from("kategoriler").delete().eq("etiket", k.etiket), bitti)}>Sil</button>}
+    </form>
+  );
+}
+
+export function Kategoriler({ yap }: { yap: Yap }) {
+  const [veri, yukle] = useListe<Kategori>("kategoriler", "sira");
+  const [acik, setAcik] = useState("");
+  const bitti = () => { setAcik(""); yukle(); };
+  return (
+    <>
+      <p className="kucuk">Bir ürünü kategoriye koymak için Ürünler bölümünde ürünü açıp kategoriyi işaretleyin.</p>
+      <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni kategori</button>
+      {acik === "+" && <KategoriFormu yap={yap} bitti={bitti} />}
+      {veri?.map((k) => (
+        <div className="panel-satir" key={k.etiket}>
+          <button className="panel-baslik" onClick={() => setAcik(acik === k.etiket ? "" : k.etiket)}>{k.sira}. {k.ad}{k.aktif ? "" : " · kapalı"}</button>
+          {acik === k.etiket && <KategoriFormu k={k} yap={yap} bitti={bitti} />}
+        </div>
+      ))}
+    </>
+  );
+}
+
+function SayfaFormu({ s, yeni, yap, bitti }: { s: Sayfa; yeni?: boolean; yap: Yap; bitti: () => void }) {
+  const hazirSayfa = s.slug in bilgiSayfalari;
+  function kaydet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const baslik = String(f.get("baslik")).trim();
+    const slug = yeni ? slugla(baslik).slice(0, 60) : s.slug;
+    if (!slug || slug === "iletisim" || (yeni && slug in bilgiSayfalari)) return alert("Farklı bir başlık yazın.");
+    const v = { slug, baslik, icerik: String(f.get("icerik")), taslak: f.has("taslak") };
+    yap(yeni ? sb().from("sayfalar").insert(v) : sb().from("sayfalar").upsert(v), bitti);
+  }
+  return (
+    <form onSubmit={kaydet}>
+      <label>Sayfa başlığı<input name="baslik" required maxLength={120} defaultValue={s.baslik} /></label>
+      <label>Yazı<textarea name="icerik" rows={14} maxLength={30000} defaultValue={s.icerik} /></label>
+      <p className="kucuk">Her bölümün ilk satırı alt başlık olur. Bölümler arasında bir boş satır bırakın.</p>
+      <label className="onay"><input type="checkbox" name="taslak" defaultChecked={s.taslak} /> "TASLAK" uyarısı gösterilsin (avukat onaylayana kadar açık kalsın)</label>
+      <button className="buton">Kaydet</button>
+      {!yeni && <button type="button" className="hata" onClick={() => confirm(hazirSayfa ? "Değişiklikleriniz silinip hazır metne dönülsün mü?" : "Sayfa silinsin mi?") && yap(sb().from("sayfalar").delete().eq("slug", s.slug), bitti)}>{hazirSayfa ? "Hazır metne dön" : "Sayfayı sil"}</button>}
+    </form>
+  );
+}
+
+export function Sayfalar({ yap }: { yap: Yap }) {
+  const [veri, yukle] = useListe<Sayfa>("sayfalar", "slug");
+  const [acik, setAcik] = useState("");
+  if (!veri) return <p>Yükleniyor…</p>;
+  const bitti = () => { setAcik(""); yukle(); };
+  const hepsi: Sayfa[] = [
+    ...Object.entries(bilgiSayfalari).map(([slug, b]) => veri.find((s) => s.slug === slug) ?? { slug, baslik: b.baslik, icerik: metinSayfasi(b.bolumler), taslak: Boolean(b.taslak) }),
+    ...veri.filter((s) => !(s.slug in bilgiSayfalari)),
+  ];
+  return (
+    <>
+      <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni sayfa (ör. Hakkımızda)</button>
+      {acik === "+" && <SayfaFormu yeni s={{ slug: "", baslik: "", icerik: "", taslak: false }} yap={yap} bitti={bitti} />}
+      {hepsi.map((s) => (
+        <div className="panel-satir" key={s.slug}>
+          <button className="panel-baslik" onClick={() => setAcik(acik === s.slug ? "" : s.slug)}>{s.baslik}</button>
+          {acik === s.slug && <SayfaFormu key={veri.length} s={s} yap={yap} bitti={bitti} />}
+        </div>
+      ))}
+    </>
+  );
+}

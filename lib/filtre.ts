@@ -1,4 +1,5 @@
-import { bolumler, type Urun } from "./veri";
+import type { Urun } from "./veri";
+import type { Kategori } from "./site";
 
 export type Siralama = "onerilen" | "ucuz" | "pahali" | "coksatan" | "yeni";
 export type Filtre = { tur: string; fiyat: string; indirimli: boolean; sirala: Siralama };
@@ -13,7 +14,10 @@ export const fiyatAraliklari = [
 
 export const gecerliFiyat = (u: Urun) => u.indirimli ?? u.fiyat;
 
-export const kategoriAdi = (etiket: string) => bolumler.find((b) => b.etiket === etiket)?.baslik ?? "Tüm ürünler";
+export function kategoriAdi(etiket: string, liste: Kategori[]) {
+  const k = liste.find((b) => b.etiket === etiket);
+  return k ? k.baslik || k.ad : "Tüm ürünler";
+}
 
 export const kategoridekiler = (liste: Urun[], etiket: string) =>
   etiket === "tum" ? liste : liste.filter((u) => u.etiketler.includes(etiket));

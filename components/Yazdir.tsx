@@ -1,4 +1,5 @@
 "use client";
+import Logo from "./Logo";
 import { useEffect, useState } from "react";
 import { sb } from "../lib/supabase";
 import { tarihYazisi } from "../lib/teslimat";
@@ -23,7 +24,7 @@ export default function Yazdir({ no }: { no: string }) {
       <button className="buton yazdirma-yok" onClick={() => window.print()}>Yazdır</button>
       {s.flatMap((s) => s.kalemler.map((k) => (
         <article className="not-kagidi" key={k.id}>
-          <header><strong>semoza</strong><small>Gaziantep</small></header>
+          <header><strong><Logo simge={false} /></strong><small>Gaziantep</small></header>
           <p className="not-metni">{k.celenk_yazisi || k.secim?.hediyeMesaji || " "}</p>
           {!s.gonderen_gizli && <p className="not-gonderen">— {s.gonderen_adi}</p>}
           <footer>

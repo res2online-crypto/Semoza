@@ -1,0 +1,71 @@
+import type { Kap } from "./veri";
+
+// Panelden değiştirilebilen site ayarları. Buradakiler, kayıt yoksa gösterilen varsayılanlardır.
+export type Kategori = {
+  etiket: string; ad: string; baslik: string; sira: number; ust: boolean; menude: boolean;
+  anasayfa_sira: number | null; gorsel: string; kap: Kap; renk: string; aktif: boolean;
+};
+export type Sayfa = { slug: string; baslik: string; icerik: string; taslak: boolean };
+
+export const yedekKategoriler: Kategori[] = [
+  { etiket: "gul", ad: "Güller", baslik: "Gül buketleri", sira: 1, ust: true, menude: true, anasayfa_sira: 5, gorsel: "", kap: "buket", renk: "#c2233b", aktif: true },
+  { etiket: "orkide", ad: "Orkideler", baslik: "Orkideler", sira: 2, ust: true, menude: true, anasayfa_sira: 6, gorsel: "", kap: "orkide", renk: "#9a55a8", aktif: true },
+  { etiket: "vazo", ad: "Vazoda", baslik: "Vazoda çiçekler", sira: 3, ust: true, menude: true, anasayfa_sira: 7, gorsel: "", kap: "vazo", renk: "#f0a24a", aktif: true },
+  { etiket: "kutu", ad: "Kutuda", baslik: "Kutuda çiçekler", sira: 4, ust: true, menude: true, anasayfa_sira: 8, gorsel: "", kap: "kutu", renk: "#f2a9b8", aktif: true },
+  { etiket: "tasarim", ad: "Aranjman", baslik: "Özel tasarım aranjmanlar", sira: 5, ust: true, menude: true, anasayfa_sira: 4, gorsel: "", kap: "beton", renk: "#e8643c", aktif: true },
+  { etiket: "celenk", ad: "Çelenk", baslik: "Çelenk ve ferforje", sira: 6, ust: true, menude: true, anasayfa_sira: 9, gorsel: "", kap: "celenk", renk: "#c2233b", aktif: true },
+  { etiket: "mevsim", ad: "Mevsim", baslik: "Sezonluk ürünler", sira: 7, ust: true, menude: true, anasayfa_sira: 1, gorsel: "", kap: "vazo", renk: "#fbfaf3", aktif: true },
+  { etiket: "coksatan", ad: "Çok satanlar", baslik: "Çok satanlar", sira: 8, ust: false, menude: true, anasayfa_sira: 2, gorsel: "", kap: "buket", renk: "#c2233b", aktif: true },
+  { etiket: "yeni", ad: "Yeni ürünler", baslik: "Yeni ürünler", sira: 9, ust: false, menude: true, anasayfa_sira: 3, gorsel: "", kap: "kutu", renk: "#f0a24a", aktif: true },
+  { etiket: "kampanya", ad: "Kampanyalar", baslik: "Kampanyalar", sira: 10, ust: false, menude: true, anasayfa_sira: 10, gorsel: "", kap: "vazo", renk: "#9a55a8", aktif: true },
+];
+
+export const siteVarsayilan: Record<string, string> = {
+  "logo_yazi": "semoza",
+  "logo_gorsel": "",
+  "renk": "#163d2b",
+  "yazi_tipi": "klasik",
+  "afis_baslik": "Sevdiklerinize bugün çiçek gönderin",
+  "afis_metin": "Gaziantep içi aynı gün teslimat, kendi kuryemizle.",
+  "afis_dugme": "Hemen İncele",
+  "afis_kategori": "coksatan",
+  "afis_gorsel": "",
+  "kart1_ust": "Yeni",
+  "kart1_baslik": "Vazoda Çiçekler",
+  "kart1_kategori": "vazo",
+  "kart1_gorsel": "",
+  "kart2_ust": "Çok satan",
+  "kart2_baslik": "Zarif Orkideler",
+  "kart2_kategori": "orkide",
+  "kart2_gorsel": "",
+  "kart3_ust": "Kampanya",
+  "kart3_baslik": "İndirimli Seçimler",
+  "kart3_kategori": "kampanya",
+  "kart3_gorsel": "",
+  "dogum_baslik": "Doğum Günü Çiçekleri",
+  "dogum_dugme": "Bugün Gönder",
+  "dogum_kategori": "coksatan",
+  "hakkinda_baslik": "Semoza hakkında",
+  "hakkinda_metin": "Semoza, Gaziantep merkezli bir çiçek işletmesidir. Aranjmanlarımızı kendimiz hazırlar, Şahinbey’den yola çıkarak kendi teslimat ekibimizle ulaştırırız.",
+  "alt_yazi": "Semoza · Yalnızca Gaziantep içine teslimat."
+};
+
+// Beyaz yazının okunabildiği koyu renkler
+export const renkler: [string, string][] = [["#163d2b", "Koyu yeşil (mevcut)"], ["#1f5c46", "Zümrüt yeşili"], ["#3f5a36", "Zeytin yeşili"], ["#12454a", "Petrol"], ["#1f3350", "Lacivert"], ["#5b2333", "Bordo"], ["#2b2b2b", "Siyah"]];
+
+export const yaziTipleri: Record<string, { ad: string; baslik: string; metin: string }> = {
+  klasik: { ad: "Klasik (mevcut)", baslik: 'ui-serif,"New York",Georgia,serif', metin: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif' },
+  sade: { ad: "Sade ve modern", baslik: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', metin: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif' },
+  yuvarlak: { ad: "Yuvarlak, yumuşak", baslik: 'ui-rounded,"SF Pro Rounded",-apple-system,sans-serif', metin: 'ui-rounded,"SF Pro Rounded",-apple-system,sans-serif' },
+  zarif: { ad: "Zarif (tamamı serifli)", baslik: 'Didot,"Bodoni 72",ui-serif,Georgia,serif', metin: 'ui-serif,"New York",Georgia,serif' },
+};
+
+export const metinSayfasi = (bolumler: [string, string][]) => bolumler.map(([b, m]) => `${b}\n${m}`).join("\n\n");
+
+// Boş satırla ayrılan parçalar; parçanın ilk satırı alt başlıktır (tek satırsa düz metindir).
+export function sayfaBolumleri(icerik: string): [string, string][] {
+  return icerik.replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => {
+    const i = p.indexOf("\n");
+    return i < 0 ? ["", p] : [p.slice(0, i).trim(), p.slice(i + 1).trim()];
+  });
+}

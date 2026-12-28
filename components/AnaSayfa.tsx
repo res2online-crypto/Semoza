@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
-import { kategoriler, bolumler, type Urun } from "../lib/veri";
+import type { Urun } from "../lib/veri";
+import { yaziTipleri, type Kategori } from "../lib/site";
+import Logo from "./Logo";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
 import Onay from "./Onay";
 import Yazdir from "./Yazdir";
-import Bilgi from "./Bilgi";
+import Bilgi, { altSayfalar } from "./Bilgi";
 import { kalanGun } from "./Sadakat";
 import { sb, onizlemeMi } from "../lib/supabase";
 import { eslesir } from "../lib/arama";
@@ -29,10 +31,26 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [hatirlatma, setHatirlatma] = useState("");
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
-  useEffect(() => { if (panelAdresiMi()) { setPanel(true); setTimeout(() => (document.title = "Semoza Yönetim"), 400); } }, []);
+  useEffect(() => {
+    if (!panelAdresiMi()) return;
+    setPanel(true);
+    // Panel telefonda da bilgisayar görünümünde açılır (iki parmakla yakınlaştırılır).
+    setTimeout(() => {
+      document.title = "Semoza Yönetim";
+      document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=1180, viewport-fit=cover");
+    }, 400);
+  }, []);
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
   const katalog = useKatalogYukle(gorunum.tur === "yonetim" && !panel);
-  const { urunler } = katalog;
+  const { urunler, kategoriler, ayar } = katalog;
+  // Panelde seçilen renk ve yazı tipi
+  useEffect(() => {
+    const k = document.documentElement.style;
+    const tip = yaziTipleri[ayar.yazi_tipi] ?? yaziTipleri.klasik;
+    if (/^#[0-9a-f]{6}$/i.test(ayar.renk)) { k.setProperty("--yesil", ayar.renk); k.setProperty("--yesil-acik", `color-mix(in srgb, ${ayar.renk} 11%, #fff)`); }
+    k.setProperty("--yazi-baslik", tip.baslik);
+    k.setProperty("--yazi-metin", tip.metin);
+  }, [ayar.renk, ayar.yazi_tipi]);
   const [mesaj, setMesaj] = useState("");
 
   const { uye, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);
@@ -99,18 +117,21 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     </section>
   );
 
-  const bolum = (id: string) => {
-    const b = bolumler.find((x) => x.id === id)!;
+  const bolum = (b: Kategori) => {
+    const liste = urunler.filter((u) => u.etiketler.includes(b.etiket));
+    if (!liste.length) return null;
     return (
-      <section className="urun-bolumu kap" key={id}>
+      <section className="urun-bolumu kap" key={b.etiket}>
         <div className="baslik-satir">
-          <h2>{b.baslik}</h2>
+          <h2>{b.baslik || b.ad}</h2>
           <button onClick={() => listeAc(b.etiket)}>Tümünü Gör</button>
         </div>
-        <div className="serit">{urunler.filter((u) => u.etiketler.includes(b.etiket)).map(kart)}</div>
+        <div className="serit">{liste.map(kart)}</div>
       </section>
     );
   };
+  // Panelden fotoğraf yüklenmişse o, yoksa çizim gösterilir.
+  const gorsel = (foto: string, kap: Urun["kap"], renk: string) => (foto ? <img className="site-gorsel" src={foto} alt="" /> : <Cizim kap={kap} renk={renk} />);
 
   const sekme = (ad: string, ikon: "ev" | "liste" | "sepet" | "kalp" | "kisi", secili: boolean, tikla: () => void) => (
     <button onClick={tikla} aria-current={secili ? "page" : undefined}><Ikon ad={ikon} /><span>{ad}</span></button>
@@ -135,13 +156,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       {!sade && <div className="duyuru">{katalog.ayar.duyuru || "Deneme yayını: satış yapılmıyor, ürün ve fiyatlar örnektir."}</div>}
 
       {!sade && <header>
-        <button className="logo" onClick={() => ac({ tur: "ana" })}>
-          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-            <path d="M17 31C5 26 3 14 6 4c10 2 15 12 11 27z" fill="#163d2b" />
-            <path d="M19 29c-1-9 3-16 11-17 1 9-3 16-11 17z" fill="#4f8a66" />
-          </svg>
-          semoza
-        </button>
+        <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo /></button>
         <form className="arama kap" onSubmit={(e) => e.preventDefault()} role="search">
           <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
@@ -180,12 +195,11 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               <button className="sag" onClick={() => setKatArama(true)} aria-label="Ara"><Ikon ad="ara" /></button>
             </div>
             <ul className="hesap-menu yuvarlak-menu">
-              {[{ ad: "Tüm ürünler", etiket: "tum", kap: "buket" as const, renk: "#e8799a" }, ...kategoriler,
-                { ad: "Çok satanlar", etiket: "coksatan", kap: "buket" as const, renk: "#c2233b" }, { ad: "Yeni ürünler", etiket: "yeni", kap: "kutu" as const, renk: "#f0a24a" }, { ad: "Kampanyalar", etiket: "kampanya", kap: "vazo" as const, renk: "#9a55a8" }].map((x) => {
-                const foto = urunler.find((u) => (x.etiket === "tum" || u.etiketler.includes(x.etiket)) && u.fotograflar[0])?.fotograflar[0];
+              {[{ ad: "Tüm ürünler", etiket: "tum", kap: "buket" as const, renk: "#e8799a", gorsel: "" }, ...kategoriler.filter((k) => k.menude)].map((x) => {
+                const foto = x.gorsel || urunler.find((u) => (x.etiket === "tum" || u.etiketler.includes(x.etiket)) && u.fotograflar[0])?.fotograflar[0];
                 return (
                   <li key={x.etiket}><button onClick={() => listeAc(x.etiket)}>
-                    <i>{foto ? <img src={foto} alt="" /> : <Cizim kap={x.kap} renk={x.renk} />}</i><span>{x.ad}</span><Ikon ad="ileri" />
+                    <i>{gorsel(foto ?? "", x.kap, x.renk)}</i><span>{x.ad}</span><Ikon ad="ileri" />
                   </button></li>
                 );
               })}
@@ -194,27 +208,27 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : (
           <>
             <div className="kemerler">
-              {kategoriler.map((k) => (
-                <button key={k.ad} onClick={() => listeAc(k.etiket)}>
-                  <span><Cizim kap={k.kap} renk={k.renk} /></span>{k.ad}
+              {kategoriler.filter((k) => k.ust).map((k) => (
+                <button key={k.etiket} onClick={() => listeAc(k.etiket)}>
+                  <span>{gorsel(k.gorsel, k.kap, k.renk)}</span>{k.ad}
                 </button>
               ))}
             </div>
 
-            <div className="kap">
+            {ayar.afis_baslik && <div className="kap">
               <section className="afis">
-                <h1>Sevdiklerinize bugün çiçek gönderin</h1>
-                <p>Gaziantep içi aynı gün teslimat, kendi kuryemizle.</p>
-                <button className="buton acik" onClick={() => listeAc("coksatan")}>Hemen İncele</button>
-                <Cizim kap="buket" renk="#d6486a" />
+                <h1>{ayar.afis_baslik}</h1>
+                <p>{ayar.afis_metin}</p>
+                {ayar.afis_dugme && <button className="buton acik" onClick={() => listeAc(ayar.afis_kategori)}>{ayar.afis_dugme}</button>}
+                {gorsel(ayar.afis_gorsel, "buket", "#d6486a")}
               </section>
-            </div>
+            </div>}
 
             <div className="kayan">
-              {([["Yeni", "Vazoda Çiçekler", "vazo", "vazo", "#f0a24a"], ["Çok satan", "Zarif Orkideler", "orkide", "orkide", "#9a55a8"], ["Kampanya", "İndirimli Seçimler", "kampanya", "kutu", "#b81f36"]] as const).map(([ust, ad, etiket, kap, renk]) => (
-                <div className="tanitim" key={ad}>
-                  <div><small>{ust}</small><h3>{ad}</h3><button className="buton" onClick={() => listeAc(etiket)}>Hemen İncele</button></div>
-                  <Cizim kap={kap} renk={renk} />
+              {([[1, "vazo", "#f0a24a"], [2, "orkide", "#9a55a8"], [3, "kutu", "#b81f36"]] as const).filter(([n]) => ayar[`kart${n}_baslik`]).map(([n, kap, renk]) => (
+                <div className="tanitim" key={n}>
+                  <div><small>{ayar[`kart${n}_ust`]}</small><h3>{ayar[`kart${n}_baslik`]}</h3><button className="buton" onClick={() => listeAc(ayar[`kart${n}_kategori`])}>Hemen İncele</button></div>
+                  {gorsel(ayar[`kart${n}_gorsel`], kap, renk)}
                 </div>
               ))}
             </div>
@@ -225,14 +239,14 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               ))}
             </div>
 
-            <div className="kap">
+            {ayar.dogum_baslik && <div className="kap">
               <div className="dogum">
                 <Cizim kap="buket" renk="#fbfaf3" />
-                <div><h3>Doğum Günü Çiçekleri</h3><button className="buton" onClick={() => listeAc("coksatan")}>Bugün Gönder</button></div>
+                <div><h3>{ayar.dogum_baslik}</h3><button className="buton" onClick={() => listeAc(ayar.dogum_kategori)}>{ayar.dogum_dugme}</button></div>
               </div>
-            </div>
+            </div>}
 
-            {["mevsim", "cok-satanlar", "yeni", "tasarim", "gul", "orkide", "vazo", "kutu", "celenk", "kampanya"].map(bolum)}
+            {kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum)}
 
             <div className="kap">
               <section className="kutu-bilgi">
@@ -243,10 +257,10 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
                 </form>
                 <p className="kucuk">Abone olarak kampanya e-postası almayı kabul edersiniz. Deneme döneminde gerçek adres yazmayın.</p>
               </section>
-              <section>
-                <h2>Semoza hakkında</h2>
-                <p>Semoza, Gaziantep merkezli bir çiçek işletmesidir. Aranjmanlarımızı kendimiz hazırlar, Şahinbey’den yola çıkarak kendi teslimat ekibimizle ulaştırırız.</p>
-              </section>
+              {ayar.hakkinda_metin && <section>
+                <h2>{ayar.hakkinda_baslik}</h2>
+                <p className="satirli">{ayar.hakkinda_metin}</p>
+              </section>}
             </div>
           </>
         )}
@@ -254,9 +268,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       <footer>
         <div className="kap">
-          <p>Semoza · Yalnızca Gaziantep içine teslimat.</p>
+          <p className="satirli">{ayar.alt_yazi}</p>
           <p className="alt-baglantilar">
-            {([["iletisim", "İletişim ve destek"], ["sss", "Sıkça sorulan sorular"], ["teslimat", "Teslimat koşulları"], ["iade", "İptal ve iade"], ["gizlilik", "Gizlilik ve KVKK"], ["cerez", "Çerez politikası"], ["satis", "Mesafeli satış sözleşmesi"], ["onbilgi", "Ön bilgilendirme"], ["kosullar", "Kullanım şartları"]] as const).map(([sayfa, ad]) => (
+            {altSayfalar(katalog.sayfalar).map(([sayfa, ad]) => (
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
           </p>

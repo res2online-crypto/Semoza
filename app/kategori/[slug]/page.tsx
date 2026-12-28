@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AnaSayfa from "../../../components/AnaSayfa";
 import { bolumler } from "../../../lib/veri";
 import { kategoriAdi } from "../../../lib/filtre";
+import { yedekKategoriler } from "../../../lib/site";
 
 type Ozellik = { params: Promise<{ slug: string }> };
 const sluglar = ["tum", ...bolumler.map((b) => b.etiket)];
@@ -11,7 +12,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => sluglar.map((slug) => ({ slug }));
 
 export async function generateMetadata({ params }: Ozellik): Promise<Metadata> {
-  const ad = kategoriAdi((await params).slug);
+  const ad = kategoriAdi((await params).slug, yedekKategoriler);
   return { title: `${ad} | Semoza Gaziantep`, description: `${ad}: Gaziantep içi aynı gün çiçek teslimatı.` };
 }
 

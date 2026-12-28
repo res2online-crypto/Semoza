@@ -4,7 +4,9 @@ import { sb, hataMesaji } from "../lib/supabase";
 import { tl, eslesir } from "../lib/arama";
 import { slugla } from "../lib/urun";
 import { bugun, tarihYazisi } from "../lib/teslimat";
-import { bolumler, ilceler } from "../lib/veri";
+import { ilceler } from "../lib/veri";
+import { siteVarsayilan, type Kategori } from "../lib/site";
+import { Gorunum, AnaSayfaYazilari, Kategoriler, Sayfalar } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
 import { magazaKoku } from "../lib/adres";
 import { fotografKucult } from "../lib/kucult";
@@ -13,7 +15,7 @@ type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-e
 type Sonuc = PromiseLike<{ error: { message: string } | null }>;
 
 // Alan tanımı: [sütun, başlık, tür, seçenekler]
-type Alan = [string, string, ("metin" | "sayi" | "evet" | "secim" | "tarih" | "saat" | "liste")?, string[]?];
+type Alan = [string, string, ("metin" | "sayi" | "evet" | "secim" | "tarih" | "saat" | "etiket")?, string[]?];
 
 function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; ilk: Satir; onKaydet: (v: Satir) => void; dugme?: string }) {
   function gonder(e: FormEvent<HTMLFormElement>) {
@@ -22,7 +24,7 @@ function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; i
     const v: Satir = {};
     for (const [ad, , tur] of alanlar) {
       const x = String(f.get(ad) ?? "").trim();
-      v[ad] = tur === "evet" ? f.has(ad) : tur === "sayi" ? (x === "" ? null : Number(x)) : tur === "tarih" ? x || null : tur === "liste" ? x.split(/[\s,]+/).filter(Boolean) : x;
+      v[ad] = tur === "evet" ? f.has(ad) : tur === "sayi" ? (x === "" ? null : Number(x)) : tur === "tarih" ? x || null : tur === "etiket" ? f.getAll(ad).map(String) : x;
     }
     onKaydet(v);
   }
@@ -30,7 +32,7 @@ function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; i
     <form onSubmit={gonder}>
       {alanlar.map(([ad, baslik, tur = "metin", secenek]) => tur === "evet" ? (
         <label className="onay" key={ad}><input type="checkbox" name={ad} defaultChecked={Boolean(ilk[ad])} /> {baslik}</label>
-      ) : (
+      ) : tur === "etiket" ? <EtiketSecimi key={ad} ad={ad} baslik={baslik} ilk={ilk[ad] ?? []} /> : (
         <label key={ad}>{baslik}
           {tur === "secim"
             ? <select name={ad} defaultValue={ilk[ad] ?? secenek![0]}>{secenek!.map((s) => <option key={s}>{s}</option>)}</select>
@@ -39,6 +41,19 @@ function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; i
       ))}
       <button className="buton">{dugme}</button>
     </form>
+  );
+}
+
+function EtiketSecimi({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string[] }) {
+  const [veri] = useTablo("kategoriler", "sira");
+  // Silinmiş kategorilerin etiketi üründe kalır; liste gelmeden kayıtta da korunur.
+  const bilinen = (veri as Kategori[]).map((k) => k.etiket);
+  return (
+    <fieldset>
+      <legend>{baslik}</legend>
+      {ilk.filter((e) => !bilinen.includes(e)).map((e) => <input key={e} type="hidden" name={ad} value={e} />)}
+      {(veri as Kategori[]).map((k) => <label className="onay" key={k.etiket}><input type="checkbox" name={ad} value={k.etiket} defaultChecked={ilk.includes(k.etiket)} /> {k.ad}</label>)}
+    </fieldset>
   );
 }
 
@@ -337,7 +352,7 @@ function Siparisler({ yap, ara, filtre, setFiltre }: { yap: Yap; ara: string; fi
 const urunAlanlari: Alan[] = [
   ["ad", "Ürün adı"], ["tur", "Çiçek türü"], ["tip", "Ürün tipi", "secim", ["cicek", "celenk", "ferforje", "kisisel"]],
   ["fiyat", "Fiyat (TL)", "sayi"], ["indirimli", "İndirimli fiyat (boş bırakılabilir)", "sayi"], ["stok", "Stok", "sayi"],
-  ["etiketler", `Kategoriler (boşlukla: ${bolumler.map((b) => b.etiket).join(" ")})`, "liste"],
+  ["etiketler", "Kategoriler", "etiket"],
   ["aciklama", "Açıklama"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
   ["doksan_dk", "90 dakika teslimata uygun", "evet"], ["aktif", "Satışta", "evet"],
 ];
@@ -452,7 +467,7 @@ const ayarAdlari: Record<string, string> = {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun").map((a) => (
+  return <>{veri.filter((a) => a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru").map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -522,7 +537,8 @@ const menu: [string, [string, string, string?][]][] = [
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
   ["Raporlar", [["Özet", "Özet"]]],
-  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Site ayarları"]]],
+  ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
+  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"]]],
 ];
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
@@ -595,6 +611,10 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
+      {sekme === "Gorunum" && <Gorunum yap={yap} />}
+      {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
+      {sekme === "Kategoriler" && <Kategoriler yap={yap} />}
+      {sekme === "Sayfalar" && <Sayfalar yap={yap} />}
       
       {sekme === "Ürünler" && <Urunler yap={yap} />}
       {sekme === "Teslimat" && (<>
