@@ -26,9 +26,9 @@ import { adresYaz, adresOku, type Gorunum } from "../lib/adres";
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
-  const katalog = useKatalogYukle();
-  const { urunler } = katalog;
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
+  const katalog = useKatalogYukle(gorunum.tur === "yonetim");
+  const { urunler } = katalog;
   const [mesaj, setMesaj] = useState("");
 
   const { uye, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);

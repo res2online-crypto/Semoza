@@ -40,3 +40,7 @@ assert.equal(kod("2026-12-27", "2026-12-28T10:00:00"), "", "geçmiş gün");
 assert.equal(kod("2026-12-29", "2026-12-28T10:00:00", gul, null), "", "adres yoksa saat yok");
 assert.equal(m.sorular.length >= 10, true);
 console.log("Tüm kontroller geçti");
+
+assert.equal(m.dilimYazisi({ grup: "celenk", bas: "11:00:00", bit: "11:00:00" }), "11:00");
+assert(m.doksanDurumu(gul, yakin, k, new Date("2026-12-28T01:49:00+03:00")).includes("09:00–16:30"));
+console.log("Saat kontrolleri geçti");

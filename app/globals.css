@@ -185,3 +185,7 @@ button.hata{min-height:44px;text-decoration:underline}
 .not-gonderen{text-align:right;margin-bottom:6mm}
 .not-kagidi footer{background:none;color:var(--metin);border-top:1px solid var(--cizgi);padding:3mm 0 0;margin:0;font-size:.8rem;text-align:left}
 @media print{body{padding:0;background:#fff}.yazdirma-yok{display:none}.not-kagidi{border:0;margin:0 auto;break-after:page}}
+.saat-satiri{display:flex;gap:6px;align-items:center;margin-top:8px}
+.hesap .saat-satiri{display:flex}
+.hesap .saat-satiri input{flex:1;min-width:0}
+.saat-satiri button{flex:0 0 auto;margin:0}

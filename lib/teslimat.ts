@@ -30,7 +30,19 @@ export function uygunDilimler(tarih: string, urun: Urun, mahalle: Mahalle | unde
   }).sort((a, b) => Number(b.grup === "doksan") - Number(a.grup === "doksan") || a.bas.localeCompare(b.bas));
 }
 
-export const dilimYazisi = (d: Dilim) => (d.grup === "doksan" ? "90 dakika içinde" : `${d.bas.slice(0, 5)}–${d.bit.slice(0, 5)}`);
+// Başlangıç ve bitiş aynıysa (çelenk) tek saat yazılır.
+export const dilimYazisi = (d: Dilim) => (d.grup === "doksan" ? "90 dakika içinde" : d.bas === d.bit ? d.bas.slice(0, 5) : `${d.bas.slice(0, 5)}–${d.bit.slice(0, 5)}`);
+
+// 90 dakika seçeneğinin şu anki durumu ve nedeni
+export function doksanDurumu(urun: Urun, mahalle: Mahalle, k: Kurallar, an = new Date()): string {
+  const d = k.dilimler.find((x) => x.grup === "doksan");
+  if (!d) return "90 dakika teslimat şu an kapalı.";
+  if (!urun.doksan_dk) return "Bu ürün 90 dakika teslimata uygun değil.";
+  if (!mahalle.doksan_dk) return "Bu mahallede 90 dakika teslimat yok.";
+  if (uygunDilimler(bugun(an), urun, mahalle, k, an).some((x) => x.grup === "doksan")) return "⚡ 90 dakikada teslimat şu an uygun.";
+  const son = Math.round(saat(d.bit) * 60) - 90;
+  return `90 dakika teslimat yalnızca ${d.bas.slice(0, 5)}–${String(Math.floor(son / 60)).padStart(2, "0")}:${String(son % 60).padStart(2, "0")} arasında verilen siparişlerde açılır.`;
+}
 
 export const tarihYazisi = (tarih: string) =>
   new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" }).format(new Date(tarih + "T00:00:00Z"));

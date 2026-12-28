@@ -4,7 +4,7 @@ import type { Urun } from "../lib/veri";
 import { tl } from "../lib/arama";
 import { benzerUrunler, celenkMi, fiyati } from "../lib/urun";
 import { useKatalog } from "../lib/katalog";
-import { uygunDilimler, gunler, dilimYazisi, bugun } from "../lib/teslimat";
+import { uygunDilimler, gunler, dilimYazisi, doksanDurumu, bugun } from "../lib/teslimat";
 import type { Sepetim } from "../lib/sepet";
 import { sb, onizlemeMi, hataMesaji } from "../lib/supabase";
 import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
@@ -146,7 +146,7 @@ export default function UrunDetay({ urun, sepetim, kart, onAna, onMesaj, onSepet
               {mahalle && hazir && (
                 <ul className="teslimat-bilgi">
                   <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
-                  {!celenkMi(urun) && <li>{doksan ? "⚡ 90 dakikada teslimat şu an uygun." : "90 dakika teslimat şu an uygun değil."}</li>}
+                  {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
                   <li>Tahmini teslimat: {zaman.saat && dilimler.find((d) => d.kod === zaman.saat) ? dilimYazisi(dilimler.find((d) => d.kod === zaman.saat)!) : doksan ? "en erken 90 dakika içinde" : bugunSaatler.length ? `bugün ${dilimYazisi(bugunSaatler[0])}` : "seçtiğiniz gün ve saatte"}</li>
                 </ul>
               )}

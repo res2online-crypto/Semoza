@@ -214,6 +214,50 @@ function TopluMahalle({ yap }: { yap: Yap }) {
   );
 }
 
+const gruplar: [string, string, string][] = [
+  ["yakin", "Yakın bölge saatleri", "Yakın işaretli mahallelerde gösterilir."],
+  ["uzak", "Uzak bölge saatleri", "Uzak işaretli mahallelerde gösterilir."],
+  ["celenk", "Çelenk ve ferforje saatleri", "Her satır müşterinin seçebileceği tek bir saattir."],
+  ["doksan", "90 dakika teslimat", "Başlangıç: ilk sipariş saati. Bitiş: en geç teslim saati (son sipariş bundan 90 dakika önce)."],
+];
+
+function SaatSatiri({ d, grup, yap, yukle }: { d?: Satir; grup: string; yap: Yap; yukle: () => void }) {
+  const tek = grup === "celenk";
+  function kaydet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    const bas = String(f.get("bas"));
+    const bit = tek ? bas : String(f.get("bit"));
+    if (!tek && bit <= bas) return alert("Bitiş saati başlangıçtan sonra olmalı.");
+    if (d) yap(sb().from("dilimler").update({ bas, bit }).eq("kod", d.kod), yukle);
+    else yap(sb().from("dilimler").insert({ kod: `${grup}-${Date.now().toString(36)}`, grup, bas, bit }), () => { form.reset(); yukle(); });
+  }
+  return (
+    <form className="saat-satiri" onSubmit={kaydet}>
+      <input name="bas" type="time" required defaultValue={d?.bas.slice(0, 5) ?? ""} aria-label={tek ? "Saat" : "Başlangıç"} />
+      {!tek && <input name="bit" type="time" required defaultValue={d?.bit.slice(0, 5) ?? ""} aria-label="Bitiş" />}
+      <button className="ince">{d ? "Kaydet" : "Ekle"}</button>
+      {d && grup !== "doksan" && <button type="button" className="hata" onClick={() => confirm("Bu saat silinsin mi?") && yap(sb().from("dilimler").delete().eq("kod", d.kod), yukle)}>Sil</button>}
+    </form>
+  );
+}
+
+function Saatler({ yap }: { yap: Yap }) {
+  const [veri, yukle] = useTablo("dilimler", "bas");
+  return <>{gruplar.map(([grup, baslik, aciklama]) => {
+    const liste = veri.filter((d) => d.grup === grup);
+    return (
+      <div className="panel-satir" key={grup}>
+        <h2>{baslik}</h2>
+        <p className="kucuk">{aciklama}</p>
+        {liste.map((d) => <SaatSatiri key={d.kod + d.bas + d.bit} d={d} grup={grup} yap={yap} yukle={yukle} />)}
+        {(grup !== "doksan" || !liste.length) && (<><p className="kucuk">Yeni ekle:</p><SaatSatiri grup={grup} yap={yap} yukle={yukle} /></>)}
+      </div>
+    );
+  })}</>;
+}
+
 const ayarAdlari: Record<string, string> = {
   son_siparis: "Aynı gün son sipariş saati (SS:DD)", hazirlik_dk: "Hazırlık süresi (dakika)", gun_sayisi: "Kaç gün ileriye sipariş", gunluk_kapasite: "Günlük sipariş kapasitesi",
   puan_yuzde: "Sadakat puanı (%)", davet_puani: "Davet ödülü (puan)", sirket_telefon: "Şirket telefonu", sirket_whatsapp: "WhatsApp numarası", duyuru: "Üst duyuru yazısı",
@@ -315,13 +359,12 @@ export default function Yonetim({ uyeId, onCikis }: { uyeId?: string; onCikis: (
       {sekme === "Siparişler" && <Siparisler yap={yap} />}
       {sekme === "Ürünler" && <Urunler yap={yap} />}
       {sekme === "Teslimat" && (<>
+        <Saatler yap={yap} />
         <h2>Mahalleler</h2>
+        <p className="kucuk">Mahalleye dokunup bölgesini (yakin / uzak) ve 90 dakika durumunu değiştirebilirsiniz.</p>
         <TopluMahalle yap={yap} />
         <Liste yap={yap} tablo="mahalleler" anahtar="id" sira="ad" baslik={(s) => `${s.ilce} · ${s.ad} · ${s.bolge}${s.doksan_dk ? " · 90 dk" : ""}${s.aktif ? "" : " · kapalı"}`} yeni={{ aktif: true, ilce: "Şahinbey" }}
           alanlar={[["ilce", "İlçe", "secim", ilceler], ["ad", "Mahalle"], ["bolge", "Bölge", "secim", ["yakin", "uzak"]], ["doksan_dk", "90 dakika teslimat var", "evet"], ["aktif", "Teslimat açık", "evet"]]} />
-        <h2>Saat aralıkları</h2>
-        <Liste yap={yap} tablo="dilimler" anahtar="kod" sira="kod" baslik={(s) => `${s.grup} · ${s.bas.slice(0, 5)}–${s.bit.slice(0, 5)}${s.aktif ? "" : " · kapalı"}`} yeni={{ aktif: true }}
-          alanlar={[["kod", "Kod (benzersiz, örn. Y4)"], ["grup", "Grup", "secim", ["yakin", "uzak", "celenk", "doksan"]], ["bas", "Başlangıç", "saat"], ["bit", "Bitiş", "saat"], ["aktif", "Açık", "evet"]]} />
         <h2>Kapalı günler</h2>
         <Liste yap={yap} tablo="kapali_gunler" anahtar="tarih" sira="tarih" baslik={(s) => `${s.tarih} ${s.aciklama}`} alanlar={[["tarih", "Tarih", "tarih"], ["aciklama", "Açıklama"]]} />
       </>)}

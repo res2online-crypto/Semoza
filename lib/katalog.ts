@@ -25,10 +25,11 @@ export async function katalogOku(): Promise<Katalog | null> {
   };
 }
 
-export function useKatalogYukle() {
+// "yenile" değişince (ör. panelden çıkınca) veriler tekrar okunur.
+export function useKatalogYukle(yenile: unknown = 0) {
   const [katalog, setKatalog] = useState<Katalog>(bosKatalog);
   useEffect(() => {
     if (!onizlemeMi()) katalogOku().then((k) => k && setKatalog(k)).catch(() => { /* yedek liste gösterilmeye devam eder */ });
-  }, []);
+  }, [yenile]);
   return katalog;
 }
