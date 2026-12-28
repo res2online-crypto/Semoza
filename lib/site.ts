@@ -21,6 +21,7 @@ export const yedekKategoriler: Kategori[] = [
 ];
 
 export const siteVarsayilan: Record<string, string> = {
+  duyuru_baslik: "", duyuru_metin: "",
   "logo_yazi": "semoza",
   "logo_gorsel": "",
   "renk": "#13854b",

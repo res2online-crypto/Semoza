@@ -9,6 +9,7 @@ import { Puanlar, OzelGunler } from "./Sadakat";
 import { Siparislerim, Degerlendirmeler } from "./Takip";
 import Ikon from "./Ikon";
 import DogumGunu from "./DogumGunu";
+import { Taleplerim, DestekFormu, Kuponlarim } from "./Talepler";
 
 type Mod = "giris" | "uye" | "unuttum";
 const oku = (e: FormEvent<HTMLFormElement>) => {
@@ -86,7 +87,7 @@ type Adres = { id: string; baslik: string; alici_adi: string; alici_telefon: str
 
 const MENU = [
   ["siparis", "Siparişlerim", "kamyon"], ["puan", "Puanlarım", "puan"], ["yorum", "Değerlendirmelerim", "yildiz"],
-  ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"],
+  ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"], ["talep", "Destek Taleplerim", "yardim"], ["kupon", "Kuponlarım", "sepet"],
 ] as const;
 
 function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
@@ -96,6 +97,7 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
   const [profil, setProfil] = useState<{ ad_soyad: string; telefon: string } | null>(null);
   const [adresler, setAdresler] = useState<Adres[]>([]);
   const [form, setForm] = useState(false);
+  const [duzenlenen, setDuzenlenen] = useState<Adres | null>(null);
   const [bolum, setBolum] = useState(ilkBolum);
   const [yonetici, setYonetici] = useState(false);
   useEffect(() => { sb().rpc("yonetici_mi").then(({ data }) => setYonetici(Boolean(data))); }, [uye.id]);
@@ -126,6 +128,8 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
       {bolum === "puan" && <Puanlar uyeId={uye.id} />}
       {bolum === "yorum" && <Degerlendirmeler uyeId={uye.id} />}
       {bolum === "gun" && <OzelGunler uyeId={uye.id} />}
+      {bolum === "kupon" && <Kuponlarim />}
+      {bolum === "talep" && <Taleplerim uyeId={uye.id} />}
       {bolum === "bilgi" && (<>
         <p className="kucuk">{uye.email}</p>
       {profil && (
@@ -136,27 +140,31 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
         </form>
       )}
       <DogumGunu uyeId={uye.id} />
+      <details className="panel-satir"><summary>Hesabımı ve kişisel verilerimi silmek istiyorum</summary>
+        <DestekFormu turler={["hesap"]} telefon={profil?.telefon ?? ""} />
+      </details>
       </>)}
       {bolum === "adres" && (<>
       {adresler.map((a) => (
         <div className="adres" key={a.id}>
           <p><b>{a.baslik}</b> · {a.alici_adi}, {a.alici_telefon}<br />{a.acik_adres}, {a.mahalle}, {a.ilce}/Gaziantep</p>
+          <button onClick={() => { setDuzenlenen(a); setForm(true); }}>Düzenle</button>
           <button onClick={async () => { if (await calistir(() => sb().from("adresler").delete().eq("id", a.id), "Adres silindi.")) yukle(); }}>Sil</button>
         </div>
       ))}
       {form ? (
-        <form onSubmit={async (e) => {
-          const v = oku(e);
-          if (await calistir(() => sb().from("adresler").insert(v as unknown as Omit<Adres, "id">), "Adres kaydedildi.")) { setForm(false); yukle(); }
+        <form key={duzenlenen?.id ?? "yeni"} onSubmit={async (e) => {
+          const v = oku(e) as unknown as Omit<Adres, "id">;
+          if (await calistir(() => (duzenlenen ? sb().from("adresler").update(v).eq("id", duzenlenen.id) : sb().from("adresler").insert(v)), "Adres kaydedildi.")) { setForm(false); setDuzenlenen(null); yukle(); }
         }}>
-          <label>Adres adı<input name="baslik" placeholder="Ev, iş, annem…" maxLength={40} required /></label>
-          <label>Alıcı adı<input name="alici_adi" minLength={2} maxLength={80} required /></label>
-          <label>Alıcı telefonu<input name="alici_telefon" type="tel" minLength={10} maxLength={20} required /></label>
-          <label>İlçe<select name="ilce" required defaultValue=""><option value="" disabled>Seçin</option>{ilceler.map((i) => <option key={i}>{i}</option>)}</select></label>
-          <label>Mahalle<input name="mahalle" minLength={2} maxLength={80} required /></label>
-          <label>Açık adres<textarea name="acik_adres" rows={2} minLength={5} maxLength={300} required /></label>
+          <label>Adres adı<input name="baslik" defaultValue={duzenlenen?.baslik} placeholder="Ev, iş, annem…" maxLength={40} required /></label>
+          <label>Alıcı adı<input name="alici_adi" defaultValue={duzenlenen?.alici_adi} minLength={2} maxLength={80} required /></label>
+          <label>Alıcı telefonu<input name="alici_telefon" defaultValue={duzenlenen?.alici_telefon} type="tel" minLength={10} maxLength={20} required /></label>
+          <label>İlçe<select name="ilce" required defaultValue={duzenlenen?.ilce ?? ""}><option value="" disabled>Seçin</option>{ilceler.map((i) => <option key={i}>{i}</option>)}</select></label>
+          <label>Mahalle<input name="mahalle" defaultValue={duzenlenen?.mahalle} minLength={2} maxLength={80} required /></label>
+          <label>Açık adres<textarea name="acik_adres" defaultValue={duzenlenen?.acik_adres} rows={2} minLength={5} maxLength={300} required /></label>
           <button className="buton" disabled={bekliyor}>Adresi kaydet</button>
-          <button type="button" className="ince" onClick={() => setForm(false)}>Vazgeç</button>
+          <button type="button" className="ince" onClick={() => { setForm(false); setDuzenlenen(null); }}>Vazgeç</button>
         </form>
       ) : <button className="ince" onClick={() => setForm(true)}>+ Yeni adres ekle</button>}
 

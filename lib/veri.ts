@@ -8,6 +8,7 @@ export type Urun = {
   kod: string; slug: string; ad: string; tur: string; tip: Tip;
   fiyat: number; indirimli?: number | null; kap: Kap; renk: string; etiketler: string[];
   aciklama: string; stok: number; aktif: boolean; doksan_dk: boolean; fotograflar: string[]; video: string;
+  renk_adi?: string; sira?: number; hazirlik_gun?: number; yayin_tarihi?: string | null;
 };
 
 const u = (kod: string, slug: string, ad: string, tur: string, fiyat: number, kap: Kap, renk: string, etiketler: string, ek: Partial<Urun> = {}): Urun => ({

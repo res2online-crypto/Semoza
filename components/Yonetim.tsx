@@ -20,6 +20,8 @@ import { ilceler } from "../lib/veri";
 import { siteVarsayilan, type Kategori } from "../lib/site";
 import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
+import { SiparisEk, Hazirlama, TopluUrun, MalzemeEk, Giderler, KampanyaRaporu, KuryeDurumu } from "./EkYonetim";
+import { TalepPaneli } from "./Talepler";
 import { magazaKoku } from "../lib/adres";
 import { fotografKucult } from "../lib/kucult";
 
@@ -216,14 +218,16 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
   }, [yukle]);
   const [bas, setBas] = useState("");
   const [bit, setBit] = useState("");
+  const [ilce, setIlce] = useState("");
+  const [kuryeSuz, setKuryeSuz] = useState("");
   const [sayfa, setSayfa] = useState(0);
   const [secili, setSecili] = useState<string[]>([]);
   const [acik, setAcik] = useState("");
-  useEffect(() => { setSayfa(0); setSecili([]); setAcik(""); }, [filtre, ara, bas, bit]);
+  useEffect(() => { setSayfa(0); setSecili([]); setAcik(""); }, [filtre, ara, bas, bit, ilce, kuryeSuz]);
 
   const uyar = sayaclar.find(([k]) => k === filtre)?.[2] ?? (() => true);
   const liste = [...veri].reverse().filter((s) =>
-    uyar(s) && ((!bas && !bit) || s.kalemler.some((k: Satir) => (!bas || k.tarih >= bas) && (!bit || k.tarih <= bit))) &&
+    uyar(s) && (!ilce || s.ilce === ilce) && (!kuryeSuz || (Array.isArray(s.gorev) ? s.gorev[0] : s.gorev)?.kurye_id === kuryeSuz) && ((!bas && !bit) || s.kalemler.some((k: Satir) => (!bas || k.tarih >= bas) && (!bit || k.tarih <= bit))) &&
     (!ara || eslesir(`${s.no} ${s.alici_adi} ${s.gonderen_adi} ${s.alici_telefon} ${s.gonderen_telefon} ${s.mahalle} ${s.kalemler.map((k: Satir) => k.ad).join(" ")}`, ara)));
   const sayfaSayisi = Math.max(1, Math.ceil(liste.length / SAYFA));
   const no = Math.min(sayfa, sayfaSayisi - 1);
@@ -343,6 +347,8 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
           </label>
         </section>
 
+        <SiparisEk key={s.id} id={s.id} durum={s.durum} />
+
         <div className="sip-dugmeler">
           <a href={`/#yazdir-${s.no}`} target="_blank"><i aria-hidden="true">🖨️</i>Notu yazdır</a>
           {kuryeAdresi && <a href={`https://wa.me/?text=${encodeURIComponent(`Teslimat ${s.no}: ${kuryeAdresi}`)}`} target="_blank" rel="noreferrer"><i aria-hidden="true">🛵</i>Kuryeye gönder</a>}
@@ -373,6 +379,8 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
             {kuryeler.filter((k) => k.aktif).map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}
           </select>}
           <select value={filtre} onChange={(e) => setFiltre(e.target.value)} aria-label="Durum">{sayaclar.map(([k, ad]) => <option key={k} value={k}>{k ? ad : "Tüm durumlar"}</option>)}</select>
+          <select value={ilce} onChange={(e) => setIlce(e.target.value)} aria-label="İlçe"><option value="">Tüm ilçeler</option>{ilceler.map((i) => <option key={i}>{i}</option>)}</select>
+          {kuryeler.length > 0 && <select value={kuryeSuz} onChange={(e) => setKuryeSuz(e.target.value)} aria-label="Kuryeye göre süz"><option value="">Tüm kuryeler</option>{kuryeler.map((k) => <option key={k.kullanici_id} value={k.kullanici_id}>{k.ad}</option>)}</select>}
           <label>Başlangıç<input type="date" value={bas} onChange={(e) => setBas(e.target.value)} /></label>
           <label>Bitiş<input type="date" value={bit} onChange={(e) => setBit(e.target.value)} /></label>
           <select value={no} onChange={(e) => setSayfa(Number(e.target.value))} aria-label="Sayfa">{Array.from({ length: sayfaSayisi }, (_, i) => <option key={i} value={i}>{i + 1}. Sayfa</option>)}</select>
@@ -441,6 +449,8 @@ const urunAlanlari: Alan[] = [
   ["ad", "Ürün adı"], ["tur", "Çiçek türü"], ["tip", "Ürün tipi", "secim", ["cicek", "celenk", "ferforje", "kisisel"]],
   ["fiyat", "Fiyat (TL)", "sayi"], ["indirimli", "İndirimli fiyat (boş bırakılabilir)", "sayi"], ["stok", "Stok", "sayi"],
   ["etiketler", "Kategoriler", "etiket"],
+  ["renk_adi", "Renk (müşteri filtresi için, örn. Kırmızı)"], ["sira", "Sıralama (küçük sayı önde görünür)", "sayi"],
+  ["hazirlik_gun", "Kaç gün önceden sipariş edilmeli (0 = aynı gün)", "sayi"], ["yayin_tarihi", "Satışa çıkacağı tarih (boşsa hemen)", "tarih"],
   ["aciklama", "Açıklama (ölçüleri ayrı satıra yazın, örn. Ürün Yüksekliği: 30-40 cm)", "uzun"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
   ["doksan_dk", "90 dakika teslimata uygun", "evet"], ["aktif", "Satışta", "evet"],
 ];
@@ -450,7 +460,7 @@ function Urunler({ yap }: { yap: Yap }) {
   const [acik, setAcik] = useState("");
   const [ara, setAra] = useState("");
   const yeniKod = `SMZ-${String(Math.max(0, ...veri.map((u) => Number(u.kod.slice(4)))) + 1).padStart(4, "0")}`;
-  const temiz = (v: Satir) => ({ ...v, indirimli: v.indirimli || null });
+  const temiz = (v: Satir) => ({ ...v, indirimli: v.indirimli || null, sira: v.sira || 0, hazirlik_gun: v.hazirlik_gun || 0 });
 
   async function dosyaYukle(u: Satir, dosya?: File) {
     if (!dosya) return;
@@ -682,16 +692,16 @@ function Kuryeler({ yap }: { yap: Yap }) {
 
 // Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
 const menu: [string, [string, string, string?][]][] = [
-  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Kuryeler", "Kuryeler"]]],
-  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Malzemeler", "Malzeme ve reçete"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
+  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Hazirlama", "Hazırlama listesi"], ["Talepler", "Müşteri talepleri"], ["KuryeDurum", "Kurye durumu"], ["Kuryeler", "Kuryeler"]]],
+  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["TopluUrun", "Toplu ürün işlemleri"], ["Malzemeler", "Malzeme ve reçete"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
-  ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu]],
+  ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu, ["Giderler", "Gelir ve gider"], ["KampanyaRapor", "Kampanya ve teslimat puanı"]]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
   ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
 ];
 
 // Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
-const bolumYetkisi: Record<string, string> = { Bildirimler: "siparis", "Siparişler": "siparis", "Ürünler": "urun", Malzemeler: "urun", Kategoriler: "urun", "Müşteriler": "musteri", Yorumlar: "musteri", Gruplar: "rapor", Yogunluk: "rapor" };
+const bolumYetkisi: Record<string, string> = { Bildirimler: "siparis", "Siparişler": "siparis", "Ürünler": "urun", Malzemeler: "urun", Kategoriler: "urun", "Müşteriler": "musteri", Yorumlar: "musteri", Gruplar: "rapor", Yogunluk: "rapor", Hazirlama: "siparis", Talepler: "siparis", KuryeDurum: "siparis", TopluUrun: "urun", Giderler: "rapor", KampanyaRapor: "rapor" };
 export const gorebilir = (yetkiler: string[], bolum: string) => yetkiler.includes("sahip") || yetkiler.includes(bolum.startsWith("rapor-") ? "rapor" : bolumYetkisi[bolum] ?? "sahip");
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
@@ -805,7 +815,13 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
-      {sekme === "Malzemeler" && <Malzemeler />}
+      {sekme === "Malzemeler" && <><Malzemeler /><MalzemeEk /></>}
+      {sekme === "Hazirlama" && <Hazirlama />}
+      {sekme === "Talepler" && <TalepPaneli />}
+      {sekme === "KuryeDurum" && <KuryeDurumu />}
+      {sekme === "TopluUrun" && <TopluUrun />}
+      {sekme === "Giderler" && <Giderler />}
+      {sekme === "KampanyaRapor" && <KampanyaRaporu />}
       {sekme === "Gruplar" && <Gruplar />}
       {sekme === "Yogunluk" && <Yogunluk />}
       {sekme === "Personel" && <Personel />}

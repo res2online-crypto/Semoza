@@ -10,6 +10,7 @@ import { siraOner, siraUygula } from "../lib/sira";
 import { kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
 import Simge from "./KuryeSimge";
+import { Vardiya, SifreDegistir } from "./KuryeHesap";
 import BildirimAyari from "./BildirimAyari";
 import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
@@ -171,6 +172,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
         {!liste && !hata && <p className="ku-bos">Yükleniyor…</p>}
 
         {sekme === "is" && <>
+          <Vardiya />
           {liste && !bekleyen.length && <div className="ku-bos"><Simge ad="tamam" /><p>Şu an bekleyen teslimat yok.</p></div>}
           {bekleyen.length > 1 && <div className="ku-dugmeler">
             <button className="ku-btn acik" onClick={() => siraKaydet(siraOner(bekleyen).map((x) => x.token))}>Sırayı öner</button>
@@ -197,6 +199,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
           {biten.map((x) => <div key={x.token} className="kurye-kart">{icerik(x)}</div>)}
         </>}
 
+        {sekme === "hesap" && <SifreDegistir />}
         {sekme === "hesap" && <div className="ku-kutu"><BildirimAyari uygulama="kurye" /></div>}
         {sekme === "hesap" && <div className="ku-kutu">
           <p>Bugün <b>{biten.length}</b> teslimat tamamladınız.</p>

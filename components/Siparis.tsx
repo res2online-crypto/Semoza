@@ -29,6 +29,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   const [gizli, setGizli] = useState(false);
   const [onceAra, setOnceAra] = useState(false);
   const [not, setNot] = useState("");
+  const [ulasilamazsa, setUlasilamazsa] = useState("");
   const [nokta, setNokta] = useState<Nokta | null>(null);
   const [harita, setHarita] = useState(false);
   const [kuponYazi, setKuponYazi] = useState("");
@@ -125,7 +126,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
           istek_id: istek.current, ...alici, ...gonderen,
           alici_adi: kendime ? gonderen.gonderen_adi : alici.alici_adi,
           alici_telefon: kendime ? gonderen.gonderen_telefon : alici.alici_telefon,
-          mahalle_id: sepetim.mahalleId, siparis_notu: not, gonderen_gizli: !kendime && gizli, once_ara: onceAra,
+          mahalle_id: sepetim.mahalleId, siparis_notu: [ulasilamazsa && `Ulaşılamazsa: ${ulasilamazsa}.`, not].filter(Boolean).join(" ").slice(0, 300), gonderen_gizli: !kendime && gizli, once_ara: onceAra,
           lat: nokta?.lat ?? null, lng: nokta?.lng ?? null, kupon, puan: ind.puan, toplam,
           kalemler: sepet.map((x) => ({ urun: x.urunKodu, tarih: x.tarih, saat: x.saat, adet: x.adet, hediyeMesaji: x.hediyeMesaji, celenkYazisi: x.celenkYazisi, gorsel: x.gorsel })),
         },
@@ -190,13 +191,21 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         </>)}
         {nokta && <p className="kucuk">Konum işaretlendi ✓</p>}
         {onay(onceAra, setOnceAra, "Teslimattan önce alıcı aransın")}
+        <label>Alıcıya ulaşılamazsa
+          <select value={ulasilamazsa} onChange={(e) => setUlasilamazsa(e.target.value)}>
+            <option value="">Beni arayın</option>
+            <option>Komşuya bırakın</option>
+            <option>Güvenliğe veya danışmaya bırakın</option>
+            <option>Daha sonra tekrar deneyin</option>
+          </select>
+        </label>
         </div>
         <div className="adim-kart" data-adim="1" hidden={adim !== 1}>
         <h2>Gönderen (siz)</h2>
         <label>Adınız soyadınız<input autoComplete="name" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_adi")} minLength={2} maxLength={80} required /></label>
         <label>Telefonunuz<input type="tel" autoComplete="tel" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_telefon")} minLength={10} maxLength={20} required /></label>
         {!kendime && onay(gizli, setGizli, "Adım alıcıdan gizlensin")}
-        <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={300} /></label>
+        <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={240} /></label>
         </div>
         <div data-adim="2" hidden={adim !== 2}>
           {ekler.length ? <EkKartlari ekler={ekler} ekle={(u) => sepetim.ekle({ urunKodu: u.kod, tarih: ilk.tarih, saat: ilk.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })} />

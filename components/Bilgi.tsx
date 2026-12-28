@@ -3,6 +3,7 @@ import { bilgiSayfalari, sorular } from "../lib/bilgi";
 import { sadelestir } from "../lib/arama";
 import { useKatalog } from "../lib/katalog";
 import { sayfaBolumleri, type Sayfa } from "../lib/site";
+import { DestekFormu } from "./Talepler";
 
 const kisaAdlar: Record<string, string> = { sss: "Sıkça sorulan sorular", teslimat: "Teslimat koşulları", iade: "İptal ve iade", gizlilik: "Gizlilik ve KVKK", cerez: "Çerez politikası", satis: "Mesafeli satış sözleşmesi", onbilgi: "Ön bilgilendirme", kosullar: "Kullanım şartları" };
 
@@ -36,6 +37,8 @@ function Destek() {
           {ayar.sirket_whatsapp && <a className="ince" href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">WhatsApp</a>}
         </p>
       ) : <p>Telefon ve WhatsApp numarası yakında eklenecek.</p>}
+      <h2>Bize yazın</h2>
+      <DestekFormu />
       <h2>Yardım asistanı</h2>
       <p className="kucuk">Çiçek seçimi, teslimat ve sipariş sorularında yardımcı olur.</p>
       <button className="buton" onClick={() => window.dispatchEvent(new Event("semoza-asistan"))}>💬 Asistanı aç</button>

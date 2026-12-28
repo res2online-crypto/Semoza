@@ -16,6 +16,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
   const [sorun, setSorun] = useState("");
   const son = useRef(0);
   const [yukleniyor, setYukleniyor] = useState(false);
+  const [teslimAlan, setTeslimAlan] = useState("");
   const [ozelGun, setOzelGun] = useState(false);
 
   const oku = async () => {
@@ -41,6 +42,13 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
     else if (islem !== "konum") { setBilgi(""); oku(); }
   };
 
+  // Teslim alan kişinin adı ve teslim konumu. İzin yoksa veya internet kesikse teslimat yine tamamlanır.
+  function teslimBilgisi() {
+    const kaydet = (lat: number | null, lng: number | null) => { sb().rpc("kurye_teslim_bilgi", { p_token: token, p_ad: teslimAlan, p_lat: lat, p_lng: lng }).then(() => {}, () => {}); };
+    kaydet(null, null);
+    navigator.geolocation?.getCurrentPosition((p) => kaydet(p.coords.latitude, p.coords.longitude), () => {}, { timeout: 15000, maximumAge: 60000 });
+  }
+
   // Fotoğraf yüklenip kaydedilmeden sipariş teslim edilmiş sayılmaz.
   async function teslimEt(dosya?: File) {
     if (!dosya) return;
@@ -54,6 +62,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
         return setBilgi("İnternet yok: fotoğraf telefonda saklandı, bağlantı gelince gönderilecek. Listeye dönebilirsiniz.");
       }
       if (sonuc !== "tamam") return setBilgi(sonuc);
+      teslimBilgisi();
       await oku();
     } finally { setYukleniyor(false); }
   }
@@ -62,6 +71,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
     if (!confirm("Sipariş teslim edildi mi?")) return;
     const { error } = await sb().rpc("kurye_teslim", { p_token: token, p_foto: "" });
     if (error) setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
+    else teslimBilgisi();
     oku();
   }
 
@@ -122,6 +132,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
             {g.not && <p>Satıcıya not: {g.not}</p>}
           </div>}
           {yolda && <p className="ku-kutu form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
+          {teslimAsamasi && <div className="ku-kutu"><label>Teslim alan kişi (yazarsanız kaydedilir)<input value={teslimAlan} onChange={(e) => setTeslimAlan(e.target.value)} maxLength={80} placeholder="Örn. kendisi, eşi, güvenlik" /></label></div>}
           <details className="ku-kutu">
             <summary>Teslim edemedim</summary>
             <p className="dugmeler">{["Alıcı evde yok", "Adres yanlış", "Telefon kapalı", "Alıcı kabul etmedi"].map((x) => <button key={x} className="ince" aria-pressed={sorun === x} onClick={() => setSorun(x)}>{sorun === x ? "✓ " : ""}{x}</button>)}</p>

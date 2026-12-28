@@ -8,6 +8,7 @@ import Harita, { type Nokta } from "./Harita";
 import Cizim from "./Cicek";
 import { fotografKucult } from "../lib/kucult";
 import { yerelYaz } from "../lib/yerel";
+import { DestekFormu, TeslimatPuani } from "./Talepler";
 
 export const durumAdlari: Record<string, string> = {
   yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
@@ -63,6 +64,12 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       {s.kalemler.map((x, i) => <p className="takip-kalem" key={i}><b>{x.ad} × {x.adet}</b><br />📅 {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
       {k.ayar.sirket_whatsapp && <p><a className="ince" href={`https://wa.me/${k.ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(`Merhaba, ${s.no} numaralı siparişimin durumunu öğrenmek istiyorum.`)}`} target="_blank" rel="noreferrer">WhatsApp'tan sorun</a></p>}
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
+      {s.durum === "teslim_edildi" && <TeslimatPuani no={s.no} telefon={telefon} />}
+      {s.durum !== "iptal" && (
+        <details className="panel-satir"><summary>{s.durum === "teslim_edildi" ? "Sorun bildir" : "İptal veya değişiklik iste"}</summary>
+          <DestekFormu siparisNo={s.no} telefon={telefon} tur={s.durum === "teslim_edildi" ? "sikayet" : "degisiklik"} turler={s.durum === "teslim_edildi" ? ["sikayet", "soru"] : ["degisiklik", "iptal", "soru"]} />
+        </details>
+      )}
     </div>
   );
 }

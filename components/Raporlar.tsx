@@ -59,7 +59,7 @@ export default function Raporlar({ sayfa }: { sayfa: string }) {
   if (!veri) return <p>{hata || "Yükleniyor…"}</p>;
   const { siparisler: s, iadeler, maliyet, kuryeler } = veri;
   const iade = new Map(iadeler.map((x) => [x.siparis_id, x.tutar]));
-  const ust = <>{hata && <p className="hata">{hata}</p>}{bilgi && <p className="form-bilgi" role="status">{bilgi}</p>}</>;
+  const ust = <><p className="dugmeler yazdirma-yok"><button className="ince" onClick={() => window.print()}>Yazdır / PDF</button></p>{hata && <p className="hata">{hata}</p>}{bilgi && <p className="form-bilgi" role="status">{bilgi}</p>}</>;
   const toplamTutar = (l: r.Siparis[]) => l.reduce((t, x) => t + r.netTutar(x, iade), 0);
   const gun = bugun();
 

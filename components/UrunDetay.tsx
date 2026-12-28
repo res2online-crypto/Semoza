@@ -202,6 +202,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
                 )}
                 <ul className="teslimat-bilgi">
                   <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
+                  {urun.hazirlik_gun ? <li>Bu ürün en az {urun.hazirlik_gun} gün önceden sipariş edilir.</li> : null}
                   {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
                 </ul>
               </>)}

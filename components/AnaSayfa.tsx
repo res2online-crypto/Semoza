@@ -9,6 +9,7 @@ import Logo from "./Logo";
 import Asistan from "./Asistan";
 import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
+import { MusteriYorumlari, Duyuru } from "./AnaEkler";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Yonetim from "./Yonetim";
@@ -283,6 +284,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             {kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum)}
             {serit("Size özel öneriler", onerilen)}
             {serit("Son görüntüledikleriniz", gezilen)}
+            <MusteriYorumlari urunAdi={(kod) => urunler.find((u) => u.kod === kod)?.ad} onUrun={(kod) => { const u = urunler.find((x) => x.kod === kod); if (u) ac({ tur: "urun", slug: u.slug }); }} />
 
             <div className="kap">
               <section className="kutu-bilgi">
@@ -353,6 +355,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       </nav>}
 
       {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && <ReklamSorusu />}
+      {gorunum.tur === "ana" && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
       <BildirimSor uygulama="magaza" uyeId={uye?.id} />
     </KatalogBaglami.Provider>

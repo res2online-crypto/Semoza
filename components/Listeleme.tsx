@@ -4,6 +4,7 @@ import type { Urun } from "../lib/veri";
 import { useKatalog } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
 import Ikon from "./Ikon";
+import { useYorumlar } from "./AnaEkler";
 import { bosFiltre, fiyatAraliklari, filtrele, kategoriAdi, kategoridekiler, type Filtre, type Siralama } from "../lib/filtre";
 
 const SAYFA = 8; // Bir seferde gösterilen ürün sayısı
@@ -22,9 +23,13 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
   const degistir = (y: Partial<Filtre>) => { setF({ ...f, ...y }); setAdet(SAYFA); };
 
   const hepsi = kategoridekiler(urunler, etiket);
-  const sonuc = filtrele(hepsi, f);
+  const yorumlar = useYorumlar();
+  const puan: Record<string, number> = {};
+  [...new Set(yorumlar.map((y) => y.urun_kodu))].forEach((kod) => { const l = yorumlar.filter((y) => y.urun_kodu === kod); puan[kod] = l.reduce((t, y) => t + y.puan, 0) / l.length; });
+  const sonuc = filtrele(hepsi, f, puan);
+  const renkler = [...new Set(hepsi.map((u) => u.renk_adi).filter(Boolean))].sort((a, b) => a!.localeCompare(b!, "tr"));
   const turler = [...new Set(hepsi.map((u) => u.tur))].sort((a, b) => a.localeCompare(b, "tr"));
-  const filtreli = Boolean(f.tur || f.fiyat || f.indirimli);
+  const filtreli = Boolean(f.tur || f.renk || f.fiyat || f.indirimli);
 
   return (
     <section className="kap liste">
@@ -54,6 +59,7 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
           <option value="ucuz">En düşük fiyat</option>
           <option value="pahali">En yüksek fiyat</option>
           <option value="coksatan">Çok satanlar</option>
+          <option value="puan">En yüksek puan</option>
           <option value="yeni">Yeni ürünler</option>
         </select>
       </div>
@@ -68,12 +74,16 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId, 
             <option value="">Çiçek türü</option>
             {turler.map((t) => <option key={t}>{t}</option>)}
           </select>
+          {renkler.length > 0 && <select aria-label="Renk" value={f.renk} onChange={(e) => degistir({ renk: e.target.value })}>
+            <option value="">Renk</option>
+            {renkler.map((x) => <option key={x}>{x}</option>)}
+          </select>}
           <select aria-label="Fiyat aralığı" value={f.fiyat} onChange={(e) => degistir({ fiyat: e.target.value })}>
             <option value="">Fiyat</option>
             {fiyatAraliklari.map((a) => <option key={a.id} value={a.id}>{a.ad}</option>)}
           </select>
           <button aria-pressed={f.indirimli} onClick={() => degistir({ indirimli: !f.indirimli })}>İndirimli</button>
-          {filtreli && <button onClick={() => degistir({ tur: "", fiyat: "", indirimli: false })}>Temizle ✕</button>}
+          {filtreli && <button onClick={() => degistir({ tur: "", renk: "", fiyat: "", indirimli: false })}>Temizle ✕</button>}
         </div>
       )}
 

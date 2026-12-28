@@ -19,6 +19,8 @@ export function uygunDilimler(tarih: string, urun: Urun, mahalle: Mahalle | unde
   const gun = iso(simdi);
   const son = iso(new Date(simdi.getTime() + (gunSayisi(k) - 1) * 86400_000));
   if (tarih < gun || tarih > son || k.kapali.includes(tarih)) return [];
+  // Önceden hazırlık isteyen ürünlerde yakın günler seçilemez.
+  if (urun.hazirlik_gun && tarih < iso(new Date(simdi.getTime() + urun.hazirlik_gun * 86400_000))) return [];
   const t = simdi.getUTCHours() + simdi.getUTCMinutes() / 60;
   const sonSiparis = saat(k.ayar.son_siparis || "16:00");
   const hazirlik = Number(k.ayar.hazirlik_dk || 60) / 60;

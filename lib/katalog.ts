@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { urunler, type Urun } from "./veri";
-import type { Mahalle, Dilim, Kurallar } from "./teslimat";
+import { bugun, type Mahalle, type Dilim, type Kurallar } from "./teslimat";
 import { sb, onizlemeMi } from "./supabase";
 import { yedekKategoriler, siteVarsayilan, type Kategori, type Sayfa } from "./site";
 
@@ -13,7 +13,7 @@ export const useKatalog = () => useContext(KatalogBaglami);
 
 export async function katalogOku(): Promise<Katalog | null> {
   const [u, m, d, k, a, kt, s, c] = await Promise.all([
-    sb().from("urunler").select("*").eq("aktif", true).order("kod"),
+    sb().from("urunler").select("*").eq("aktif", true).order("sira").order("kod"),
     sb().from("mahalleler").select("*").eq("aktif", true).order("ad"),
     sb().from("dilimler").select("*").eq("aktif", true),
     sb().from("kapali_gunler").select("tarih"),
@@ -26,7 +26,7 @@ export async function katalogOku(): Promise<Katalog | null> {
   // Gerçek satışlarda öne çıkanlar "Çok satanlar"a kendiliğinden girer.
   const satis = Array.isArray(c.data) ? (c.data as string[]) : [];
   return {
-    satis, urunler: (u.data as Urun[]).map((x) => (satis.includes(x.kod) && !x.etiketler.includes("coksatan") ? { ...x, etiketler: [...x.etiketler, "coksatan"] } : x)), mahalleler: m.data as Mahalle[], dilimler: d.data as Dilim[],
+    satis, urunler: (u.data as Urun[]).filter((x) => !x.yayin_tarihi || x.yayin_tarihi <= bugun()).map((x) => (satis.includes(x.kod) && !x.etiketler.includes("coksatan") ? { ...x, etiketler: [...x.etiketler, "coksatan"] } : x)), mahalleler: m.data as Mahalle[], dilimler: d.data as Dilim[],
     kapali: k.data.map((x) => x.tarih as string), ayar: { ...siteVarsayilan, ...Object.fromEntries(a.data.map((x) => [x.anahtar, x.deger])) },
     kategoriler: kt.data?.length ? (kt.data as Kategori[]) : yedekKategoriler, sayfalar: (s.data as Sayfa[] | null) ?? [], hazir: true,
   };
