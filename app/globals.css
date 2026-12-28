@@ -177,14 +177,20 @@ button.hata{min-height:44px;text-decoration:underline}
 .bilgi details{border-bottom:1px solid var(--cizgi);padding:10px 0}
 .bilgi summary{font-weight:600;min-height:32px;cursor:pointer}
 .soru{text-align:right;font-weight:600;margin-top:10px}
-.yazdir{padding:16px;text-align:center}
-.not-kagidi{width:148mm;max-width:100%;min-height:100mm;margin:16px auto;background:#fff;border:1px solid var(--cizgi);padding:10mm;display:flex;flex-direction:column}
-.not-kagidi header{background:none;border:0;display:flex;justify-content:space-between;align-items:baseline;color:var(--yesil);padding:0}
-.not-kagidi header strong{font-size:1.6rem}
-.not-metni{flex:1;display:flex;align-items:center;justify-content:center;font:italic 1.35rem/1.5 ui-serif,Georgia,serif;white-space:pre-wrap;padding:8mm 0;overflow-wrap:anywhere}
-.not-gonderen{text-align:right;margin-bottom:6mm}
-.not-kagidi footer{background:none;color:var(--metin);border-top:1px solid var(--cizgi);padding:3mm 0 0;margin:0;font-size:.8rem;text-align:left}
-@media print{body{padding:0;background:#fff}.yazdirma-yok{display:none}.not-kagidi{border:0;margin:0 auto;break-after:page}}
+.yazdir{padding:16px;text-align:center;overflow-x:auto}
+/* A4'te alt alta 3 şerit: solda 10 cm not, sağda adres */
+.a4{width:210mm;margin:16px auto;background:#fff;box-shadow:0 0 0 1px var(--cizgi);text-align:left}
+.serit-kagit{display:flex;height:98.6mm;overflow:hidden;border-bottom:1px dashed #bbb}
+.serit-kagit:nth-child(3){border-bottom:0}
+.not-yuzu{flex:0 0 100mm;display:flex;flex-direction:column;align-items:center;padding:7mm;border-right:1px dashed #bbb;text-align:center}
+.not-marka{font-size:16pt;color:var(--yesil)}
+.not-metni{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.not-gonderen{align-self:flex-end;font-size:11pt;min-height:1.5em}
+.adres-yuzu{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2mm;padding:8mm;font-size:12pt;line-height:1.35;overflow-wrap:anywhere}
+.adres-ad{font-size:16pt;font-weight:700}
+.adres-tel{font-size:14pt}
+.adres-alt{margin-top:4mm;font-size:10pt;color:#555}
+@media print{@page{size:A4 portrait;margin:0}body{padding:0;background:#fff}.yazdirma-yok{display:none}.yazdir{padding:0;overflow:visible}.a4{margin:0;box-shadow:none;break-after:page}.a4:last-child{break-after:auto}}
 .saat-satiri{display:flex;gap:6px;align-items:center;margin-top:8px}
 .hesap .saat-satiri{display:flex}
 .hesap .saat-satiri input{flex:1;min-width:0}
@@ -383,7 +389,7 @@ section.kap.liste{padding-top:0}
 .yp-dugme.ozel{background:#8a5a00;border-color:#8a5a00}
 .satirli{white-space:pre-line}
 .logo-gorsel{max-height:52px;max-width:220px;object-fit:contain}
-.onay-marka .logo-gorsel,.not-kagidi .logo-gorsel{max-height:40px}
+.onay-marka .logo-gorsel,.not-marka .logo-gorsel{max-height:40px}
 .kemerler .site-gorsel,.yuvarlak-menu .site-gorsel{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .afis .site-gorsel,.tanitim .site-gorsel{width:110px;height:110px;object-fit:cover;border-radius:12px}
 .afis .site-gorsel{display:block;width:100%;max-width:280px;height:180px;margin:8px auto 16px}

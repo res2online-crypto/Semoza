@@ -19,21 +19,38 @@ export default function Yazdir({ no }: { no: string }) {
       .then(({ data }) => (data?.length ? setS(data as S[]) : setBilgi("Sipariş bulunamadı veya yönetici girişi gerekli.")));
   }, [no]);
   if (!s) return <main className="kap hesap"><p>{bilgi}</p></main>;
+  const notlar = s.flatMap((s) => s.kalemler.map((k) => ({ s, k })));
+  // Uzun yazı 10 cm'lik kareye sığsın diye harfler küçülür.
+  const boy = (m: string) => (m.length > 260 ? "11pt" : m.length > 160 ? "13pt" : m.length > 80 ? "15pt" : "18pt");
   return (
     <main className="yazdir">
-      <button className="buton yazdirma-yok" onClick={() => window.print()}>Yazdır</button>
-      {s.flatMap((s) => s.kalemler.map((k) => (
-        <article className="not-kagidi" key={k.id}>
-          <header><strong><Logo simge={false} /></strong><small>Gaziantep</small></header>
-          <p className="not-metni">{k.celenk_yazisi || k.secim?.hediyeMesaji || " "}</p>
-          {!s.gonderen_gizli && <p className="not-gonderen">— {s.gonderen_adi}</p>}
-          <footer>
-            <p><b>{s.alici_adi}</b> · {s.alici_telefon}</p>
-            <p>{s.acik_adres}, {s.mahalle}, {s.ilce}/Gaziantep</p>
-            <p>{s.no} · {k.ad} · {tarihYazisi(k.tarih)} {k.saat_yazi}</p>
-          </footer>
-        </article>
-      )))}
+      <div className="yazdirma-yok">
+        <button className="buton" onClick={() => window.print()}>Yazdır</button>
+        <p className="kucuk">{notlar.length} not, {Math.ceil(notlar.length / 3)} adet A4. Yazdırırken kâğıt: A4, kenar boşluğu: Yok, ölçek: %100.</p>
+      </div>
+      {Array.from({ length: Math.ceil(notlar.length / 3) }, (_, i) => (
+        <div className="a4" key={i}>
+          {notlar.slice(i * 3, i * 3 + 3).map(({ s, k }) => {
+            const metin = k.celenk_yazisi || k.secim?.hediyeMesaji || "";
+            return (
+              <article className="serit-kagit" key={k.id}>
+                <div className="not-yuzu">
+                  <strong className="not-marka"><Logo simge={false} /></strong>
+                  <p className="not-metni" style={{ fontSize: boy(metin) }}>{metin}</p>
+                  <p className="not-gonderen">{!s.gonderen_gizli && `— ${s.gonderen_adi}`}</p>
+                </div>
+                <div className="adres-yuzu">
+                  <p className="adres-ad">{s.alici_adi}</p>
+                  <p className="adres-tel">{s.alici_telefon}</p>
+                  <p>{s.acik_adres}</p>
+                  <p><b>{s.mahalle}, {s.ilce} / Gaziantep</b></p>
+                  <p className="adres-alt">{tarihYazisi(k.tarih)}, {k.saat_yazi}<br />{k.ad}<br />{s.no}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ))}
     </main>
   );
 }
