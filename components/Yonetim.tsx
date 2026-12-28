@@ -168,7 +168,7 @@ function kalanYazi(s: Satir) {
 
 function excelIndir(liste: Satir[]) {
   const hucre = (x: unknown) => { const t = String(x ?? ""); return `"${(/^[=+\-@\t\r]/.test(t) ? "'" + t : t).replace(/"/g, '""')}"`; };
-  const satirlar = [["Sipariş No", "Durum", "Teslimat günü", "Saat", "Ürünler", "Toplam (TL)", "Alıcı", "Alıcı telefon", "Adres", "Gönderen", "Gönderen telefon", "Not"],
+  const satirlar = [["Sipariş No", "Durum", "Teslimat günü", "Saat", "Ürünler", "Toplam (TL)", "Alıcı", "Alıcı telefon", "Adres", "Gönderen", "Gönderen telefon", "Satıcıya not"],
     ...liste.map((s) => [s.no, durumAdlari[s.durum], s.kalemler[0]?.tarih, s.kalemler[0]?.saat_yazi, s.kalemler.map((k: Satir) => `${k.ad} x${k.adet}`).join(", "), s.toplam, s.alici_adi, s.alici_telefon, `${s.acik_adres}, ${s.mahalle}, ${s.ilce}`, s.gonderen_adi, s.gonderen_telefon, s.siparis_notu])];
   const url = URL.createObjectURL(new Blob(["\ufeff" + satirlar.map((x) => x.map(hucre).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
