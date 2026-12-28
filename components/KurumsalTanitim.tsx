@@ -1,9 +1,11 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
+import { useKatalog } from "../lib/katalog";
 
 // Kurumsal sayfasının görsel bölümü: tanıtım, "sizi arayalım" formu, hizmet kartları ve yardım kutusu.
 export function KurumsalUst() {
+  const { ayar } = useKatalog();
   const [bilgi, setBilgi] = useState("");
   const [tamam, setTamam] = useState(false);
   const [bekliyor, setBekliyor] = useState(false);
@@ -21,8 +23,8 @@ export function KurumsalUst() {
   return (
     <>
       <div className="kr-afis">
-        <h2>Kurumunuza özel çiçek ve hediye hizmeti</h2>
-        <p>Açılıştan personel kutlamasına, toplu teslimattan özel tasarıma kadar yanınızdayız. Formu doldurun, sizi arayalım.</p>
+        {ayar.kurumsal_afis_baslik && <h2>{ayar.kurumsal_afis_baslik}</h2>}
+        {ayar.kurumsal_afis_metin && <p className="satirli">{ayar.kurumsal_afis_metin}</p>}
         <Cizim />
       </div>
       <form onSubmit={gonder}>
@@ -39,22 +41,23 @@ export function KurumsalUst() {
 }
 
 const kartlar = [
-  ["kirmizi", "Etkinlik ve açılışlar", "Açılış, toplantı, terfi ve organizasyonlarınız için çelenk, ferforje ve masa aranjmanları hazırlıyoruz.",
+  [1, "kirmizi",
     <path key="a" d="M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 3.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM8.500 14 7 21l5-2.500L17 21l-1.500-7" />],
-  ["yesil", "Müşteri ve iş ortağı hediyeleri", "İş ortaklarınıza ve müşterilerinize, notunuzla birlikte Gaziantep içinde adresine teslim hediyeler gönderin.",
+  [2, "yesil",
     <path key="b" d="M4 9h16v4H4zM5.500 13h13v8h-13zM12 9v12M12 9C10 4 5 4 6.500 7.500 7.500 9 12 9 12 9Zm0 0c2-5 7-5 5.500-1.500C16.500 9 12 9 12 9Z" />],
-  ["mavi", "Personel kutlamaları", "Doğum günü, yeni iş, emeklilik gibi günlerde çalışanlarınızı mutlu edin. Liste verin, tek tek teslim edelim.",
+  [3, "mavi",
     <path key="c" d="M8 4h8v6a4 4 0 0 1-8 0V4ZM8 6H4c0 4 2 5 4 5m8-5h4c0 4-2 5-4 5m-4 3v4m-4 3h8l-1-3H9l-1 3Z" />],
 ] as const;
 
 export function KurumsalAlt({ onYardim }: { onYardim: () => void }) {
+  const { ayar } = useKatalog();
   return (
     <>
-      {kartlar.map(([renk, baslik, metin, cizgi]) => (
-        <div className={`kr-kart ${renk}`} key={baslik}>
+      {kartlar.map(([n, renk, cizgi]) => ayar[`kurumsal_kart${n}_baslik`] && (
+        <div className={`kr-kart ${renk}`} key={n}>
           <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">{cizgi}</svg></i>
-          <h3>{baslik}</h3>
-          <p>{metin}</p>
+          <h3>{ayar[`kurumsal_kart${n}_baslik`]}</h3>
+          <p className="satirli">{ayar[`kurumsal_kart${n}_metin`]}</p>
         </div>
       ))}
       <div className="kr-yardim">

@@ -12,6 +12,7 @@ const mesajı = (e: { code?: string; message: string }) => (e.code === "P0001" ?
 
 export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null; onGiris: () => void; onYardim: () => void }) {
   const [firma, setFirma] = useState<Firma | null | undefined>(undefined);
+  const { ayar } = useKatalog();
   const [talepler, setTalepler] = useState<Talep[]>([]);
   const [hata, setHata] = useState("");
   const yukle = useCallback(async () => {
@@ -35,7 +36,7 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
     const { error } = await sb().rpc("kurumsal_cevap", { p_id: id, p_kabul: kabul });
     setHata(error ? mesajı(error) : ""); yukle();
   }
-  const bas = <><h1>Kurumsal Müşterilerimiz</h1><p className="kucuk">Fabrika, okul, hastane ve firmalar için.</p></>;
+  const bas = <><h1>{ayar.kurumsal_baslik}</h1>{ayar.kurumsal_alt && <p className="kucuk">{ayar.kurumsal_alt}</p>}</>;
   // Onaylı firma dışındaki herkes tanıtım sayfasını görür; hesap işlemleri formun altında.
   const sayfa = (hesap: ReactNode) => (
     <section className="kap hesap kurumsal">{bas}

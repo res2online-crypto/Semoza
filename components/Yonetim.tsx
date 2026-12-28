@@ -18,7 +18,7 @@ import { slugla } from "../lib/urun";
 import { bugun, tarihYazisi } from "../lib/teslimat";
 import { ilceler } from "../lib/veri";
 import { siteVarsayilan, type Kategori } from "../lib/site";
-import { Gorunum, AnaSayfaYazilari, Kategoriler, Sayfalar } from "./SiteDuzenle";
+import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
 import { magazaKoku } from "../lib/adres";
 import { fotografKucult } from "../lib/kucult";
@@ -631,7 +631,7 @@ const menu: [string, [string, string, string?][]][] = [
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Malzemeler", "Malzeme ve reçete"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
   ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu]],
-  ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
+  ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
   ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
 ];
 
@@ -757,6 +757,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "Acilis" && <AcilisPaneli />}
       {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
+      {sekme === "KurumsalSayfasi" && <KurumsalSayfasi yap={yap} />}
       {sekme === "Kategoriler" && <Kategoriler yap={yap} />}
       {sekme === "Sayfalar" && <Sayfalar yap={yap} />}
       

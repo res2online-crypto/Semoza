@@ -288,9 +288,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
                 <p className="kucuk">Abone olarak kampanya e-postası almayı kabul edersiniz. Deneme döneminde gerçek adres yazmayın.</p>
               </section>
               <section className="kutu-bilgi">
-                <h2>Kurumsal sipariş</h2>
-                <p>Fabrika, okul, hastane ve firmalar için toplu çiçek siparişi.</p>
-                <button className="buton sepete" onClick={() => ac({ tur: "kurumsal" })}>Kurumsal giriş / başvuru</button>
+                <h2>{ayar.kurumsal_kutu_baslik}</h2>
+                {ayar.kurumsal_kutu_metin && <p>{ayar.kurumsal_kutu_metin}</p>}
+                <button className="buton sepete" onClick={() => ac({ tur: "kurumsal" })}>{ayar.kurumsal_dugme || "Kurumsal giriş / başvuru"}</button>
               </section>
               {ayar.hakkinda_metin && <section>
                 <h2>{ayar.hakkinda_baslik}</h2>

@@ -88,6 +88,16 @@ export function Gorunum({ yap }: { yap: Yap }) {
   );
 }
 
+export function KurumsalSayfasi({ yap }: { yap: Yap }) {
+  const kart = (n: number): Alan[] => [[`kurumsal_kart${n}_baslik`, "Kart başlığı (boşsa kart görünmez)"], [`kurumsal_kart${n}_metin`, "Kart yazısı", "uzun"]];
+  const gruplar: [string, Alan[]][] = [
+    ["Ana sayfadaki kurumsal kutusu", [["kurumsal_kutu_baslik", "Başlık"], ["kurumsal_kutu_metin", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_dugme", "Düğme yazısı"]]],
+    ["Sayfa başlığı ve üst bölüm", [["kurumsal_baslik", "Sayfa başlığı"], ["kurumsal_alt", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_afis_baslik", "Görselli bölüm başlığı"], ["kurumsal_afis_metin", "Görselli bölüm yazısı", "uzun"]]],
+    ["Hizmet kartı 1", kart(1)], ["Hizmet kartı 2", kart(2)], ["Hizmet kartı 3", kart(3)],
+  ];
+  return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;
+}
+
 export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"]];
   const gruplar: [string, Alan[]][] = [
