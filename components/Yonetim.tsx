@@ -782,6 +782,14 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
     setTimeout(() => setBilgi(""), 3000);
   };
 
+  // Ayrı panel adresindeki giriş, kurye girişiyle aynı görünümde.
+  if (panel && !uyeId) return (
+    <main className="ku-giris">
+      <div className="ku-marka"><img src="/panel-192.png" alt="" /><h1>Semoza Yönetim</h1><p>Yönetici hesabınızla giriş yapın.</p></div>
+      <section><PanelGiris /></section>
+    </main>
+  );
+
   if (!uyeId || !yetki?.length) return (
     <main className="kap hesap"><h1>Yönetim paneli</h1>
       <p>{!uyeId ? "Yönetici hesabınızla giriş yapın." : yetki === null ? "Kontrol ediliyor…" : "Bu hesabın panel yetkisi yok."}</p>
