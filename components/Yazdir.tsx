@@ -34,7 +34,6 @@ export default function Yazdir({ no }: { no: string }) {
             return (
               <article className="serit-kagit" key={k.id}>
                 <div className="not-yuzu">
-                  <div className="not-marka" />
                   <p className="not-metni" style={{ fontSize: boy(metin) }}>{metin}</p>
                   <p className="not-gonderen">{!s.gonderen_gizli && `— ${s.gonderen_adi}`}</p>
                 </div>

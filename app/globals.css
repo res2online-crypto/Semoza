@@ -183,9 +183,10 @@ button.hata{min-height:44px;text-decoration:underline}
 .serit-kagit{display:flex;height:98.6mm;overflow:hidden;border-bottom:1px dashed #bbb}
 .serit-kagit:nth-child(3){border-bottom:0}
 .not-yuzu{flex:0 0 100mm;display:flex;flex-direction:column;align-items:center;padding:7mm;border-right:1px dashed #bbb;text-align:center}
-.not-marka{height:12mm;flex:0 0 12mm}
+/* Kâğıdın ortasında basılı soluk logo var; yazı tam ortaya, logonun üstüne gelir. */
 .not-metni{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-family:ui-serif,Georgia,serif;font-style:italic;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
 .not-gonderen{align-self:flex-end;font-size:11pt;min-height:1.5em}
+.not-yuzu::before{content:"";flex:0 0 1.5em;font-size:11pt}
 .adres-yuzu{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2mm;padding:8mm;font-size:12pt;line-height:1.35;overflow-wrap:anywhere}
 .adres-ad{font-size:16pt;font-weight:700}
 .adres-tel{font-size:14pt}
