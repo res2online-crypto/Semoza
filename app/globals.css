@@ -787,3 +787,17 @@ footer.alt-bilgi .alt-yasal button{display:flex;justify-content:space-between;wi
 .asistan input{flex:1;min-width:0;font-size:16px;min-height:46px;border:1px solid #9aa39e;border-radius:99px;padding:0 16px}
 .asistan form button{flex:0 0 46px;height:46px;border-radius:50%;background:var(--yesil);color:#fff}
 @media(min-width:760px){.asistan{inset:auto 20px 20px auto;width:400px;height:min(640px,85dvh);border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.25)}.asistan-ac,.asistan-ac.yuksek{bottom:110px}}
+/* Hediye notu: hazır notlar ve yapay zekâ */
+.hediye-notu{margin-top:10px}
+.not-dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.not-dugmeler button{min-height:48px;padding:6px 8px;border-radius:14px;border:1px solid var(--yesil);background:#fff;color:var(--yesil);font-weight:700}
+.not-dugmeler button[aria-expanded=true]{background:var(--yesil);color:#fff}
+.not-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px;background:#f4f7f5;border:1px solid var(--cizgi);border-radius:16px;padding:12px}
+.not-gruplar{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.not-gruplar button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid var(--cizgi);font-weight:600}
+.not-gruplar button[aria-pressed=true]{background:var(--yesil-acik);border-color:var(--yesil);color:var(--yesil)}
+.not-kart{text-align:left;background:#fff;border:1px solid var(--cizgi);border-radius:14px;padding:12px;line-height:1.55;color:var(--metin)}
+.not-panel label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.not-panel select,.not-panel input{width:100%;min-height:46px;font-size:16px;border:1px solid #9aa39e;border-radius:10px;background:#fff;padding:0 12px;margin:0}
+.not-sonuc{background:#fff;border:2px solid var(--yesil);border-radius:14px;padding:12px;display:grid;gap:10px}
+.not-sonuc p{margin:0;line-height:1.6}

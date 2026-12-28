@@ -2,5 +2,10 @@
   // Cloudflare yayın ayarı. "name", Cloudflare'daki proje adıyla aynı olmalı.
   "name": "semoza",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./out", "not_found_handling": "single-page-application" }
+  // /api/not: hediye notunu yazan yapay zekâ servisi (günlük ücretsiz hak).
+  "main": "worker/index.js",
+  "ai": { "binding": "AI" },
+  // Bir kişi dakikada en fazla 5 not yazdırabilir.
+  "ratelimits": [{ "name": "SINIR", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "assets": { "directory": "./out", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] }
 }

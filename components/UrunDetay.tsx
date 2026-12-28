@@ -13,6 +13,7 @@ import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
 import Galeri from "./Galeri";
 import KonumSecimi from "./KonumSecimi";
 import YorumFotografi from "./YorumFotografi";
+import HediyeNotu from "./HediyeNotu";
 
 type Yorum = { id: number; ad: string; puan: number; metin: string; foto?: string };
 const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
@@ -225,6 +226,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
                 {celenkMi(urun)
                   ? <textarea rows={2} maxLength={120} value={celenkYazisi} onChange={(e) => setCelenk(e.target.value)} placeholder="Örn. Hayırlı olsun – Yılmaz Ailesi" aria-label="Çelenk yazısı" />
                   : <textarea rows={3} maxLength={250} value={hediyeMesaji} onChange={(e) => setHediye(e.target.value)} placeholder="Karta basılacak mesaj (ücretsiz, isteğe bağlı)" aria-label="Hediye mesajı" />}
+                {!celenkMi(urun) && <HediyeNotu onSec={setHediye} />}
               </fieldset>
             </section>
           </>)}
