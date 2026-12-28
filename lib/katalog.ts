@@ -5,14 +5,14 @@ import type { Mahalle, Dilim, Kurallar } from "./teslimat";
 import { sb, onizlemeMi } from "./supabase";
 import { yedekKategoriler, siteVarsayilan, type Kategori, type Sayfa } from "./site";
 
-export type Katalog = Kurallar & { urunler: Urun[]; mahalleler: Mahalle[]; kategoriler: Kategori[]; sayfalar: Sayfa[]; hazir: boolean };
+export type Katalog = Kurallar & { urunler: Urun[]; mahalleler: Mahalle[]; kategoriler: Kategori[]; sayfalar: Sayfa[]; satis?: string[]; hazir: boolean };
 
 export const bosKatalog: Katalog = { urunler, mahalleler: [], dilimler: [] as Dilim[], kapali: [], ayar: siteVarsayilan, kategoriler: yedekKategoriler, sayfalar: [], hazir: false };
 export const KatalogBaglami = createContext<Katalog>(bosKatalog);
 export const useKatalog = () => useContext(KatalogBaglami);
 
 export async function katalogOku(): Promise<Katalog | null> {
-  const [u, m, d, k, a, kt, s] = await Promise.all([
+  const [u, m, d, k, a, kt, s, c] = await Promise.all([
     sb().from("urunler").select("*").eq("aktif", true).order("kod"),
     sb().from("mahalleler").select("*").eq("aktif", true).order("ad"),
     sb().from("dilimler").select("*").eq("aktif", true),
@@ -20,10 +20,13 @@ export async function katalogOku(): Promise<Katalog | null> {
     sb().from("ayarlar").select("*"),
     sb().from("kategoriler").select("*").eq("aktif", true).order("sira"),
     sb().from("sayfalar").select("*"),
+    sb().rpc("cok_satanlar"),
   ]);
   if (u.error || m.error || d.error || k.error || a.error) return null;
+  // Gerçek satışlarda öne çıkanlar "Çok satanlar"a kendiliğinden girer.
+  const satis = Array.isArray(c.data) ? (c.data as string[]) : [];
   return {
-    urunler: u.data as Urun[], mahalleler: m.data as Mahalle[], dilimler: d.data as Dilim[],
+    satis, urunler: (u.data as Urun[]).map((x) => (satis.includes(x.kod) && !x.etiketler.includes("coksatan") ? { ...x, etiketler: [...x.etiketler, "coksatan"] } : x)), mahalleler: m.data as Mahalle[], dilimler: d.data as Dilim[],
     kapali: k.data.map((x) => x.tarih as string), ayar: { ...siteVarsayilan, ...Object.fromEntries(a.data.map((x) => [x.anahtar, x.deger])) },
     kategoriler: kt.data?.length ? (kt.data as Kategori[]) : yedekKategoriler, sayfalar: (s.data as Sayfa[] | null) ?? [], hazir: true,
   };

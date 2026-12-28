@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Urun } from "../lib/veri";
+import { benzerUrunler } from "../lib/urun";
+import { yerelOku } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
@@ -30,6 +32,8 @@ import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
   const [hatirlatma, setHatirlatma] = useState("");
+  const [sepetNotuKapali, setSepetNotuKapali] = useState(false);
+  const [gorulen, setGorulen] = useState<string[]>([]);
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
   const [kuryeSitesi, setKuryeSitesi] = useState(false);
@@ -74,6 +78,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     window.addEventListener("popstate", oku);
     return () => window.removeEventListener("popstate", oku);
   }, []);
+
+  // Telefonda saklanan son gezilen ürünler
+  useEffect(() => { setGorulen(yerelOku<string[]>("semoza-gorulen", [])); }, [gorunum]);
 
   // Yaklaşan özel gün hatırlatması (14 gün içinde)
   const uyeId = uye?.id;
@@ -124,6 +131,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const bolum = (b: Kategori) => {
     const liste = urunler.filter((u) => u.etiketler.includes(b.etiket));
     if (!liste.length) return null;
+    // Çok satanlarda gerçek satış sırası öne alınır.
+    const sira = (u: Urun) => { const i = katalog.satis?.indexOf(u.kod) ?? -1; return i < 0 ? 99 : i; };
+    if (b.etiket === "coksatan") liste.sort((x, y) => sira(x) - sira(y));
     return (
       <section className="urun-bolumu kap" key={b.etiket}>
         <div className="baslik-satir">
@@ -134,6 +144,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       </section>
     );
   };
+  const serit = (baslik: string, liste: Urun[]) => liste.length > 0 && (
+    <section className="urun-bolumu kap"><div className="baslik-satir"><h2>{baslik}</h2></div><div className="serit">{liste.map(kart)}</div></section>
+  );
+  const gezilen = gorulen.map((kod) => urunler.find((u) => u.kod === kod)).filter(Boolean) as Urun[];
+  const onerilen = gezilen.length ? benzerUrunler(urunler.filter((u) => !gorulen.includes(u.kod)), gezilen[0], 6) : [];
+  const sepetAdedi = sepetim.sepet.reduce((t, s) => t + s.adet, 0);
   // Panelden fotoğraf yüklenmişse o, yoksa çizim gösterilir.
   const gorsel = (foto: string, kap: Urun["kap"], renk: string) => (foto ? <img className="site-gorsel" src={foto} alt="" /> : <Cizim kap={kap} renk={renk} />);
 
@@ -170,6 +186,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       </header>}
 
       <main className="gecis" key={sonuc ? "arama" : `${gorunum.tur}-${urun?.kod ?? ""}-${"etiket" in gorunum ? gorunum.etiket : ""}-${"sayfa" in gorunum ? gorunum.sayfa : ""}`}>
+        {sepetAdedi > 0 && !sepetNotuKapali && !sade && gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && (
+          <div className="kap"><div className="sepet-hatirlatma" role="status">
+            <button onClick={() => ac({ tur: "sepet" })}>🛒 Sepetinizde {sepetAdedi} ürün sizi bekliyor. <b>Siparişi tamamla ›</b></button>
+            <button aria-label="Hatırlatmayı kapat" onClick={() => setSepetNotuKapali(true)}>✕</button>
+          </div></div>
+        )}
         {hatirlatma && gorunum.tur === "ana" && <p className="kap form-bilgi">🎁 {hatirlatma}. Teslimatı şimdiden planlayabilirsiniz.</p>}
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
@@ -252,6 +274,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             </div>}
 
             {kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum)}
+            {serit("Size özel öneriler", onerilen)}
+            {serit("Son görüntüledikleriniz", gezilen)}
 
             <div className="kap">
               <section className="kutu-bilgi">

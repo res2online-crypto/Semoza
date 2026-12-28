@@ -1,9 +1,10 @@
 "use client";
 import type { Urun } from "../lib/veri";
 import { tl } from "../lib/arama";
+import { ekUrunMu, fiyati } from "../lib/urun";
 import { useKatalog } from "../lib/katalog";
 import { satirHatasi, satirTutari, sepetToplami, urunu, type Satir, type Sepetim } from "../lib/sepet";
-import { dilimYazisi, tarihYazisi } from "../lib/teslimat";
+import { dilimYazisi, tarihYazisi, uygunDilimler } from "../lib/teslimat";
 import KonumSecimi from "./KonumSecimi";
 import Cizim from "./Cicek";
 
@@ -27,6 +28,11 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
   const { sepet } = sepetim;
   const mahalle = k.mahalleler.find((m) => m.id === sepetim.mahalleId);
   const sorunlu = sepet.some((s) => satirHatasi(s, mahalle, k));
+
+  // Ek ürünler, sepetteki ilk ürünün teslimat zamanıyla tek dokunuşla eklenir.
+  const ilk = sepet.find((s) => !satirHatasi(s, mahalle, k));
+  const ekler = ilk ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
+    && uygunDilimler(ilk.tarih, u, mahalle, k).some((d) => d.kod === ilk.saat)).slice(0, 6) : [];
 
   return (
     <section className="kap hesap">
@@ -58,6 +64,20 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
           </div>
         );
       })}
+
+      {ekler.length > 0 && (<>
+        <h2>Yanına ekleyin</h2>
+        {ekler.map((u) => (
+          <div className="sepet-satir" key={u.kod}>
+            {u.fotograflar[0] ? <img src={u.fotograflar[0]} alt="" /> : <Cizim kap={u.kap} renk={u.renk} />}
+            <div>
+              <h2>{u.ad}</h2>
+              <p><b>{tl(fiyati(u))}</b></p>
+              <button className="ince" onClick={() => sepetim.ekle({ urunKodu: u.kod, tarih: ilk!.tarih, saat: ilk!.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })}>Sepete ekle</button>
+            </div>
+          </div>
+        ))}
+      </>)}
 
       {sepet.length > 0 && (<>
         <p className="toplam"><span>Teslimat</span><span>Ücretsiz</span></p>
