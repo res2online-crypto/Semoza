@@ -643,8 +643,8 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
   .yp-tablo tbody td:nth-child(10){display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid var(--cizgi);padding-top:8px}
   .yp-tablo tbody td:nth-child(10) .yp-dugme{margin:0;min-height:42px}
 }
-.logo-marka{height:44px;width:auto;max-width:230px}
-.onay-marka .logo-marka{height:32px}
+.logo-marka{height:56px;width:auto;max-width:230px;object-fit:contain}
+.onay-marka .logo-marka{height:44px}
 
 /* Kurumsal tanıtım sayfası */
 .kr-afis{background:linear-gradient(180deg,#f0faf4,#e2f4e9);border-radius:18px;padding:20px 18px 8px;margin-top:14px}
@@ -754,7 +754,7 @@ details.panel-satir[open]>summary{border-bottom:1px solid var(--cizgi);margin-bo
 /* Sitenin alt bölümü: açık zemin, açılır başlıklar */
 footer.alt-bilgi{background:#f7f8f7;color:var(--metin);border-top:1px solid var(--cizgi);padding:28px 0 30px;text-align:center}
 .alt-logo{display:inline-flex;align-items:center;color:var(--yesil);font-weight:800;font-size:1.3rem}
-.alt-logo img{height:38px;width:auto}
+.alt-logo img{height:64px;width:auto}
 .alt-yazi{margin:8px 0 0;color:var(--soluk)}
 .alt-sosyal{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
 .alt-sosyal:empty{display:none}

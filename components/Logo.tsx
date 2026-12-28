@@ -5,7 +5,7 @@ import { useKatalog } from "../lib/katalog";
 export default function Logo({ simge = true }: { simge?: boolean }) {
   const { ayar } = useKatalog();
   if (ayar.logo_gorsel) return <img className="logo-gorsel" src={ayar.logo_gorsel} alt={ayar.logo_yazi} />;
-  if (ayar.logo_yazi === "semoza") return <img className="logo-marka" src="/logo.svg" alt="semoza" />;
+  if (ayar.logo_yazi === "semoza") return <img className="logo-marka" src="/logo.png" alt="semoza Botanik Bahçe" />;
   return (
     <>
       {simge && (

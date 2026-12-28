@@ -20,7 +20,7 @@ const gizle = `if(/^(semoza-)?(yonetim|kurye)\\./.test(location.hostname))docume
 const uygulama = `(function(){var h=location.hostname;
 var u=/^(semoza-)?kurye\\./.test(h)?["kurye","Semoza Kurye","/kurye-sw.js","semoza-kurye-1"]:/^(semoza-)?yonetim\\./.test(h)?["panel","Semoza Panel","/sw.js","semoza-1"]:["magaza","Semoza","/sw.js","semoza-1"];
 var ekle=function(t,o){var e=document.createElement(t);for(var k in o)e.setAttribute(k,o[k]);document.head.appendChild(e)};
-ekle("link",{rel:"icon",type:"image/svg+xml",href:"/amblem.svg"});ekle("link",{rel:"manifest",href:"/"+u[0]+".webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/"+u[0]+"-180.png"});
+ekle("link",{rel:"icon",type:"image/png",href:"/amblem.png"});ekle("link",{rel:"manifest",href:"/"+u[0]+".webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/"+u[0]+"-180.png"});
 ekle("meta",{name:"apple-mobile-web-app-capable",content:"yes"});ekle("meta",{name:"apple-mobile-web-app-title",content:u[1]});ekle("meta",{name:"theme-color",content:"#13854b"});
 // Açılış animasyonu yalnızca ana ekrana eklenmiş mağaza uygulamasında, her açılışta bir kez.
 try{if(u[0]==="magaza"&&(navigator.standalone||matchMedia("(display-mode: standalone)").matches)&&!sessionStorage.getItem("semoza-acilis")){var a={};try{a=JSON.parse(localStorage.getItem("semoza-acilis-ayar"))||{}}catch(x){}if(a.acik===false)throw 0;var k=document.documentElement.style;if(a.sure)k.setProperty("--ac-sure",a.sure+"s");if(a.renk)k.setProperty("--ac-renk",a.renk);sessionStorage.setItem("semoza-acilis","1");document.documentElement.classList.add("acilis")}}catch(e){}
