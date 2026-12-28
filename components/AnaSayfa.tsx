@@ -366,7 +366,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && !konumAcik && <ReklamSorusu />}
       {gorunum.tur === "ana" && !konumAcik && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
-      {konumAcik && <KonumPenceresi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} onKapat={konumKapat} />}
+      {konumAcik && <KonumPenceresi sayfa={gorunum.tur} mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} onKapat={konumKapat} />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
       <BildirimSor uygulama="magaza" uyeId={uye?.id} />
     </KatalogBaglami.Provider>

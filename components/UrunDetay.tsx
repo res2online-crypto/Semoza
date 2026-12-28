@@ -28,7 +28,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
   const [zaman, setZaman] = useState({ tarih: "", saat: "" });
   // Mahalle değişince seçilen gün ve saat sıfırlanır.
   const oncekiMahalle = useRef(sepetim.mahalleId);
-  useEffect(() => { if (oncekiMahalle.current !== sepetim.mahalleId) { oncekiMahalle.current = sepetim.mahalleId; setZaman({ tarih: "", saat: "" }); } }, [sepetim.mahalleId]);
+  useEffect(() => { if (oncekiMahalle.current !== sepetim.mahalleId) { oncekiMahalle.current = sepetim.mahalleId; setZaman({ tarih: "", saat: "" }); document.getElementById("teslimat")?.scrollIntoView({ behavior: "smooth" }); } }, [sepetim.mahalleId]);
   const [hediyeMesaji, setHediye] = useState("");
   const [celenkYazisi, setCelenk] = useState("");
   const [gorsel, setGorsel] = useState({ yol: "", ad: "" });
@@ -87,8 +87,8 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
   }
 
   function ekle() {
-    const hata = !mahalle ? "Teslimat ilçesi ve mahallesini seçin."
-      : !dilimler.some((d) => d.kod === zaman.saat) ? "Teslimat günü ve saatini seçin."
+    if (!mahalle) return onKonum();
+    const hata = !dilimler.some((d) => d.kod === zaman.saat) ? "Teslimat günü ve saatini seçin."
       : celenkMi(urun) && celenkYazisi.trim().length < 2 ? "Çelenk yazısını girin."
       : urun.tip === "kisisel" && !gorsel.yol ? "Saksıya basılacak görseli yükleyin." : "";
     if (hata) {
