@@ -17,8 +17,6 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
   const son = useRef(0);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [ozelGun, setOzelGun] = useState(false);
-  const [cep, setCep] = useState(false);
-  const basili = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const oku = async () => {
     const { data, error } = await sb().rpc("kurye_gorev", { p_token: token });
@@ -123,17 +121,7 @@ export default function Kurye({ token, onGeri, sahiplen = false }: { token: stri
             {g.kalemler?.map((x) => <p key={x}>{x}</p>)}
             {g.not && <p>Satıcıya not: {g.not}</p>}
           </div>}
-          {yolda && <div className="ku-kutu form-bilgi">
-            <p>Konumunuz müşteriye gösteriliyor. <b>Ekranı kilitlemeyin</b>, telefonu cebe koyarken Cep modunu açın.</p>
-            <button type="button" className="ku-btn ku-cep-ac" onClick={() => setCep(true)}>🌙 Cep modu</button>
-          </div>}
-          {yolda && cep && (
-            <button type="button" className="ku-cep" aria-label="Cep modundan çıkmak için basılı tutun" onContextMenu={(e) => e.preventDefault()}
-              onPointerDown={() => { basili.current = setTimeout(() => setCep(false), 1200); }}
-              onPointerUp={() => clearTimeout(basili.current)} onPointerCancel={() => clearTimeout(basili.current)} onPointerLeave={() => clearTimeout(basili.current)}>
-              <span>Konum gönderiliyor<br /><small>Çıkmak için ekrana basılı tutun</small></span>
-            </button>
-          )}
+          {yolda && <p className="ku-kutu form-bilgi">Konumunuz müşteriye gösteriliyor. Bu sayfa açık ve ekran açık kalmalı.</p>}
           <details className="ku-kutu">
             <summary>Teslim edemedim</summary>
             <p className="dugmeler">{["Alıcı evde yok", "Adres yanlış", "Telefon kapalı", "Alıcı kabul etmedi"].map((x) => <button key={x} className="ince" aria-pressed={sorun === x} onClick={() => setSorun(x)}>{sorun === x ? "✓ " : ""}{x}</button>)}</p>

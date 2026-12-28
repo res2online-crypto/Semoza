@@ -689,10 +689,6 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .sip-diger:empty{display:none}
 
 .oturum-bekle{padding-top:40px;text-align:center}
-/* Kurye cep modu: ekran açık ama siyah, yanlışlıkla dokunmaya karşı basılı tutarak çıkılır */
-.ku-cep-ac{margin-top:10px;width:100%}
-.ku-cep{position:fixed;inset:0;z-index:999;width:100%;height:100dvh;background:#000;color:#3d5c4a;display:grid;place-items:center;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-weight:700}
-.ku-cep small{font-weight:400}
 /* Bütün liste ve kayıt satırları kart görünümünde (yönetim, kurumsal, müşteri) */
 .panel-satir{border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:14px;margin-top:12px;border-left:5px solid var(--yesil);overflow-wrap:anywhere}
 .panel-satir>p:first-child>b:first-child,.panel-satir>b:first-child{display:inline-block;font-size:1.06rem;margin-bottom:4px}
