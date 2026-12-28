@@ -19,3 +19,12 @@ html.acilis #acilis{display:flex;position:fixed;inset:0;z-index:100;flex-directi
 @keyframes ac-dus{15%{opacity:.85}100%{opacity:0;translate:30px 105vh;rotate:320deg}}
 @keyframes ac-kapan{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){html.acilis #acilis{animation-delay:.8s}#acilis *{animation-duration:.01s!important;animation-delay:0s!important}.ac-yaprak{display:none}}
+/* Panelden yüklenen dosya ve süre */
+html.acilis #acilis{animation-delay:var(--ac-sure,2.3s);cursor:pointer}
+html.acilis #acilis[style],html.acilis #acilis{background-image:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),transparent 65%);background-color:var(--ac-renk,#163d2b)}
+#acilis-ozel{display:none}
+#acilis.ozel>*:not(#acilis-ozel){display:none}
+#acilis.ozel #acilis-ozel{display:block;position:absolute;inset:0}
+#acilis-ozel video,#acilis-ozel img{width:100%;height:100%;object-fit:cover}
+.ac-onizleme{width:270px;height:480px;border-radius:28px;overflow:hidden;margin:12px 0;border:6px solid #111;cursor:pointer}
+.ac-onizleme video,.ac-onizleme img{width:100%;height:100%;object-fit:cover}

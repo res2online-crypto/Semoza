@@ -32,6 +32,7 @@ import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
 import FavoriIndirimleri from "./FavoriIndirimleri";
 import UygulamaKur from "./UygulamaKur";
+import { acilisSakla } from "../lib/acilis";
 import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
@@ -59,6 +60,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
   const katalog = useKatalogYukle(gorunum.tur === "yonetim" && !panel);
   const { urunler, kategoriler, ayar } = katalog;
+  useEffect(() => { if (katalog.hazir && !panel && !kuryeSitesi) acilisSakla(ayar); }, [katalog.hazir, ayar, panel, kuryeSitesi]);
   // Panelde seçilen renk ve yazı tipi
   useEffect(() => {
     const k = document.documentElement.style;
