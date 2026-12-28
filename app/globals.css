@@ -192,5 +192,5 @@ button.hata{min-height:44px;text-decoration:underline}
 
 .onay-kutu img, .onay-sayfa img { width: 100%; border-radius: 12px; display: block; margin: 8px 0; }
 .onay-kutu a.buton { display: block; text-align: center; text-decoration: none; }
-.kamera { display: block; text-align: center; cursor: pointer; }
+label.kamera { display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; margin: 12px 0; }
 .kamera input { position: absolute; width: 1px; height: 1px; opacity: 0; }
