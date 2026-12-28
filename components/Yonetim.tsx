@@ -146,7 +146,17 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
       {o?.durum === "bekliyor" && <p><b>Müşteri onayı bekleniyor.</b> Otomatik onay: {new Date(new Date(o.gonderim).getTime() + 15 * 60000).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</p>}
       {o?.durum === "onaylandi" && <p><b>✓ {o.otomatik ? "Süre doldu, otomatik onaylandı" : "Müşteri onayladı"}</b></p>}
       {o?.durum === "reddedildi" && <p className="hata"><b>Müşteri reddetti.</b>{o.sebep && ` ${o.sebep}`}</p>}
-      {o?.durum !== "onaylandi" && <label>{o ? "Yeni fotoğraf çek" : "Hazırlanan ürünün fotoğrafını çek"}<input type="file" accept="image/*" disabled={yukleniyor} onChange={(e) => { fotografEkle(e.target.files?.[0]); e.target.value = ""; }} /></label>}
+      {o?.durum !== "onaylandi" && (
+        <div className="foto-cek">
+          <label className="kamera-kutu">
+            <span aria-hidden="true">📷</span>
+            <b>{o ? "Yeniden fotoğraf çek" : "Kamerayı aç, fotoğraf çek"}</b>
+            <small>Hazırlanan ürünün fotoğrafı</small>
+            <input type="file" accept="image/*" capture="environment" disabled={yukleniyor} onChange={(e) => { fotografEkle(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          <label className="galeri-sec">🖼️ Galeriden seç<input type="file" accept="image/*" disabled={yukleniyor} onChange={(e) => { fotografEkle(e.target.files?.[0]); e.target.value = ""; }} /></label>
+        </div>
+      )}
       {yukleniyor && <p>Yükleniyor…</p>}
       {o && (o.durum === "hazir" || o.durum === "bekliyor") && (
         <a className="buton sepete" href={wa(s.gonderen_telefon, mesaj!)} target="_blank" rel="noreferrer" onClick={() => { if (o.durum === "hazir") onayla({ durum: "bekliyor" }); }}>

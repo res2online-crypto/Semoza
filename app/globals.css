@@ -808,3 +808,15 @@ footer.alt-bilgi .alt-yasal button{display:flex;justify-content:space-between;wi
 .not-panel select,.not-panel input{width:100%;min-height:46px;font-size:16px;border:1px solid #9aa39e;border-radius:10px;background:#fff;padding:0 12px;margin:0}
 .not-sonuc{background:#fff;border:2px solid var(--yesil);border-radius:14px;padding:12px;display:grid;gap:10px}
 .not-sonuc p{margin:0;line-height:1.6}
+/* Sipariş ayrıntısı: kamerayla fotoğraf çekme kutusu */
+.foto-cek{display:grid;gap:8px;margin:6px 0}
+.foto-cek label{position:relative;display:grid;justify-items:center;text-align:center;cursor:pointer}
+.foto-cek input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;padding:0}
+.foto-cek .kamera-kutu{gap:4px;padding:18px 12px;border:2px dashed var(--yesil);border-radius:18px;background:var(--yesil-acik);color:var(--yesil)}
+.foto-cek .kamera-kutu>span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--yesil);font-size:1.7rem}
+.foto-cek .kamera-kutu b{font-size:1.05rem}
+.foto-cek .kamera-kutu small{font-weight:400;color:var(--soluk)}
+.foto-cek .galeri-sec{min-height:44px;align-content:center;border:1px solid var(--cizgi);border-radius:14px;color:var(--yesil)}
+.foto-cek label:has(input:disabled){opacity:.55}
+.foto-cek label:focus-within{outline:3px solid var(--yesil);outline-offset:2px}
+details.panel-satir{border-left-color:var(--cizgi)}
