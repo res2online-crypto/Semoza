@@ -1,6 +1,7 @@
 "use client";
 import KurumsalPaneli from "./KurumsalPaneli";
 import SiparisSesi from "./SiparisSesi";
+import BildirimPaneli from "./BildirimPaneli";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
 import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Operasyon";
@@ -628,11 +629,11 @@ const menu: [string, [string, string, string?][]][] = [
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
   ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
-  ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
+  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Yedek", "Yedek indir"]]],
 ];
 
 // Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
-const bolumYetkisi: Record<string, string> = { "Siparişler": "siparis", "Ürünler": "urun", Malzemeler: "urun", Kategoriler: "urun", "Müşteriler": "musteri", Yorumlar: "musteri", Gruplar: "rapor", Yogunluk: "rapor" };
+const bolumYetkisi: Record<string, string> = { Bildirimler: "siparis", "Siparişler": "siparis", "Ürünler": "urun", Malzemeler: "urun", Kategoriler: "urun", "Müşteriler": "musteri", Yorumlar: "musteri", Gruplar: "rapor", Yogunluk: "rapor" };
 export const gorebilir = (yetkiler: string[], bolum: string) => yetkiler.includes("sahip") || yetkiler.includes(bolum.startsWith("rapor-") ? "rapor" : bolumYetkisi[bolum] ?? "sahip");
 
 // Ayrı panel adresindeki giriş formu (üyelik açma yok).
@@ -744,6 +745,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Reklam" && <ReklamPaneli yap={yap} />}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
+      {sekme === "Bildirimler" && <BildirimPaneli sahip={sahip} />}
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "AnaSayfaYazilari" && <AnaSayfaYazilari yap={yap} />}
       {sekme === "Kategoriler" && <Kategoriler yap={yap} />}

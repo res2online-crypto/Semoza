@@ -32,6 +32,7 @@ import { useSepet } from "../lib/sepet";
 import { useUyelik } from "../lib/uyelik";
 import FavoriIndirimleri from "./FavoriIndirimleri";
 import UygulamaKur from "./UygulamaKur";
+import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
@@ -178,7 +179,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
-    : panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
+    : panel && gorunum.tur !== "yazdir" ? <Yonetim panel uyeId={uye?.id} onCikis={() => { bildirimKapat().finally(() => sb().auth.signOut()); }} />
     : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />

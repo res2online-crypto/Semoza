@@ -19,3 +19,21 @@ self.addEventListener("fetch", (e) => {
     }
   })());
 });
+
+// Telefon bildirimi
+self.addEventListener("push", (e) => {
+  let v = {};
+  try { v = e.data.json(); } catch { /* boş bildirim */ }
+  e.waitUntil(self.registration.showNotification(v.baslik || "Semoza", { body: v.govde || "", icon: "/kurye-192.png", data: { url: v.url || "/" } }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const hedef = new URL(e.notification.data?.url || "/", self.location.origin);
+  if (hedef.origin !== self.location.origin) return;
+  e.waitUntil((async () => {
+    const acik = (await self.clients.matchAll({ type: "window" }))[0];
+    if (!acik) return self.clients.openWindow(hedef.href);
+    await acik.focus();
+    if (hedef.pathname !== "/" || hedef.hash) await acik.navigate(hedef.href);
+  })());
+});

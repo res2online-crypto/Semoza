@@ -1,4 +1,6 @@
 "use client";
+import BildirimAyari from "./BildirimAyari";
+import { bildirimKapat } from "../lib/bildirim";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
@@ -171,8 +173,9 @@ function Panel({ uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
         {satir("Favori Ürünlerim", "kalp", onFavoriler)}
         {satir("Yardım ve Destek", "yardim", onYardim)}
         {yonetici && satir("Yönetim Paneli", "panel", () => { window.location.href = "/#yonetim"; })}
-        {satir("Çıkış Yap", "cikis", () => { calistir(() => sb().auth.signOut(), ""); })}
+        {satir("Çıkış Yap", "cikis", () => { calistir(async () => { await bildirimKapat(); return sb().auth.signOut(); }, ""); })}
       </ul>
+      <BildirimAyari uygulama="magaza" />
     </section>
   );
 }

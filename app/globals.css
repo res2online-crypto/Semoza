@@ -469,3 +469,5 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .yp-foto{position:relative;text-align:center;cursor:pointer}
 .yp-foto input{position:absolute;inset:0;opacity:0;width:100%}
 .uygulama-kur{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;text-align:left}
+.bildirim-ayari{background:#fff;border-radius:12px;padding:4px 0}
+.bildirim-ayari p{margin:6px 0}

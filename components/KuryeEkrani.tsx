@@ -10,6 +10,8 @@ import { siraOner, siraUygula } from "../lib/sira";
 import { kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
 import Simge from "./KuryeSimge";
+import BildirimAyari from "./BildirimAyari";
+import { bildirimKapat } from "../lib/bildirim";
 
 type Bulunan = { token: string; no: string; durum: string; alici: string; mahalle: string; ilce: string };
 
@@ -104,8 +106,9 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
   }, [uyeId]);
   useEffect(() => { window.addEventListener("online", yukle); return () => window.removeEventListener("online", yukle); }, [yukle]);
   // Çıkışta müşteri bilgileri telefondan silinir.
-  const cikis = () => {
+  const cikis = async () => {
     try { Object.keys(localStorage).filter((a) => a === "semoza-kurye-liste" || a.startsWith("semoza-gorev-")).forEach((a) => localStorage.removeItem(a)); } catch { /* yok sayılır */ }
+    await bildirimKapat();
     onCikis();
   };
   useEffect(() => {
@@ -193,6 +196,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
           {biten.map((x) => <div key={x.token} className="kurye-kart">{icerik(x)}</div>)}
         </>}
 
+        {sekme === "hesap" && <div className="ku-kutu"><BildirimAyari uygulama="kurye" /></div>}
         {sekme === "hesap" && <div className="ku-kutu">
           <p>Bugün <b>{biten.length}</b> teslimat tamamladınız.</p>
           <p>Çıkış yapınca müşteri bilgileri bu telefondan silinir.</p>
