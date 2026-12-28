@@ -19,8 +19,9 @@ function useListe<T>(tablo: string, sira: string) {
   return [veri, yukle] as const;
 }
 
-async function gorselYukle(dosya: File) {
-  const kucuk = await fotografKucult(dosya);
+// Logo olduğu gibi yüklenir: küçültme JPEG ürettiği için saydam arka planı beyaza çevirirdi.
+async function gorselYukle(dosya: File, oldugu_gibi = false) {
+  const kucuk = oldugu_gibi ? dosya : await fotografKucult(dosya);
   const uz = kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg";
   const yol = `site/${crypto.randomUUID()}.${uz}`;
   const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
@@ -41,7 +42,7 @@ function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }
           const d = e.target.files?.[0]; e.target.value = "";
           if (!d) return;
           setBekliyor(true);
-          const yeni = await gorselYukle(d);
+          const yeni = await gorselYukle(d, ad === "logo_gorsel");
           setBekliyor(false);
           if (yeni) setAdres(yeni);
         }} />
