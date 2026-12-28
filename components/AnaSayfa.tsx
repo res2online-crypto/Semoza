@@ -20,6 +20,7 @@ import { kalanGun } from "./Sadakat";
 import { sb, onizlemeMi } from "../lib/supabase";
 import { eslesir } from "../lib/arama";
 import UrunKarti from "./UrunKarti";
+import Vitrin from "./Vitrin";
 import Cizim from "./Cicek";
 import Ikon from "./Ikon";
 import Listeleme from "./Listeleme";
@@ -45,6 +46,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [gorulen, setGorulen] = useState<string[]>([]);
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
+  // Anasayfadaki "Hatırlatıcı" kartı Hesabım'ı doğrudan özel günlerde açar.
+  const [hesapBolum, setHesapBolum] = useState("");
   const [kuryeSitesi, setKuryeSitesi] = useState(false);
   useEffect(() => { if (panel || kuryeSitesi) document.documentElement.classList.remove("ozel-adres"); }, [panel, kuryeSitesi]);
   useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Semoza Kurye"), 400); } }, []);
@@ -54,7 +57,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     // Panel telefonda da bilgisayar görünümünde açılır (iki parmakla yakınlaştırılır).
     setTimeout(() => {
       document.title = "Semoza Yönetim";
-      document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=1180, viewport-fit=cover");
+      // Telefona kurulan panel uygulamasında telefon düzeni kullanılır; tarayıcıda bilgisayar görünümü sürer.
+      const kurulu = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
+      if (!kurulu) document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=1180, viewport-fit=cover");
     }, 400);
   }, []);
   const [gorunum, setGorunum] = useState<Gorunum>(baslangic);
@@ -178,7 +183,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const urunEkrani = Boolean(urun) && !sonuc;
   const hesapEkrani = gorunum.tur === "hesap" && Boolean(uye) && !yenileme && !sonuc;
   const kategoriEkrani = gorunum.tur === "kategoriler" && !katArama && !sonuc;
-  const sade = urunEkrani || hesapEkrani || kategoriEkrani;
+  const odemeEkrani = gorunum.tur === "siparis" && !sonuc;
+  const sade = urunEkrani || hesapEkrani || kategoriEkrani || odemeEkrani || (gorunum.tur === "sepet" && !sonuc);
 
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut(); }} />
@@ -193,7 +199,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     <KatalogBaglami.Provider value={katalog}>
       {!sade && <div className="duyuru">{katalog.ayar.duyuru || "Deneme yayını: satış yapılmıyor, ürün ve fiyatlar örnektir."}</div>}
 
-      {!sade && <header>
+      {!sade && <header className="magaza-ust">
         <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo /></button>
         <form className="arama kap" onSubmit={(e) => e.preventDefault()} role="search">
           <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
@@ -215,7 +221,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
         ) : gorunum.tur === "hesap" ? (
-          <Hesap uye={uye} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
+          <Hesap uye={uye} ilkBolum={hesapBolum} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "sepet" ? (
           <Sepet sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
             onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
@@ -266,36 +272,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               ))}
             </div>
 
-            {ayar.afis_baslik && <div className="kap">
-              <section className="afis">
-                <h1>{ayar.afis_baslik}</h1>
-                <p>{ayar.afis_metin}</p>
-                {ayar.afis_dugme && <button className="buton acik" onClick={() => listeAc(ayar.afis_kategori)}>{ayar.afis_dugme}</button>}
-                {gorsel(ayar.afis_gorsel, "buket", "#d6486a")}
-              </section>
-            </div>}
-
-            <div className="kayan">
-              {([[1, "vazo", "#f0a24a"], [2, "orkide", "#9a55a8"], [3, "kutu", "#b81f36"]] as const).filter(([n]) => ayar[`kart${n}_baslik`]).map(([n, kap, renk]) => (
-                <div className="tanitim" key={n}>
-                  <div><small>{ayar[`kart${n}_ust`]}</small><h3>{ayar[`kart${n}_baslik`]}</h3><button className="buton" onClick={() => listeAc(ayar[`kart${n}_kategori`])}>Hemen İncele</button></div>
-                  {gorsel(ayar[`kart${n}_gorsel`], kap, renk)}
-                </div>
-              ))}
-            </div>
-
-            <div className="yuvarlaklar">
-              {([["Buketler", "gul", "buket", "#e8799a"], ["Papatya", "mevsim", "vazo", "#fbfaf3"], ["Kırmızı Gül", "gul", "buket", "#c2233b"], ["Saksıda", "tasarim", "beton", "#e8643c"], ["Kutuda", "kutu", "kutu", "#f2a9b8"]] as const).map(([ad, etiket, kap, renk]) => (
-                <button key={ad} onClick={() => listeAc(etiket)}><span><Cizim kap={kap} renk={renk} /></span>{ad}</button>
-              ))}
-            </div>
-
-            {ayar.dogum_baslik && <div className="kap">
-              <div className="dogum">
-                <Cizim kap="buket" renk="#fbfaf3" />
-                <div><h3>{ayar.dogum_baslik}</h3><button className="buton" onClick={() => listeAc(ayar.dogum_kategori)}>{ayar.dogum_dugme}</button></div>
-              </div>
-            </div>}
+            <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }} />
 
             {kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum)}
             {serit("Size özel öneriler", onerilen)}
@@ -336,12 +313,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         </div>
       </footer>
 
-      {!urunEkrani && <nav className="alt-menu" aria-label="Alt menü">
+      {!urunEkrani && !odemeEkrani && <nav className="alt-menu" aria-label="Alt menü">
         {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}
         {sekme("Kategoriler", "liste", gorunum.tur === "kategoriler" || gorunum.tur === "liste", () => ac({ tur: "kategoriler" }))}
         {sekme("Favorilerim", "kalp", gorunum.tur === "favoriler", () => ac({ tur: "favoriler" }))}
         {sekme(sepetim.sepet.length ? `Sepetim (${sepetim.sepet.reduce((t, s) => t + s.adet, 0)})` : "Sepetim", "sepet", gorunum.tur === "sepet" || gorunum.tur === "siparis", () => ac({ tur: "sepet" }))}
-        {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => ac({ tur: "hesap" }))}
+        {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => { setHesapBolum(""); ac({ tur: "hesap" }); })}
       </nav>}
 
       {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && <ReklamSorusu />}

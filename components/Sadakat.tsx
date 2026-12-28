@@ -22,8 +22,13 @@ export function Puanlar({ uyeId }: { uyeId: string }) {
 
   return (
     <>
-      <h2>Sadakat puanım: {hareket.reduce((t, h) => t + h.puan, 0)}</h2>
-      <p>1 puan = 1 TL. Puanlar sipariş teslim edilince eklenir.</p>
+      <div className="puan-kart">
+        <h2>Puanlarım</h2>
+        <div><p><small>Semoza Puan</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} Puan</b></p><p><small>TL kazanç</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} TL</b></p></div>
+      </div>
+      {([["🌷", "Alışverişte puan kazan", "1 puan = 1 TL değerindedir."], ["👛", "Puanını dilediğin gibi kullan", "Sipariş adımında “Puanlarımı kullan” kutusunu işaretlemen yeterli."], ["📦", "Teslimattan sonra yüklenir", "Puanlar sipariş teslim edilince hesabına eklenir."]] as const).map(([i, b, m]) => (
+        <div className="bilgi-kart" key={b}><i>{i}</i><p><b>{b}</b><small>{m}</small></p></div>
+      ))}
       {hareket.length > 0 && <p>Kazanılan: <b>{hareket.filter((h) => h.puan > 0).reduce((t, h) => t + h.puan, 0)}</b> · Harcanan / düşülen: <b>{-hareket.filter((h) => h.puan < 0).reduce((t, h) => t + h.puan, 0)}</b></p>}
       {(tumu ? hareket : hareket.slice(0, 10)).map((h) => <p key={h.id}><b>{h.puan > 0 ? "+" : ""}{h.puan}</b> · {h.aciklama}<br /><small>{new Date(h.olusturma).toLocaleDateString("tr-TR")}{h.siparis && ` · ${h.siparis.no}`}</small></p>)}
       {hareket.length > 10 && !tumu && <button className="ince" onClick={() => setTumu(true)}>Tümünü göster ({hareket.length})</button>}

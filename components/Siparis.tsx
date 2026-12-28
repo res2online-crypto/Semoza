@@ -6,7 +6,10 @@ import { useKatalog } from "../lib/katalog";
 import { satirHatasi, sepetToplami, urunu, type Sepetim } from "../lib/sepet";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { yeniKimlik, yerelOku, yerelYaz } from "../lib/yerel";
-import { SatirOzeti } from "./Sepet";
+import { SatirOzeti, EkKartlari } from "./Sepet";
+import Ikon from "./Ikon";
+import { ekUrunMu } from "../lib/urun";
+import { uygunDilimler } from "../lib/teslimat";
 import KonumSecimi from "./KonumSecimi";
 import Harita, { type Nokta } from "./Harita";
 
@@ -35,6 +38,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   const [adresler, setAdresler] = useState<Kayitli[]>([]);
   const [hata, setHata] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
+  const [adim, setAdim] = useState(0);
   const [sonuc, setSonuc] = useState<{ no: string; toplam: number } | null>(null);
   // "Bizi nereden gördünüz?" seçiminden gelen indirim kodu
   useEffect(() => {
@@ -88,8 +92,30 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
     </section>
   );
 
+  const adimlar = ["Alıcı bilgileri", "Gönderen", "Ek ürünler", "Ödeme"];
+  const basliklar = ["Nereye gönderiliyor?", "Gönderen bilgileri", "Ek ürünler", "Ödeme"];
+  const git = (n: number) => { setAdim(n); setHata(""); window.scrollTo(0, 0); };
+  // Yalnızca açık adımdaki alanlar denetlenir; eksik alan varsa o adımda kalınır.
+  const ileri = (form: HTMLFormElement | null) => {
+    const alanlar = form?.querySelectorAll<HTMLInputElement>(`[data-adim="${adim}"] input, [data-adim="${adim}"] textarea, [data-adim="${adim}"] select`);
+    if (alanlar && [...alanlar].some((a) => !a.reportValidity())) return;
+    if (adim === 0 && !mahalle) return setHata("Teslimat mahallesini seçin.");
+    git(adim + 1);
+  };
+  // Ek ürünler sepetteki ilk ürünün teslimat zamanıyla eklenir.
+  const ilk = sepet[0];
+  const ekler = ilk ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
+    && uygunDilimler(ilk.tarih, u, mahalle, k).some((d) => d.kod === ilk.saat)).slice(0, 8) : [];
+
   async function gonder(e: FormEvent) {
     e.preventDefault();
+    if (adim < 3) return ileri(e.currentTarget as HTMLFormElement);
+    // Son adımda bütün adımlar yeniden denetlenir; eksik varsa o adıma dönülür.
+    const eksik = [...(e.currentTarget as HTMLFormElement).querySelectorAll<HTMLInputElement>("input,textarea,select")].find((a) => !a.validity.valid);
+    if (eksik) {
+      git(Number(eksik.closest("[data-adim]")?.getAttribute("data-adim") ?? 0));
+      return void setTimeout(() => eksik.reportValidity(), 50);
+    }
     if (onizlemeMi()) return setHata("Bu önizlemeden sipariş verilemez. Site adresinden deneyin.");
     setBekliyor(true); setHata("");
     istek.current ||= yeniKimlik();
@@ -120,20 +146,20 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   const metin = <T,>(o: T, set: (v: T) => void, ad: keyof T) => ({ value: o[ad] as string, onChange: (e: { target: { value: string } }) => set({ ...o, [ad]: e.target.value }) });
 
   return (
-    <section className="kap hesap">
-      <h1>Sipariş bilgileri</h1>
+    <section className="kap hesap odeme-ekrani">
+      <div className="hesap-ust">
+        <button type="button" onClick={() => (adim ? git(adim - 1) : onSepet())} aria-label="Geri"><Ikon ad="geri" /></button>
+        <h1>{basliklar[adim]}</h1>
+      </div>
+      <ol className="adimlar">{adimlar.map((a, i) => <li key={a} className={i < adim ? "gecti" : i === adim ? "simdi" : ""}><i>{i < adim ? "✓" : i + 1}</i>{a}</li>)}</ol>
       <p className="form-bilgi">Deneme sürümü: gerçek isim, telefon ve adres yazmayın. Ödeme alınmaz.</p>
-      <form onSubmit={gonder}>
+      <form onSubmit={gonder} noValidate>
+        <div className="adim-kart" data-adim="0" hidden={adim !== 0}>
         <h2>Kime gidecek?</h2>
         <div className="secenekler">
           <button type="button" aria-pressed={!kendime} onClick={() => setKendime(false)}>Başkasına</button>
           <button type="button" aria-pressed={kendime} onClick={() => setKendime(true)}>Kendime</button>
         </div>
-
-        <h2>Gönderen (siz)</h2>
-        <label>Adınız soyadınız<input autoComplete="name" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_adi")} minLength={2} maxLength={80} required /></label>
-        <label>Telefonunuz<input type="tel" autoComplete="tel" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_telefon")} minLength={10} maxLength={20} required /></label>
-        {!kendime && onay(gizli, setGizli, "Adım alıcıdan gizlensin")}
 
         <h2>Teslimat adresi</h2>
         {adresler.length > 0 && (
@@ -164,8 +190,20 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         </>)}
         {nokta && <p className="kucuk">Konum işaretlendi ✓</p>}
         {onay(onceAra, setOnceAra, "Teslimattan önce alıcı aransın")}
+        </div>
+        <div className="adim-kart" data-adim="1" hidden={adim !== 1}>
+        <h2>Gönderen (siz)</h2>
+        <label>Adınız soyadınız<input autoComplete="name" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_adi")} minLength={2} maxLength={80} required /></label>
+        <label>Telefonunuz<input type="tel" autoComplete="tel" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_telefon")} minLength={10} maxLength={20} required /></label>
+        {!kendime && onay(gizli, setGizli, "Adım alıcıdan gizlensin")}
         <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={300} /></label>
-
+        </div>
+        <div data-adim="2" hidden={adim !== 2}>
+          {ekler.length ? <EkKartlari ekler={ekler} ekle={(u) => sepetim.ekle({ urunKodu: u.kod, tarih: ilk.tarih, saat: ilk.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })} />
+            : <p className="bos-kutu">Bu teslimat için eklenecek başka ürün yok. Devam edebilirsiniz.</p>}
+        </div>
+        <div data-adim="3" hidden={adim !== 3}>
+        <div className="adim-kart">
         <h2>Özet</h2>
         {sepet.map((s) => <div className="sepet-satir" key={s.id}><div><h2>{urunu(k, s.urunKodu)?.ad} × {s.adet}</h2><SatirOzeti s={s} /></div></div>)}
 
@@ -181,11 +219,21 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         <p className="toplam"><span>Teslimat</span><span>Ücretsiz</span></p>
         <p className="toplam"><span>Toplam</span><strong>{tl(toplam)}</strong></p>
 
+        </div>
+        <div className="adim-kart">
         <h2>Ödeme</h2>
-        <p>Kartla ödeme henüz açık değil.</p>
-        <label className="onay"><input type="checkbox" required /> Bunun deneme siparişi olduğunu biliyorum.</label>
+        <div className="odeme-kutulari">
+          <p className="secili">🧾 <b>Deneme siparişi</b><small>Ücret alınmaz</small></p>
+          <p>💳 <b>Kartla ödeme</b><small>Henüz açık değil</small></p>
+        </div>
+        <label className="onay"><input type="checkbox" required={adim === 3} /> Bunun deneme siparişi olduğunu biliyorum.</label>
         {hata && <p className="form-bilgi hata" role="alert">{hata}</p>}
-        <button className="buton" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Deneme siparişini ver"}</button>
+        </div>
+        </div>
+        {hata && adim < 3 && <p className="form-bilgi hata" role="alert">{hata}</p>}
+        {adim < 3
+          ? <button key="ileri" type="button" className="buton sepete" onClick={(e) => ileri(e.currentTarget.form)}>Devam et</button>
+          : <button key="gonder" className="buton sepete" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Deneme siparişini ver"}</button>}
       </form>
     </section>
   );

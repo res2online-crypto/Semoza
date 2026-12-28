@@ -21,6 +21,16 @@ export function SatirOzeti({ s }: { s: Satir }) {
   );
 }
 
+export function EkKartlari({ ekler, ekle }: { ekler: Urun[]; ekle: (u: Urun) => void }) {
+  return <>{ekler.map((u) => (
+    <div className="ek-kart" key={u.kod}>
+      {u.fotograflar[0] ? <img src={u.fotograflar[0]} alt="" /> : <span><Cizim kap={u.kap} renk={u.renk} /></span>}
+      <p>{u.ad}<b>{tl(fiyati(u))}</b></p>
+      <button type="button" onClick={() => ekle(u)}>Ekle</button>
+    </div>
+  ))}</>;
+}
+
 export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra }: {
   sepetim: Sepetim; onOde: () => void; onTakip: () => void; onAlisveris: () => void; onUrun: (u: Urun) => void; onSonra: (kod: string) => void;
 }) {
@@ -35,23 +45,25 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
     && uygunDilimler(ilk.tarih, u, mahalle, k).some((d) => d.kod === ilk.saat)).slice(0, 6) : [];
 
   return (
-    <section className="kap hesap">
-      <h1>Sepetim</h1>
-      {!sepet.length && (<>
+    <section className="kap hesap sepet-ekrani">
+      <h1 className="sayfa-baslik">Sepetim</h1>
+      {!sepet.length && (<div className="bos-kutu">
+        <Cizim kap="buket" renk="#e8799a" />
         <p>Sepetiniz boş.</p>
         <button className="buton sepete" onClick={onAlisveris}>Çiçeklere göz at</button>
-      </>)}
+      </div>)}
       {sepet.length > 0 && (<><h2>Teslimat mahallesi</h2><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></>)}
 
       {sepet.map((s) => {
         const u = urunu(k, s.urunKodu);
         const hata = satirHatasi(s, mahalle, k);
         return (
-          <div className="sepet-satir" key={s.id}>
+          <div className="sepet-satir buyuk" key={s.id}>
             {u && (u.fotograflar[0] ? <img src={u.fotograflar[0]} alt="" /> : <Cizim kap={u.kap} renk={u.renk} />)}
             <div>
               <h2>{u?.ad ?? s.urunKodu}</h2>
               <SatirOzeti s={s} />
+              <p className="ucretsiz">Ücretsiz teslimat</p>
               {hata && <p className="hata">{hata} {u && mahalle && <button onClick={() => { sepetim.sil(s.id); onUrun(u); }}>Yeniden seç</button>}</p>}
               <div className="adet">
                 <button aria-label="Azalt" disabled={s.adet <= 1} onClick={() => sepetim.adet(s.id, s.adet - 1)}>−</button>
@@ -67,23 +79,15 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
 
       {ekler.length > 0 && (<>
         <h2>Yanına ekleyin</h2>
-        {ekler.map((u) => (
-          <div className="sepet-satir" key={u.kod}>
-            {u.fotograflar[0] ? <img src={u.fotograflar[0]} alt="" /> : <Cizim kap={u.kap} renk={u.renk} />}
-            <div>
-              <h2>{u.ad}</h2>
-              <p><b>{tl(fiyati(u))}</b></p>
-              <button className="ince" onClick={() => sepetim.ekle({ urunKodu: u.kod, tarih: ilk!.tarih, saat: ilk!.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })}>Sepete ekle</button>
-            </div>
-          </div>
-        ))}
+        <EkKartlari ekler={ekler} ekle={(u) => sepetim.ekle({ urunKodu: u.kod, tarih: ilk!.tarih, saat: ilk!.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })} />
       </>)}
 
       {sepet.length > 0 && (<>
-        <p className="toplam"><span>Teslimat</span><span>Ücretsiz</span></p>
-        <p className="toplam"><span>Ara toplam</span><strong>{tl(sepetToplami(sepet, k))}</strong></p>
-        <p className="kucuk">Kupon ve puan bir sonraki adımda uygulanır.</p>
-        <button className="buton sepete" disabled={sorunlu} onClick={onOde}>Siparişi tamamla</button>
+        <p className="kucuk">Teslimat ücretsiz. Kupon ve puan bir sonraki adımda uygulanır.</p>
+        <div className="sabit-alt">
+          <p><small>Toplam</small><strong>{tl(sepetToplami(sepet, k))}</strong></p>
+          <button className="buton" disabled={sorunlu} onClick={onOde}>Sepeti onayla</button>
+        </div>
       </>)}
       <button className="ince sepete" onClick={onTakip}>Sipariş takibi</button>
     </section>

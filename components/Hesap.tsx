@@ -16,8 +16,8 @@ const oku = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
 };
 
-export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTakip, onYardim }: {
-  onYardim: () => void; onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
+export default function Hesap({ ilkBolum = "", uye, yenileme, yenilemeBitti, onFavoriler, onTakip, onYardim }: {
+  ilkBolum?: string; onYardim: () => void; onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
 }) {
   const [mod, setMod] = useState<Mod>("giris");
   const [bilgi, setBilgi] = useState("");
@@ -49,7 +49,7 @@ export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTak
     </section>
   );
 
-  if (uye) return <Panel uye={uye} onFavoriler={onFavoriler} onYardim={onYardim} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
+  if (uye) return <Panel ilkBolum={ilkBolum} uye={uye} onFavoriler={onFavoriler} onYardim={onYardim} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
 
   const baslik = { giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[mod];
   return (
@@ -89,14 +89,14 @@ const MENU = [
   ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"],
 ] as const;
 
-function Panel({ uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
-  uye: User; onFavoriler: () => void; onYardim: () => void; mesaj: React.ReactNode; bekliyor: boolean;
+function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
+  ilkBolum: string; uye: User; onFavoriler: () => void; onYardim: () => void; mesaj: React.ReactNode; bekliyor: boolean;
   calistir: (is: () => PromiseLike<{ error: { message: string } | null }>, basarili: string) => Promise<boolean | void>;
 }) {
   const [profil, setProfil] = useState<{ ad_soyad: string; telefon: string } | null>(null);
   const [adresler, setAdresler] = useState<Adres[]>([]);
   const [form, setForm] = useState(false);
-  const [bolum, setBolum] = useState("");
+  const [bolum, setBolum] = useState(ilkBolum);
   const [yonetici, setYonetici] = useState(false);
   useEffect(() => { sb().rpc("yonetici_mi").then(({ data }) => setYonetici(Boolean(data))); }, [uye.id]);
 
@@ -167,8 +167,9 @@ function Panel({ uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
   return (
     <section className="kap hesap">
       <div className="hesap-ust"><h1>Hesabım</h1></div>
+      <div className="hesap-kimlik"><b>{(profil?.ad_soyad || uye.email || "S").slice(0, 1).toLocaleUpperCase("tr")}</b><p><strong>{profil?.ad_soyad || "Hoş geldiniz"}</strong><small>{uye.email}</small></p></div>
       {mesaj}
-      <ul className="hesap-menu">
+      <ul className="hesap-menu kartli">
         {MENU.map(([x, ad, ikon]) => satir(ad, ikon, () => sec(x)))}
         {satir("Favori Ürünlerim", "kalp", onFavoriler)}
         {satir("Yardım ve Destek", "yardim", onYardim)}

@@ -5,6 +5,7 @@ import { tl } from "../lib/arama";
 import { tarihYazisi } from "../lib/teslimat";
 import { useKatalog } from "../lib/katalog";
 import Harita, { type Nokta } from "./Harita";
+import Cizim from "./Cicek";
 import { fotografKucult } from "../lib/kucult";
 import { yerelYaz } from "../lib/yerel";
 
@@ -98,22 +99,39 @@ function YorumFormu({ kod, ad }: { kod: string; ad: string }) {
 
 // Üyenin kendi siparişleri
 export function Siparislerim({ uyeId }: { uyeId: string }) {
-  const [liste, setListe] = useState<{ no: string; durum: string; toplam: number; alici_adi: string; alici_telefon: string; acik_adres: string; kalemler: Kalem[] }[] | null>(null);
+  const [gecmis, setGecmis] = useState(false);
+  const [liste, setListe] = useState<{ olusturma: string; no: string; durum: string; toplam: number; alici_adi: string; alici_telefon: string; acik_adres: string; kalemler: Kalem[] }[] | null>(null);
   const [hata, setHata] = useState("");
   const k = useKatalog();
   const [acik, setAcik] = useState("");
   useEffect(() => {
-    sb().from("siparisler").select("no,durum,toplam,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
+    sb().from("siparisler").select("olusturma,no,durum,toplam,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
       .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe(data ?? [])));
   }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;
   if (!liste) return <p>Yükleniyor…</p>;
   if (!liste.length) return <p>Henüz siparişiniz yok.</p>;
-  return <>{liste.map((s) => (
-    <div className="sepet-satir" key={s.no}><div>
-      <h2>{s.no}</h2>
-      <p><b>{durumAdlari[s.durum]}</b> · {tl(s.toplam)}</p>
-      <button onClick={() => setAcik(acik === s.no ? "" : s.no)}>{acik === s.no ? "Kapat" : "Takip et / ayrıntı"}</button>
+  const bitti = (d: string) => d === "teslim_edildi" || d === "iptal";
+  const gorunen = liste.filter((s) => bitti(s.durum) === gecmis);
+  return <>
+    <div className="sekmeler">
+      <button aria-pressed={!gecmis} onClick={() => setGecmis(false)}>Devam edenler</button>
+      <button aria-pressed={gecmis} onClick={() => setGecmis(true)}>Geçmiş siparişlerim</button>
+    </div>
+    {k.ayar.sirket_telefon && <p className="destek-serit">🎧 Aklınıza takılan her konuda bize ulaşın. <a className="ince" href={`tel:${k.ayar.sirket_telefon}`}>Ara</a></p>}
+    {!gorunen.length && <p className="bos-kutu">{gecmis ? "Tamamlanan siparişiniz yok." : "Devam eden siparişiniz yok."}</p>}
+    {gorunen.map((s) => (
+    <div className="siparis-kart" key={s.no}>
+      <div className="siparis-kart-ust">
+        <p>Sipariş tarihi: {new Date(s.olusturma).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}<br />Toplam tutar: <b>{tl(s.toplam)}</b></p>
+        <button onClick={() => setAcik(acik === s.no ? "" : s.no)}>{acik === s.no ? "Kapat" : "Detay ›"}</button>
+      </div>
+      <p><b>{s.no}</b> · {s.kalemler.reduce((t, x) => t + x.adet, 0)} ürün</p>
+      <p>Durum: <span className={`durum-rozet ${s.durum}`}>{durumAdlari[s.durum]}</span></p>
+      <div className="kucuk-urunler">{s.kalemler.map((x, i) => {
+        const u = k.urunler.find((y) => y.kod === x.urun_kodu);
+        return u && (u.fotograflar[0] ? <img key={i} src={u.fotograflar[0]} alt={x.ad} /> : <span key={i}><Cizim kap={u.kap} renk={u.renk} /></span>);
+      })}</div>
       {/* Alıcı bilgisi hazır gelir; gün ve saat ürün sayfasında yeniden seçilir. */}
       {s.kalemler.map((x, i) => {
         const u = k.urunler.find((y) => y.kod === x.urun_kodu);
@@ -126,7 +144,7 @@ export function Siparislerim({ uyeId }: { uyeId: string }) {
         <Durum no={s.no} telefon="" />
         {s.durum === "teslim_edildi" && s.kalemler.map((x, i) => <YorumFormu key={i} kod={x.urun_kodu!} ad={x.ad} />)}
       </>)}
-    </div></div>
+    </div>
   ))}</>;
 }
 

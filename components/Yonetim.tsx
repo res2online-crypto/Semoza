@@ -684,6 +684,10 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
   const [filtre, setFiltre] = useState("");
   const [ara, setAra] = useState("");
   const [menuAcik, setMenuAcik] = useState(false);
+  // Telefonda menü hep kapalı başlar, ☰ ile üstte açılır. Bilgisayarda ☰ menüyü gizler/gösterir.
+  const [telefon, setTelefon] = useState(false);
+  const [menuGizli, setMenuGizli] = useState(false);
+  useEffect(() => { setTelefon(Math.min(window.screen.width, window.screen.height) < 700); }, []);
   const [bilgi, setBilgi] = useState("");
   useEffect(() => {
     setYetki(null);
@@ -713,10 +717,11 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
   );
   const sahip = yetki.includes("sahip");
   return (
-    <main className={menuAcik ? "yp menu-acik" : "yp"}>
+    <main className={`yp${menuAcik ? " menu-acik" : ""}${telefon ? " tel" : ""}${menuGizli ? " menu-gizli" : ""}`}>
       {menuAcik && <button className="yp-perde" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)} />}
       <nav className="yp-yan" aria-label="Yönetim menüsü">
         <p className="yp-logo">semoza<small>Yönetim</small></p>
+        <button className="yp-kapat" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)}>✕</button>
         {menu.map(([grup, tum]): [string, [string, string, string?][]] => [grup, tum.filter(([h]) => gorebilir(yetki, h))]).filter(([, o]) => o.length).map(([grup, ogeler]) => (
           <details key={grup} open>
             <summary>{grup}</summary>
@@ -729,7 +734,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       </nav>
       <div className="yp-ana">
         <header className="yp-ust">
-          <button className="yp-kare menu" aria-label="Menü" aria-expanded={menuAcik} onClick={() => setMenuAcik(!menuAcik)}>☰</button>
+          <button className="yp-kare menu" aria-label="Menü" aria-expanded={menuAcik} onClick={() => { if (telefon || window.innerWidth < 900) setMenuAcik(!menuAcik); else setMenuGizli(!menuGizli); }}>☰</button>
           <input type="search" value={ara} disabled={!gorebilir(yetki, "Siparişler")} onChange={(e) => { setAra(e.target.value); setSekme("Siparişler"); }} placeholder="Sipariş no, isim, telefon ara" aria-label="Sipariş ara" />
           <button onClick={onCikis}>{panel ? "Çıkış yap" : "Siteye dön"}</button>
         </header>
