@@ -718,3 +718,29 @@ details.panel-satir[open]>summary{border-bottom:1px solid var(--cizgi);margin-bo
 .bilgi>div>p{margin:0}
 .takip-kalem{border-left:5px solid var(--yesil)!important;line-height:1.7}
 .takip .asamalar{background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:12px 16px}
+
+/* Ürün sayfası: açıklama, teslimat bilgisi ve yorum kartları */
+.aciklama-kutu{position:relative}
+.aciklama-kutu.kapali{max-height:250px;overflow:hidden}
+.aciklama-kutu.kapali::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.ozellikler{border:1px solid var(--cizgi);border-radius:14px;overflow:hidden;margin:0 0 12px}
+.ozellikler>div{display:flex;gap:10px;justify-content:space-between;padding:11px 12px}
+.ozellikler>div:nth-child(odd){background:#f4f7f5}
+.ozellikler dt{color:var(--soluk);flex:0 0 42%}
+.ozellikler dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.aciklama-kutu>p{margin:8px 0;line-height:1.65}
+#aciklama .kod{margin:10px 0 0}
+.bilgi-satirlari{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bilgi-satirlari li{display:flex;align-items:center;gap:12px;border:1px solid var(--cizgi);border-radius:14px;padding:10px 12px}
+.bilgi-satirlari i{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:50%;background:var(--yesil-acik);font-style:normal;font-size:1.3rem}
+.bilgi-satirlari small{display:block;color:var(--soluk)}
+.detay section.yorum-bolumu{margin-top:8px}
+.puan-ozet{display:flex;align-items:center;gap:14px;background:var(--yesil-acik);border-radius:14px;padding:12px 16px}
+.puan-ozet strong{font-size:2rem;color:var(--yesil)}
+.puan-ozet small{display:block}
+.yildizlar{display:block;color:#e8a200;letter-spacing:2px}
+.yorum-kart{display:flex;gap:12px;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.yorum-harf{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;background:var(--yesil-acik);color:var(--yesil);font-weight:700}
+.yorum-bos{display:grid;justify-items:center;gap:4px;text-align:center;border:1px dashed var(--cizgi);border-radius:16px;padding:22px 16px}
+.yorum-bos>span{font-size:2rem}
+.yorum-bos small{color:var(--soluk)}

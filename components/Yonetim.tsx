@@ -27,7 +27,7 @@ type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-e
 type Sonuc = PromiseLike<{ error: { message: string } | null }>;
 
 // Alan tanımı: [sütun, başlık, tür, seçenekler]
-type Alan = [string, string, ("metin" | "sayi" | "evet" | "secim" | "tarih" | "saat" | "etiket")?, string[]?];
+type Alan = [string, string, ("metin" | "uzun" | "sayi" | "evet" | "secim" | "tarih" | "saat" | "etiket")?, string[]?];
 
 function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; ilk: Satir; onKaydet: (v: Satir) => void; dugme?: string }) {
   function gonder(e: FormEvent<HTMLFormElement>) {
@@ -48,6 +48,7 @@ function Form({ alanlar, ilk, onKaydet, dugme = "Kaydet" }: { alanlar: Alan[]; i
         <label key={ad}>{baslik}
           {tur === "secim"
             ? <select name={ad} defaultValue={ilk[ad] ?? secenek![0]}>{secenek!.map((s) => <option key={s}>{s}</option>)}</select>
+            : tur === "uzun" ? <textarea name={ad} rows={8} defaultValue={String(ilk[ad] ?? "")} />
             : <input name={ad} type={tur === "sayi" ? "number" : tur === "tarih" ? "date" : tur === "saat" ? "time" : "text"} defaultValue={Array.isArray(ilk[ad]) ? ilk[ad].join(" ") : String(ilk[ad] ?? "").slice(0, tur === "saat" ? 5 : 2000)} />}
         </label>
       ))}
@@ -430,7 +431,7 @@ const urunAlanlari: Alan[] = [
   ["ad", "Ürün adı"], ["tur", "Çiçek türü"], ["tip", "Ürün tipi", "secim", ["cicek", "celenk", "ferforje", "kisisel"]],
   ["fiyat", "Fiyat (TL)", "sayi"], ["indirimli", "İndirimli fiyat (boş bırakılabilir)", "sayi"], ["stok", "Stok", "sayi"],
   ["etiketler", "Kategoriler", "etiket"],
-  ["aciklama", "Açıklama"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
+  ["aciklama", "Açıklama (ölçüleri ayrı satıra yazın, örn. Ürün Yüksekliği: 30-40 cm)", "uzun"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
   ["doksan_dk", "90 dakika teslimata uygun", "evet"], ["aktif", "Satışta", "evet"],
 ];
 

@@ -112,6 +112,12 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
   const ilkGun = gunListesi.find((g) => g.uygun);
   const secilenSaat = dilimler.find((d) => d.kod === zaman.saat);
   const aciklama = urun.aciklama || `${urun.ad}, siparişinize özel olarak atölyemizde hazırlanır. Çiçekler doğal olduğu için renk ve boyda küçük farklar olabilir.`;
+  // "Başlık: değer" biçimindeki satırlar özellik tablosunda, diğerleri yazı olarak gösterilir.
+  const satirlar = aciklama.split("\n").map((x) => x.trim()).filter(Boolean);
+  const ozellik = (x: string) => x.match(/^([^:.!?]{2,40}?)\s*:\s*(\S.*)$/);
+  const ozellikler: [string, string][] = [["Ürün adı", urun.ad], ...satirlar.flatMap((x) => { const m = ozellik(x); return m ? [[m[1], m[2]] as [string, string]] : []; })];
+  const yazilar = satirlar.filter((x) => !ozellik(x));
+  const uzun = aciklama.length > 220 || satirlar.length > 6;
   const git = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
@@ -124,7 +130,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
           <button className={favori ? "yuvarlak secili" : "yuvarlak"} onClick={onFavori} aria-pressed={favori} aria-label="Favorilere ekle"><Ikon ad="kalp" /></button>
           <button className="yuvarlak" onClick={onSepet} aria-label="Sepetim"><Ikon ad="sepet" />{sepetim.sepet.length > 0 && <small>{sepetim.sepet.reduce((t, x) => t + x.adet, 0)}</small>}</button>
         </div>
-        {kaydi && <nav><button onClick={() => git("aciklama")}>Açıklama</button><button onClick={() => git("benzer")}>Benzer Ürünler</button></nav>}
+        {kaydi && <nav><button onClick={() => git("aciklama")}>Açıklama</button><button onClick={() => git("benzer")}>Benzer Ürünler</button><button onClick={() => git("yorumlar")}>Yorumlar</button></nav>}
       </div>
 
       <div className="detay-izgara">
@@ -225,17 +231,21 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
 
           <section className="blok" id="aciklama">
             <h2>Ürün açıklaması</h2>
+            <div className={uzun && !tumAciklama ? "aciklama-kutu kapali" : "aciklama-kutu"}>
+              <dl className="ozellikler">{ozellikler.map(([b, d], i) => <div key={i}><dt>{b}</dt><dd>{d}</dd></div>)}</dl>
+              {yazilar.map((x, i) => <p key={i}>{x}</p>)}
+            </div>
+            {uzun && <button className="ince sepete" onClick={() => setTum(!tumAciklama)}>{tumAciklama ? "Daha az göster" : "Tüm açıklamayı gör"}</button>}
             <p className="kod">Ürün kodu: {urun.kod}</p>
-            <p className={tumAciklama ? "" : "kisalt"}>{aciklama}</p>
-            {aciklama.length > 220 && <button className="ince sepete" onClick={() => setTum(!tumAciklama)}>{tumAciklama ? "Daha az göster" : "Tüm açıklamayı gör"}</button>}
-            <h2>Teslimat bilgisi</h2>
-            <p>Yalnızca Gaziantep içine, kendi kuryemizle teslim edilir.</p>
           </section>
 
-          <section className="blok" id="yorumlar">
-            <h2>Müşteri yorumları</h2>
-            {yorumlar.length ? yorumlar.map((y) => <div key={y.id}><p><b>{yildiz(y.puan)} {y.ad}</b><br />{y.metin}</p>{y.foto && <YorumFotografi yol={y.foto} />}</div>)
-              : <p>Henüz yorum yok. Yorumlar yalnızca bu ürün kendisine teslim edilen üyelerden alınır.</p>}
+          <section className="blok">
+            <h2>Teslimat bilgisi</h2>
+            <ul className="bilgi-satirlari">
+              <li><i aria-hidden="true">📍</i><span><b>Yalnızca Gaziantep</b><small>Şehir içine teslimat yapılır</small></span></li>
+              <li><i aria-hidden="true">🛵</i><span><b>Kendi kuryemiz</b><small>Ücretsiz teslim edilir</small></span></li>
+              <li><i aria-hidden="true">🌸</i><span><b>Size özel hazırlanır</b><small>Doğal çiçeklerde renk ve boy küçük farklar gösterebilir</small></span></li>
+            </ul>
           </section>
         </div>
       </div>
@@ -246,6 +256,21 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
       <section className="blok daha-kategori">
         <h2>Daha fazla kategori</h2>
         <div>{kategoriler.map((x) => <button key={x.ad} onClick={() => onKategori(x.etiket)}><span><Cizim kap={x.kap} renk={x.renk} /></span>{x.ad}</button>)}</div>
+      </section>
+
+      <section className="blok yorum-bolumu" id="yorumlar">
+        <h2>Müşteri yorumları</h2>
+        {yorumlar.length ? (<>
+          <div className="puan-ozet"><strong>{puan.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}</strong><span><span className="yildizlar">{yildiz(Math.round(puan))}</span><small>{yorumlar.length} değerlendirme</small></span></div>
+          {yorumlar.map((y) => (
+            <div className="yorum-kart" key={y.id}>
+              <span className="yorum-harf" aria-hidden="true">{(y.ad || "?").charAt(0).toLocaleUpperCase("tr")}</span>
+              <div><b>{y.ad}</b><span className="yildizlar" role="img" aria-label={`${y.puan} yıldız`}>{yildiz(y.puan)}</span>{y.metin && <p>{y.metin}</p>}{y.foto && <YorumFotografi yol={y.foto} />}</div>
+            </div>
+          ))}
+        </>) : (
+          <div className="yorum-bos"><span aria-hidden="true">⭐</span><b>Henüz yorum yok</b><small>Yorumlar yalnızca bu ürün kendisine teslim edilen üyelerden alınır.</small></div>
+        )}
       </section>
 
       <div className="satin-al">
