@@ -9,6 +9,9 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// Yönetim ve kurye adreslerinde, doğru ekran hazır olana kadar mağaza ana sayfası gösterilmez.
+const gizle = `if(/^(semoza-)?(yonetim|kurye)\\./.test(location.hostname))document.documentElement.classList.add("ozel-adres")`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="tr"><body>{children}</body></html>);
+  return (<html lang="tr" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: gizle }} /></head><body>{children}</body></html>);
 }

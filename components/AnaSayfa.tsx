@@ -33,6 +33,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [katArama, setKatArama] = useState(false);
   const [panel, setPanel] = useState(false);
   const [kuryeSitesi, setKuryeSitesi] = useState(false);
+  useEffect(() => { if (panel || kuryeSitesi) document.documentElement.classList.remove("ozel-adres"); }, [panel, kuryeSitesi]);
   useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Semoza Kurye"), 400); } }, []);
   useEffect(() => {
     if (!panelAdresiMi()) return;
