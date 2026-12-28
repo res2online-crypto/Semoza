@@ -1,0 +1,67 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { sb } from "../lib/supabase";
+import { tl } from "../lib/arama";
+import { tarihYazisi } from "../lib/teslimat";
+import { talepDurumu, type Firma, type Talep } from "../lib/kurumsal";
+
+export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void> }) {
+  const [veri, setVeri] = useState<{ firmalar: Firma[]; talepler: Talep[] } | null>(null);
+  const yukle = useCallback(async () => {
+    const [f, t] = await Promise.all([
+      sb().from("kurumsal_firmalar").select("*").order("olusturma", { ascending: false }),
+      sb().from("kurumsal_talepler").select("*").order("olusturma", { ascending: false }).limit(200),
+    ]);
+    setVeri({ firmalar: (f.data as Firma[]) ?? [], talepler: (t.data as Talep[]) ?? [] });
+  }, []);
+  useEffect(() => { yukle(); }, [yukle]);
+  if (!veri) return <p>Yükleniyor…</p>;
+  const firma = (id: string) => veri.firmalar.find((f) => f.kullanici_id === id);
+  const firmaDurumu = (f: Firma, durum: string) => yap(sb().from("kurumsal_firmalar").update({ durum }).eq("kullanici_id", f.kullanici_id), yukle);
+
+  function teklif(e: FormEvent<HTMLFormElement>, id: string) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    yap(sb().from("kurumsal_talepler").update({ teklif: Number(f.get("teklif")), teklif_notu: String(f.get("not")), durum: "teklif" }).eq("id", id).in("durum", ["bekliyor", "teklif"]), yukle);
+  }
+
+  return (
+    <>
+      <h3>Toplu sipariş talepleri</h3>
+      {!veri.talepler.length && <p>Henüz talep yok.</p>}
+      {veri.talepler.map((t) => (
+        <div className="panel-satir" key={t.id}>
+          <p><b>{firma(t.kullanici_id)?.firma}</b> · {talepDurumu[t.durum]}<br />
+            Teslimat: {tarihYazisi(t.tarih)}, {t.saat}<br />
+            {t.kalemler.map((k) => `${k.ad} x${k.adet}${t.mod === "liste" ? " (kişi başı)" : ""}`).join(", ")} · {t.alicilar.length} {t.mod === "liste" ? "kişi" : "adres"}
+            {t.aciklama && <><br />Firma notu: {t.aciklama}</>}</p>
+          <details><summary>Alıcıları gör</summary>{t.alicilar.map((a, i) => <p key={i}>{a.ad}, {a.telefon}<br />{a.adres}, {a.mahalle}/{a.ilce}{a.not && <><br />Not: {a.not}</>}</p>)}</details>
+          {t.teklif != null && <p>Teklifiniz: <b>{tl(t.teklif)}</b></p>}
+          {(t.durum === "bekliyor" || t.durum === "teklif") && (
+            <form onSubmit={(e) => teklif(e, t.id)}>
+              <label>Toplam teklif (TL)<input name="teklif" type="number" min={t.alicilar.length} required defaultValue={t.teklif ?? ""} /></label>
+              <label>Firmaya not<input name="not" maxLength={500} defaultValue={t.teklif_notu} placeholder="Örn. KDV dahil, ödeme teslimatta" /></label>
+              <button className="buton">{t.durum === "teklif" ? "Teklifi güncelle" : "Teklifi gönder"}</button>
+            </form>
+          )}
+          <p className="dugmeler">
+            {t.durum === "onaylandi" && <button className="buton" onClick={() => confirm(`${t.alicilar.length} sipariş oluşturulsun mu?`) && yap(sb().rpc("kurumsal_siparise_cevir", { p_id: t.id }), yukle)}>Siparişe dönüştür</button>}
+            {t.durum === "siparis" && <a className="ince" href={`/#yazdir-${t.siparis_nolar.join("_")}`} target="_blank">Notları yazdır ({t.siparis_nolar.length})</a>}
+            {!["siparis", "iptal", "reddedildi"].includes(t.durum) && <button className="hata" onClick={() => confirm("Talep iptal edilsin mi?") && yap(sb().from("kurumsal_talepler").update({ durum: "iptal" }).eq("id", t.id), yukle)}>İptal et</button>}
+          </p>
+        </div>
+      ))}
+      <h3>Kurumsal hesaplar</h3>
+      {!veri.firmalar.length && <p>Henüz başvuru yok.</p>}
+      {veri.firmalar.map((f) => (
+        <div className="panel-satir" key={f.kullanici_id}>
+          <p><b>{f.firma}</b> · {f.tur} · {f.durum === "onayli" ? "Onaylı" : f.durum === "beklemede" ? "Onay bekliyor" : "Reddedildi / kapalı"}<br />{f.yetkili}, {f.telefon} · {f.eposta}{f.vergi_no && ` · Vergi no: ${f.vergi_no}`}</p>
+          <p className="dugmeler">
+            {f.durum !== "onayli" && <button className="buton" onClick={() => firmaDurumu(f, "onayli")}>Onayla</button>}
+            {f.durum !== "reddedildi" && <button className="hata" onClick={() => confirm("Bu firmanın kurumsal girişi kapatılsın mı?") && firmaDurumu(f, "reddedildi")}>{f.durum === "onayli" ? "Kapat" : "Reddet"}</button>}
+          </p>
+        </div>
+      ))}
+    </>
+  );
+}

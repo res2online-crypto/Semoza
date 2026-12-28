@@ -1,4 +1,5 @@
 "use client";
+import KurumsalPaneli from "./KurumsalPaneli";
 import ReklamPaneli from "./ReklamPaneli";
 import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
@@ -598,7 +599,7 @@ function Kuryeler({ yap }: { yap: Yap }) {
 const menu: [string, [string, string, string?][]][] = [
   ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Kuryeler", "Kuryeler"]]],
   ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
-  ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"]]],
+  ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"]]],
   ["Raporlar", [["Özet", "Özet"], ...raporMenusu]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
   ["Site Yönetimi", [["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"]]],
@@ -692,6 +693,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
           <div className="yp-kart hesap panel">
             <h2>{menu.flatMap(([, o]) => o).find(([h]) => h === sekme)?.[1]}</h2>
       {sekme === "Özet" && <Ozet />}
+      {sekme === "Kurumsal" && <KurumsalPaneli yap={yap} />}
       {sekme === "Reklam" && <ReklamPaneli yap={yap} />}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}

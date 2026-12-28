@@ -6,6 +6,7 @@ import { tarihYazisi } from "../lib/teslimat";
 import { yerelOku } from "../lib/yerel";
 import { yaziTipleri, type Kategori } from "../lib/site";
 import Logo from "./Logo";
+import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
 import KonumSecimi from "./KonumSecimi";
@@ -213,6 +214,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
         ) : gorunum.tur === "siparis" ? (
           <Siparis sepetim={sepetim} uye={uye} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} onTakip={() => ac({ tur: "takip" })} />
+        ) : gorunum.tur === "kurumsal" ? (
+          <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} />
         ) : gorunum.tur === "takip" ? (
           <Takip />
         ) : gorunum.tur === "bilgi" ? (
@@ -297,6 +300,11 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
                 </form>
                 <p className="kucuk">Abone olarak kampanya e-postası almayı kabul edersiniz. Deneme döneminde gerçek adres yazmayın.</p>
               </section>
+              <section className="kutu-bilgi">
+                <h2>Kurumsal sipariş</h2>
+                <p>Fabrika, okul, hastane ve firmalar için toplu çiçek siparişi.</p>
+                <button className="buton sepete" onClick={() => ac({ tur: "kurumsal" })}>Kurumsal giriş / başvuru</button>
+              </section>
               {ayar.hakkinda_metin && <section>
                 <h2>{ayar.hakkinda_baslik}</h2>
                 <p className="satirli">{ayar.hakkinda_metin}</p>
@@ -310,6 +318,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         <div className="kap">
           <p className="satirli">{ayar.alt_yazi}</p>
           <p className="alt-baglantilar">
+            <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
             {altSayfalar(katalog.sayfalar).map(([sayfa, ad]) => (
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
@@ -325,7 +334,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => ac({ tur: "hesap" }))}
       </nav>}
 
-      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && <ReklamSorusu />}
+      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && <ReklamSorusu />}
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
     </KatalogBaglami.Provider>
   );
