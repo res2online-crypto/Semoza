@@ -113,6 +113,11 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     <button onClick={tikla} aria-current={secili ? "page" : undefined}><Ikon ad={ikon} /><span>{ad}</span></button>
   );
 
+  // Ürün ve Hesabım ekranları kendi üst çubuklarıyla açılır.
+  const urunEkrani = Boolean(urun) && !sonuc;
+  const hesapEkrani = gorunum.tur === "hesap" && Boolean(uye) && !yenileme && !sonuc;
+  const sade = urunEkrani || hesapEkrani;
+
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
@@ -122,9 +127,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
   return (
     <KatalogBaglami.Provider value={katalog}>
-      <div className="duyuru">{katalog.ayar.duyuru || "Deneme yayını: satış yapılmıyor, ürün ve fiyatlar örnektir."}</div>
+      {!sade && <div className="duyuru">{katalog.ayar.duyuru || "Deneme yayını: satış yapılmıyor, ürün ve fiyatlar örnektir."}</div>}
 
-      <header>
+      {!sade && <header>
         <button className="logo" onClick={() => ac({ tur: "ana" })}>
           <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
             <path d="M17 31C5 26 3 14 6 4c10 2 15 12 11 27z" fill="#163d2b" />
@@ -137,14 +142,14 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
         </form>
         <div className="kap teslimat"><KonumSecimi mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} /></div>
-      </header>
+      </header>}
 
       <main>
         {hatirlatma && gorunum.tur === "ana" && <p className="kap form-bilgi">🎁 {hatirlatma}. Teslimatı şimdiden planlayabilirsiniz.</p>}
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
         ) : gorunum.tur === "hesap" ? (
-          <Hesap uye={uye} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} />
+          <Hesap uye={uye} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "sepet" ? (
           <Sepet sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
             onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
@@ -155,7 +160,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "bilgi" ? (
           <Bilgi key={gorunum.sayfa} sayfa={gorunum.sayfa} />
         ) : urun ? (
-          <UrunDetay key={urun.kod} urun={urun} sepetim={sepetim} kart={kart} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj} onSepet={() => ac({ tur: "sepet" })} />
+          <UrunDetay key={urun.kod} urun={urun} sepetim={sepetim} kart={kart} favori={favoriler.includes(urun.kod)} onFavori={() => favoriDegistir(urun.kod)} onKategori={listeAc} onAna={() => ac({ tur: "ana" })} onMesaj={setMesaj} onSepet={() => ac({ tur: "sepet" })} />
         ) : gorunum.tur === "urun" ? (
           <p className="kap">{katalog.hazir ? "Bu ürün bulunamadı." : "Yükleniyor…"}</p>
         ) : gorunum.tur === "liste" ? (
@@ -242,13 +247,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         </div>
       </footer>
 
-      <nav className="alt-menu" aria-label="Alt menü">
+      {!urunEkrani && <nav className="alt-menu" aria-label="Alt menü">
         {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}
         {sekme("Kategoriler", "liste", gorunum.tur === "kategoriler" || gorunum.tur === "liste", () => ac({ tur: "kategoriler" }))}
-        {sekme(sepetim.sepet.length ? `Sepetim (${sepetim.sepet.reduce((t, s) => t + s.adet, 0)})` : "Sepetim", "sepet", gorunum.tur === "sepet" || gorunum.tur === "siparis", () => ac({ tur: "sepet" }))}
         {sekme("Favorilerim", "kalp", gorunum.tur === "favoriler", () => ac({ tur: "favoriler" }))}
+        {sekme(sepetim.sepet.length ? `Sepetim (${sepetim.sepet.reduce((t, s) => t + s.adet, 0)})` : "Sepetim", "sepet", gorunum.tur === "sepet" || gorunum.tur === "siparis", () => ac({ tur: "sepet" }))}
         {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => ac({ tur: "hesap" }))}
-      </nav>
+      </nav>}
 
       {mesaj && <div className="bildirim" role="status">{mesaj}</div>}
     </KatalogBaglami.Provider>

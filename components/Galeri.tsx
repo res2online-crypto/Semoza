@@ -15,9 +15,11 @@ export default function Galeri({ urun }: { urun: Urun }) {
 
   return (
     <div>
-      <button className="buyuk-foto" onClick={() => setTam(true)} aria-label="Tam ekran görüntüle">{gorseller[secili]}</button>
-      <div className="kucuk-fotolar">
-        {gorseller.map((g, i) => <button key={i} aria-pressed={i === secili} aria-label={`Görsel ${i + 1}`} onClick={() => setSira(i)}>{g}</button>)}
+      <div className="galeri">
+        <div className="galeri-serit" onScroll={(e) => setSira(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          {gorseller.map((g, i) => <button key={i} className="buyuk-foto" onClick={() => { setSira(i); setTam(true); }} aria-label={`Görsel ${i + 1}: tam ekran`}>{g}</button>)}
+        </div>
+        <span className="galeri-sayac">{secili + 1}/{gorseller.length}</span>
       </div>
       {urun.video && <video className="urun-video" src={urun.video} controls playsInline preload="metadata" />}
 

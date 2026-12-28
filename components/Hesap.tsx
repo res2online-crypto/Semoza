@@ -4,7 +4,8 @@ import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { ilceler } from "../lib/veri";
 import { Puanlar, OzelGunler } from "./Sadakat";
-import { Siparislerim } from "./Takip";
+import { Siparislerim, Degerlendirmeler } from "./Takip";
+import Ikon from "./Ikon";
 
 type Mod = "giris" | "uye" | "unuttum";
 const oku = (e: FormEvent<HTMLFormElement>) => {
@@ -12,8 +13,8 @@ const oku = (e: FormEvent<HTMLFormElement>) => {
   return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
 };
 
-export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTakip }: {
-  onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
+export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTakip, onYardim }: {
+  onYardim: () => void; onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
 }) {
   const [mod, setMod] = useState<Mod>("giris");
   const [bilgi, setBilgi] = useState("");
@@ -45,7 +46,7 @@ export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTak
     </section>
   );
 
-  if (uye) return <Panel uye={uye} onFavoriler={onFavoriler} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
+  if (uye) return <Panel uye={uye} onFavoriler={onFavoriler} onYardim={onYardim} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
 
   const baslik = { giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[mod];
   return (
@@ -80,13 +81,19 @@ export default function Hesap({ uye, yenileme, yenilemeBitti, onFavoriler, onTak
 
 type Adres = { id: string; baslik: string; alici_adi: string; alici_telefon: string; ilce: string; mahalle: string; acik_adres: string };
 
-function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
-  uye: User; onFavoriler: () => void; mesaj: React.ReactNode; bekliyor: boolean;
+const MENU = [
+  ["siparis", "Siparişlerim", "kamyon"], ["puan", "Puanlarım", "puan"], ["yorum", "Değerlendirmelerim", "yildiz"],
+  ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"],
+] as const;
+
+function Panel({ uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
+  uye: User; onFavoriler: () => void; onYardim: () => void; mesaj: React.ReactNode; bekliyor: boolean;
   calistir: (is: () => PromiseLike<{ error: { message: string } | null }>, basarili: string) => Promise<boolean | void>;
 }) {
   const [profil, setProfil] = useState<{ ad_soyad: string; telefon: string } | null>(null);
   const [adresler, setAdresler] = useState<Adres[]>([]);
   const [form, setForm] = useState(false);
+  const [bolum, setBolum] = useState("");
   const [yonetici, setYonetici] = useState(false);
   useEffect(() => { sb().rpc("yonetici_mi").then(({ data }) => setYonetici(Boolean(data))); }, [uye.id]);
 
@@ -100,15 +107,24 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
   };
   useEffect(() => { yukle(); }, [uye.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
+  const satir = (ad: string, ikon: Parameters<typeof Ikon>[0]["ad"], tikla: () => void) => (
+    <li key={ad}><button onClick={tikla}><Ikon ad={ikon} /><span>{ad}</span><Ikon ad="ileri" /></button></li>
+  );
+  const sec = (x: string) => { setBolum(x); window.scrollTo(0, 0); };
+
+  if (bolum) return (
     <section className="kap hesap">
-      <h1>Hesabım</h1>
-      <p className="kucuk">{uye.email}</p>
+      <div className="hesap-ust">
+        <button onClick={() => sec("")} aria-label="Hesabım menüsüne dön"><Ikon ad="geri" /></button>
+        <h1>{MENU.find((m) => m[0] === bolum)?.[1]}</h1>
+      </div>
       {mesaj}
-
-      {yonetici && <a className="buton panel-git" href="/#yonetim">Yönetim paneli</a>}
-
-      <h2>Bilgilerim</h2>
+      {bolum === "siparis" && <Siparislerim uyeId={uye.id} />}
+      {bolum === "puan" && <Puanlar uyeId={uye.id} />}
+      {bolum === "yorum" && <Degerlendirmeler uyeId={uye.id} />}
+      {bolum === "gun" && <OzelGunler uyeId={uye.id} />}
+      {bolum === "bilgi" && (<>
+        <p className="kucuk">{uye.email}</p>
       {profil && (
         <form onSubmit={(e) => { const v = oku(e); calistir(() => sb().from("profiller").update({ ad_soyad: v.ad, telefon: v.telefon }).eq("id", uye.id), "Bilgileriniz kaydedildi."); }}>
           <label>Ad soyad<input name="ad" defaultValue={profil.ad_soyad} maxLength={80} required /></label>
@@ -117,7 +133,8 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
         </form>
       )}
 
-      <h2>Adreslerim</h2>
+      </>)}
+      {bolum === "adres" && (<>
       {adresler.map((a) => (
         <div className="adres" key={a.id}>
           <p><b>{a.baslik}</b> · {a.alici_adi}, {a.alici_telefon}<br />{a.acik_adres}, {a.mahalle}, {a.ilce}/Gaziantep</p>
@@ -140,16 +157,21 @@ function Panel({ uye, onFavoriler, calistir, mesaj, bekliyor }: {
         </form>
       ) : <button className="ince" onClick={() => setForm(true)}>+ Yeni adres ekle</button>}
 
-      <h2>Siparişlerim</h2>
-      <Siparislerim uyeId={uye.id} />
+      </>)}
+    </section>
+  );
 
-      <Puanlar uyeId={uye.id} />
-      <OzelGunler uyeId={uye.id} />
-
-      <div className="baglantilar">
-        <button onClick={onFavoriler}>Favorilerim</button>
-        <button onClick={() => calistir(() => sb().auth.signOut(), "")}>Çıkış yap</button>
-      </div>
+  return (
+    <section className="kap hesap">
+      <div className="hesap-ust"><h1>Hesabım</h1></div>
+      {mesaj}
+      <ul className="hesap-menu">
+        {MENU.map(([x, ad, ikon]) => satir(ad, ikon, () => sec(x)))}
+        {satir("Favori Ürünlerim", "kalp", onFavoriler)}
+        {satir("Yardım ve Destek", "yardim", onYardim)}
+        {yonetici && satir("Yönetim Paneli", "panel", () => { window.location.href = "/#yonetim"; })}
+        {satir("Çıkış Yap", "cikis", () => { calistir(() => sb().auth.signOut(), ""); })}
+      </ul>
     </section>
   );
 }
