@@ -30,7 +30,8 @@ export function EkKartlari({ ekler, ekle }: { ekler: Urun[]; ekle: (u: Urun) => 
   ))}</>;
 }
 
-export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra, onKonum }: {
+export default function Sepet({ kurumsal = false, sepetim, onOde, onTakip, onAlisveris, onUrun, onSonra, onKonum }: {
+  kurumsal?: boolean;
   onKonum: () => void;
   sepetim: Sepetim; onOde: () => void; onTakip: () => void; onAlisveris: () => void; onUrun: (u: Urun) => void; onSonra: (kod: string) => void;
 }) {
@@ -41,7 +42,7 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
 
   // Ek ürünler, sepetteki ilk ürünün teslimat zamanıyla tek dokunuşla eklenir.
   const ilk = sepet.find((s) => !satirHatasi(s, mahalle, k));
-  const ekler = ilk ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
+  const ekler = ilk && !kurumsal ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
     && uygunDilimler(ilk.tarih, u, mahalle, k).some((d) => d.kod === ilk.saat)).slice(0, 6) : [];
 
   return (

@@ -22,6 +22,13 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
   const firma = (id: string) => veri.firmalar.find((f) => f.kullanici_id === id);
   const firmaDurumu = (f: Firma, durum: string) => yap(sb().from("kurumsal_firmalar").update({ durum }).eq("kullanici_id", f.kullanici_id), yukle);
 
+  async function levhaAc(yol: string) {
+    // iPhone açılır pencereyi engellemesin diye sekme dokunuş anında açılır.
+    const sekme = window.open("", "_blank");
+    const { data } = await sb().storage.from("vergi-levhalari").createSignedUrl(yol, 300);
+    if (data && sekme) sekme.location.href = data.signedUrl; else { sekme?.close(); alert("Dosya açılamadı."); }
+  }
+
   function teklif(e: FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -68,8 +75,9 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
       {!veri.firmalar.length && <p className="bos">Henüz başvuru yok.</p>}
       {veri.firmalar.map((f) => (
         <div className="panel-satir" key={f.kullanici_id}>
-          <p><b>{f.firma}</b> · {f.tur} · {f.durum === "onayli" ? "Onaylı" : f.durum === "beklemede" ? "Onay bekliyor" : "Reddedildi / kapalı"}<br />{f.yetkili}, {f.telefon} · {f.eposta}{f.vergi_no && ` · Vergi no: ${f.vergi_no}`}</p>
+          <p><b>{f.firma}</b> · {f.tur} · {f.durum === "onayli" ? "Onaylı" : f.durum === "beklemede" ? "Onay bekliyor" : "Reddedildi / kapalı"}<br />{f.yetkili}, {f.telefon} · {f.eposta}{f.vergi_no && ` · Vergi no: ${f.vergi_no}`}{f.vergi_dairesi && ` · ${f.vergi_dairesi} V.D.`}{f.adres && <><br />{f.adres}</>}</p>
           <p className="dugmeler">
+            {f.levha_yolu && <button className="ince" onClick={() => levhaAc(f.levha_yolu)}>Vergi levhasını gör</button>}
             {f.durum !== "onayli" && <button className="buton" onClick={() => firmaDurumu(f, "onayli")}>Onayla</button>}
             {f.durum !== "reddedildi" && <button className="hata" onClick={() => confirm("Bu firmanın kurumsal girişi kapatılsın mı?") && firmaDurumu(f, "reddedildi")}>{f.durum === "onayli" ? "Kapat" : "Reddet"}</button>}
           </p>

@@ -10,7 +10,10 @@ import { aliciListesi, talepDurumu, type Firma, type Talep } from "../lib/kurums
 
 const mesajı = (e: { code?: string; message: string }) => (e.code === "P0001" ? e.message : hataMesaji(e));
 
-export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null; onGiris: () => void; onYardim: () => void }) {
+export default function Kurumsal({ uye, kurumsal, hemenSiparis, onGiris, onUyeOl, onYardim }: {
+  uye: User | null; kurumsal: boolean; hemenSiparis: ReactNode; onGiris: () => void; onUyeOl: () => void; onYardim: () => void;
+}) {
+  const [bekliyor, setBekliyor] = useState(false);
   const [firma, setFirma] = useState<Firma | null | undefined>(undefined);
   const { ayar } = useKatalog();
   const [talepler, setTalepler] = useState<Talep[]>([]);
@@ -27,9 +30,20 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
 
   async function basvur(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const { error } = await sb().rpc("kurumsal_basvur", { p: Object.fromEntries(new FormData(e.currentTarget)) });
+    if (!uye) return;
+    const f = new FormData(e.currentTarget);
+    const levha = f.get("levha") as File;
+    if (!levha?.size) return setHata("Vergi levhasını seçin.");
+    if (levha.size > 10 * 1024 * 1024) return setHata("Dosya en fazla 10 MB olabilir.");
+    f.delete("levha");
+    setBekliyor(true); setHata("");
+    const yol = `${uye.id}/${Date.now()}.${(levha.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    const y = await sb().storage.from("vergi-levhalari").upload(yol, levha, { contentType: levha.type || undefined });
+    if (y.error) { setBekliyor(false); return setHata("Dosya yüklenemedi. Fotoğraf veya PDF seçip tekrar deneyin."); }
+    const { error } = await sb().rpc("kurumsal_basvur", { p: { ...Object.fromEntries(f), levha_yolu: yol } });
+    setBekliyor(false);
     if (error) return setHata(mesajı(error));
-    setHata(""); yukle();
+    yukle();
   }
   async function cevap(id: string, kabul: boolean) {
     if (!confirm(kabul ? "Teklifi onaylıyor musunuz?" : "Teklifi reddediyor musunuz?")) return;
@@ -47,29 +61,41 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
   );
 
   if (!uye) return sayfa(<>
-    <h2>Toplu sipariş hesabı</h2>
-    <p>Online teklif istemek için kurum e-postanızla giriş yapın ya da üye olun.</p>
-    <button className="buton acik" onClick={onGiris}>Giriş yap / Üye ol</button>
+    <h2>Kurumsal hesap</h2>
+    <p>Kurumsal sipariş için firmanız adına ayrı bir hesap açılır.</p>
+    <button className="buton sepete" onClick={onUyeOl}>Kurumsal üye ol</button>
+    <button className="ince sepete" onClick={onGiris}>Kurumsal hesabımla giriş yap</button>
   </>);
   if (firma === undefined) return <section className="kap hesap">{bas}<p className="yukleniyor">Yükleniyor…</p></section>;
-  if (!firma) return sayfa(<>
-      <h2>Kurumsal hesap başvurusu</h2>
+  if (!firma && !kurumsal) return sayfa(<p className="form-bilgi">Şu an bireysel hesabınızla giriş yaptınız. Kurumsal sipariş için <b>Hesabım → Çıkış Yap</b>, ardından <b>Kurumsal üye ol</b> ile firmanıza ayrı hesap açın.</p>);
+  if (!firma || firma.durum === "reddedildi") return (
+    <section className="kap hesap kurumsal">{bas}
+      <h2>Firma bilgileri</h2>
+      {firma && <p className="form-bilgi">Başvurunuz onaylanmadı. Bilgileri düzeltip yeniden gönderebilirsiniz.</p>}
       <form onSubmit={basvur}>
-        <label>Kurum / firma adı<input name="firma" required minLength={2} maxLength={120} /></label>
-        <label>Kurum türü<select name="tur" required>{["Fabrika", "Okul", "Hastane", "Firma", "Kamu kurumu", "Diğer"].map((x) => <option key={x}>{x}</option>)}</select></label>
-        <label>Yetkili adı soyadı<input name="yetkili" required minLength={2} maxLength={80} /></label>
-        <label>Telefon<input name="telefon" type="tel" required minLength={10} maxLength={20} /></label>
-        <label>Vergi numarası (isteğe bağlı)<input name="vergi_no" inputMode="numeric" maxLength={20} /></label>
-        <button className="buton">Başvuruyu gönder</button>
+        <label>Firma ünvanı<input name="firma" required minLength={2} maxLength={120} defaultValue={firma?.firma} /></label>
+        <label>Kurum türü<select name="tur" required defaultValue={firma?.tur}>{["Firma", "Fabrika", "Okul", "Hastane", "Kamu kurumu", "Diğer"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label>Vergi dairesi<input name="vergi_dairesi" required minLength={2} maxLength={60} defaultValue={firma?.vergi_dairesi} /></label>
+        <label>Vergi numarası<input name="vergi_no" inputMode="numeric" required minLength={10} maxLength={11} defaultValue={firma?.vergi_no} /></label>
+        <label>İş yeri adresi<textarea name="adres" rows={2} required minLength={10} maxLength={300} defaultValue={firma?.adres} /></label>
+        <label>Yetkili adı soyadı<input name="yetkili" required minLength={2} maxLength={80} defaultValue={firma?.yetkili ?? uye.user_metadata?.ad_soyad} /></label>
+        <label>Telefon<input name="telefon" type="tel" required minLength={10} maxLength={20} defaultValue={firma?.telefon ?? uye.user_metadata?.telefon} /></label>
+        <label>Vergi levhası (fotoğraf veya PDF)<input name="levha" type="file" accept="image/*,application/pdf" required /></label>
+        <button className="buton" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Onaya gönder"}</button>
       </form>
       {hata && <p className="hata" role="status">{hata}</p>}
-  </>);
-  if (firma.durum !== "onayli") return sayfa(
-    <p className="form-bilgi">{firma.durum === "beklemede" ? `${firma.firma} başvurunuz inceleniyor. Onaylanınca toplu sipariş bu sayfada açılır.` : "Başvurunuz onaylanmadı. Bilgi için bize ulaşın."}</p>
+    </section>
   );
+  if (firma.durum !== "onayli") return sayfa(<>
+    <p className="form-bilgi">{firma.firma} başvurunuz inceleniyor. Onaylanınca sipariş bu sayfada açılır.</p>
+    <button className="ince sepete" onClick={yukle}>Durumu yenile</button>
+  </>);
   return (
     <section className="kap hesap">{bas}
       <p className="form-bilgi">✓ {firma.firma}</p>
+      <h2>Çelenk ve ferforje: hemen sipariş</h2>
+      <p className="kucuk">Liste fiyatından, teklif beklemeden sipariş verin.</p>
+      {hemenSiparis}
       <TalepFormu gonderildi={yukle} />
       <h2>Taleplerim</h2>
       {hata && <p className="hata" role="status">{hata}</p>}

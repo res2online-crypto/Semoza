@@ -8,6 +8,9 @@ import { yaziTipleri, ozelGunler, type Kategori } from "../lib/site";
 import Logo from "./Logo";
 import Asistan from "./Asistan";
 import Kurumsal from "./Kurumsal";
+import type { Mod } from "./Hesap";
+import { useKurumsalHesap } from "../lib/kurumsalHesap";
+import { celenkMi } from "../lib/urun";
 import ReklamSorusu from "./ReklamSorusu";
 import { MusteriYorumlari, Duyuru } from "./AnaEkler";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
@@ -57,6 +60,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [panel, setPanel] = useState(false);
   // Anasayfadaki "Hatırlatıcı" kartı Hesabım'ı doğrudan özel günlerde açar.
   const [hesapBolum, setHesapBolum] = useState("");
+  const [hesapMod, setHesapMod] = useState<Mod>("giris");
   const [kuryeSitesi, setKuryeSitesi] = useState(false);
   useEffect(() => { if (panel || kuryeSitesi) document.documentElement.classList.remove("ozel-adres"); }, [panel, kuryeSitesi]);
   useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Semoza Kurye"), 400); } }, []);
@@ -88,6 +92,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const { uye, oturumHazir, yenileme, yenilemeBitti, favoriler, favoriDegistir } = useUyelik(() => setGorunum({ tur: "hesap" }), setMesaj);
 
   const sepetim = useSepet();
+  const { kurumsal, firma } = useKurumsalHesap(uye);
 
   useEffect(() => {
     if (!mesaj) return;
@@ -153,7 +158,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   );
 
   const mahalle = katalog.mahalleler.find((m) => m.id === sepetim.mahalleId);
-  const uygunlar = urunler.filter((u) => teslimEdilebilir(u, mahalle, katalog));
+  const uygunlar = urunler.filter((u) => (!kurumsal || celenkMi(u)) && teslimEdilebilir(u, mahalle, katalog));
   const urun = gorunum.tur === "urun" ? urunler.find((u) => u.slug === gorunum.slug) : undefined;
 
   const sonuc = ara.trim()
@@ -204,6 +209,21 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const odemeEkrani = gorunum.tur === "siparis" && !sonuc;
   const sade = urunEkrani || hesapEkrani || kategoriEkrani || odemeEkrani || (gorunum.tur === "sepet" && !sonuc);
 
+  // Kurumsal hesapta bireysel alışveriş ekranları yerine kurumsal sayfa açılır.
+  const bireyselEkran = ["ana", "kategoriler", "liste", "favoriler"].includes(gorunum.tur) || Boolean(urun && !celenkMi(urun));
+  useEffect(() => {
+    if (!kurumsal || !bireyselEkran) return;
+    const g: Gorunum = { tur: "kurumsal" };
+    setAra(""); setGorunum(g); adresYaz(g);
+  }, [kurumsal, bireyselEkran]);
+  useEffect(() => {
+    if (!kurumsal || !katalog.hazir) return;
+    const bireysel = sepetim.sepet.filter((s) => { const u = urunler.find((x) => x.kod === s.urunKodu); return u && !celenkMi(u); });
+    if (!bireysel.length) return;
+    bireysel.forEach((s) => sepetim.sil(s.id));
+    setMesaj("Sepetteki bireysel ürünler çıkarıldı.");
+  }, [kurumsal, katalog.hazir, sepetim.sepet]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Panel, kurye ve yazdırma sayfaları mağaza çerçevesi olmadan açılır.
   const tekSayfa = (kuryeSitesi || (panel && gorunum.tur !== "yazdir")) && !oturumHazir ? <p className="kap oturum-bekle" role="status">Oturum açılıyor…</p>
     : kuryeSitesi ? <KuryeEkrani uyeId={uye?.id} onCikis={() => { sb().auth.signOut({ scope: "local" }); }} />
@@ -240,14 +260,14 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         {sonuc ? (
           izgara(`Arama sonuçları (${sonuc.length})`, sonuc, "Sonuç bulunamadı. Başka bir çiçek adı deneyin.")
         ) : gorunum.tur === "hesap" ? (
-          <Hesap uye={uye} ilkBolum={hesapBolum} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
+          <Hesap key={hesapMod} uye={uye} ilkBolum={hesapBolum} ilkMod={hesapMod} kurumsal={kurumsal} onKurumsal={() => ac({ tur: "kurumsal" })} yenileme={yenileme} yenilemeBitti={yenilemeBitti} onFavoriler={() => ac({ tur: "favoriler" })} onTakip={() => ac({ tur: "takip" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "sepet" ? (
-          <Sepet sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
+          <Sepet kurumsal={kurumsal} sepetim={sepetim} onOde={() => ac({ tur: "siparis" })} onTakip={() => ac({ tur: "takip" })} onAlisveris={() => listeAc("tum")}
             onKonum={() => setKonumAcik(true)} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onSonra={(kod) => { if (!favoriler.includes(kod)) favoriDegistir(kod); setMesaj("Favorilerinize kaydedildi."); }} />
         ) : gorunum.tur === "siparis" ? (
-          <Siparis sepetim={sepetim} uye={uye} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} onTakip={() => ac({ tur: "takip" })} />
+          <Siparis firma={firma} kurumsal={kurumsal} sepetim={sepetim} uye={uye} onSepet={() => ac({ tur: "sepet" })} onAlisveris={() => listeAc("tum")} onTakip={() => ac({ tur: "takip" })} />
         ) : gorunum.tur === "kurumsal" ? (
-          <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
+          <Kurumsal uye={uye} kurumsal={kurumsal} hemenSiparis={<div className="izgara">{uygunlar.filter(celenkMi).map(kart)}</div>} onGiris={() => { setHesapMod("giris"); ac({ tur: "hesap" }); }} onUyeOl={() => { setHesapMod("kurumsal"); ac({ tur: "hesap" }); }} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "takip" ? (
           <Takip />
         ) : gorunum.tur === "rehber" || gorunum.tur === "blog" ? (
@@ -360,17 +380,19 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         </div>
       </footer>
 
-      {!odemeEkrani && <Asistan yuksek={urunEkrani} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onTakip={() => ac({ tur: "takip" })} onListe={listeAc} onSayfa={(sayfa) => ac({ tur: "bilgi", sayfa })} />}
+      {!odemeEkrani && !kurumsal && <Asistan yuksek={urunEkrani} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} onTakip={() => ac({ tur: "takip" })} onListe={listeAc} onSayfa={(sayfa) => ac({ tur: "bilgi", sayfa })} />}
 
       {!urunEkrani && !odemeEkrani && <nav className="alt-menu" aria-label="Alt menü">
-        {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}
-        {sekme("Kategoriler", "liste", gorunum.tur === "kategoriler" || gorunum.tur === "liste", () => ac({ tur: "kategoriler" }))}
-        {sekme("Favorilerim", "kalp", gorunum.tur === "favoriler", () => ac({ tur: "favoriler" }))}
+        {kurumsal ? sekme("Kurumsal", "ev", gorunum.tur === "kurumsal", () => ac({ tur: "kurumsal" })) : (<>
+          {sekme("Anasayfa", "ev", gorunum.tur === "ana", () => ac({ tur: "ana" }))}
+          {sekme("Kategoriler", "liste", gorunum.tur === "kategoriler" || gorunum.tur === "liste", () => ac({ tur: "kategoriler" }))}
+          {sekme("Favorilerim", "kalp", gorunum.tur === "favoriler", () => ac({ tur: "favoriler" }))}
+        </>)}
         {sekme(sepetim.sepet.length ? `Sepetim (${sepetim.sepet.reduce((t, s) => t + s.adet, 0)})` : "Sepetim", "sepet", gorunum.tur === "sepet" || gorunum.tur === "siparis", () => ac({ tur: "sepet" }))}
-        {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => { setHesapBolum(""); ac({ tur: "hesap" }); })}
+        {sekme("Hesabım", "kisi", gorunum.tur === "hesap", () => { setHesapBolum(""); setHesapMod("giris"); ac({ tur: "hesap" }); })}
       </nav>}
 
-      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && !konumAcik && <ReklamSorusu />}
+      {gorunum.tur !== "sepet" && gorunum.tur !== "siparis" && gorunum.tur !== "hesap" && gorunum.tur !== "kurumsal" && !konumAcik && !kurumsal && <ReklamSorusu />}
       {gorunum.tur === "ana" && !konumAcik && <Duyuru baslik={ayar.duyuru_baslik} metin={ayar.duyuru_metin} />}
       <Izleme ayar={ayar} sayfa={gorunum.tur} urun={urun ? { kod: urun.kod, fiyat: urun.indirimli ?? urun.fiyat } : undefined} gizle={konumAcik || odemeEkrani} />
       {konumAcik && <KonumPenceresi sayfa={gorunum.tur} mahalleId={sepetim.mahalleId} onSec={sepetim.mahalleSec} onKapat={konumKapat} />}

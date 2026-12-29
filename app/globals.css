@@ -533,6 +533,7 @@ table.rapor th,table.rapor td{text-align:left;padding:8px 10px;border-bottom:1px
 .alt-menu{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid var(--cizgi);border-radius:30px;padding:5px;box-shadow:0 6px 22px rgba(0,0,0,.14);background:rgba(255,255,255,.96)}
 .alt-menu button{border-radius:24px}
 .alt-menu button[aria-current]{background:var(--yesil-acik)}
+.alt-menu:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
 @media screen and (max-width:899px){body:has(>.alt-menu){padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
 
 .sayfa-baslik{text-align:center;font-size:1.3rem;padding:4px 0 8px}

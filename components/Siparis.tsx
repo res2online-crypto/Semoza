@@ -18,8 +18,8 @@ type Kayitli = { id: string; baslik: string; alici_adi: string; alici_telefon: s
 type Indirim = { indirim: number; kupon: string; puan: number; bakiye: number; uyari: string };
 const bosIndirim: Indirim = { indirim: 0, kupon: "", puan: 0, bakiye: 0, uyari: "" };
 
-export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }: {
-  sepetim: Sepetim; uye: User | null; onSepet: () => void; onAlisveris: () => void; onTakip: () => void;
+export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, onSepet, onAlisveris, onTakip }: {
+  firma?: string; kurumsal?: boolean; sepetim: Sepetim; uye: User | null; onSepet: () => void; onAlisveris: () => void; onTakip: () => void;
 }) {
   const k = useKatalog();
   const { sepet } = sepetim;
@@ -64,6 +64,9 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
     });
   }, [uye]);
 
+  // Kurumsal hesapta gönderen olarak firma adı yazılır.
+  useEffect(() => { if (firma) setGonderen((g) => ({ ...g, gonderen_adi: firma.slice(0, 80) })); }, [firma, uye]);
+
   useEffect(() => {
     if (onizlemeMi() || !ara) return;
     const z = setTimeout(() => {
@@ -107,7 +110,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   };
   // Ek ürünler sepetteki ilk ürünün teslimat zamanıyla eklenir.
   const ilk = sepet[0];
-  const ekler = ilk ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
+  const ekler = ilk && !kurumsal ? k.urunler.filter((u) => ekUrunMu(u) && u.stok > 0 && !sepet.some((s) => s.urunKodu === u.kod)
     && uygunDilimler(ilk.tarih, u, mahalle, k).some((d) => d.kod === ilk.saat)).slice(0, 8) : [];
 
   async function gonder(e: FormEvent) {

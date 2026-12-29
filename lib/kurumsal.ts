@@ -1,4 +1,4 @@
-export type Firma = { kullanici_id: string; firma: string; tur: string; yetkili: string; telefon: string; vergi_no: string; eposta: string; durum: string };
+export type Firma = { kullanici_id: string; firma: string; tur: string; yetkili: string; telefon: string; vergi_no: string; eposta: string; durum: string; vergi_dairesi: string; adres: string; levha_yolu: string };
 export type Alici = { ad: string; telefon: string; mahalle: string; ilce?: string; adres: string; not: string };
 export type Talep = {
   id: string; kullanici_id: string; mod: "tek" | "liste"; tarih: string; saat: string; kalemler: { urun: string; ad: string; adet: number }[];

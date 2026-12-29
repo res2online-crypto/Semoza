@@ -11,16 +11,16 @@ import Ikon from "./Ikon";
 import DogumGunu from "./DogumGunu";
 import { Taleplerim, DestekFormu, Kuponlarim } from "./Talepler";
 
-type Mod = "giris" | "uye" | "unuttum";
+export type Mod = "giris" | "uye" | "kurumsal" | "unuttum";
 const oku = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   return Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
 };
 
-export default function Hesap({ ilkBolum = "", uye, yenileme, yenilemeBitti, onFavoriler, onTakip, onYardim }: {
-  ilkBolum?: string; onYardim: () => void; onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
+export default function Hesap({ ilkBolum = "", ilkMod = "giris", kurumsal = false, onKurumsal, uye, yenileme, yenilemeBitti, onFavoriler, onTakip, onYardim }: {
+  ilkBolum?: string; ilkMod?: Mod; kurumsal?: boolean; onKurumsal: () => void; onYardim: () => void; onTakip: () => void; uye: User | null; yenileme: boolean; yenilemeBitti: () => void; onFavoriler: () => void;
 }) {
-  const [mod, setMod] = useState<Mod>("giris");
+  const [mod, setMod] = useState<Mod>(ilkMod);
   const [bilgi, setBilgi] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
 
@@ -50,32 +50,34 @@ export default function Hesap({ ilkBolum = "", uye, yenileme, yenilemeBitti, onF
     </section>
   );
 
-  if (uye) return <Panel ilkBolum={ilkBolum} uye={uye} onFavoriler={onFavoriler} onYardim={onYardim} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
+  if (uye) return <Panel ilkBolum={ilkBolum} kurumsal={kurumsal} onKurumsal={onKurumsal} uye={uye} onFavoriler={onFavoriler} onYardim={onYardim} calistir={calistir} mesaj={mesaj} bekliyor={bekliyor} />;
 
-  const baslik = { giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[mod];
+  const baslik = { giris: "Giriş yap", uye: "Üye ol", kurumsal: "Kurumsal üye ol", unuttum: "Şifremi unuttum" }[mod];
   return (
     <section className="kap hesap">
       <h1>{baslik}</h1>
+      {mod === "kurumsal" && <p className="kucuk">Firmanız adına hesap açın. E-postanızı onaylayıp giriş yaptıktan sonra firma bilgilerinizi ve vergi levhanızı göndereceksiniz.</p>}
       <form key={mod} onSubmit={(e) => {
         const v = oku(e);
         if (mod === "giris") calistir(() => sb().auth.signInWithPassword({ email: v.eposta, password: v.sifre }), "");
         if (mod === "uye") calistir(() => sb().auth.signUp({ email: v.eposta, password: v.sifre, options: { data: { ad_soyad: v.ad, telefon: v.telefon, davet: v.davet ?? "" }, emailRedirectTo: window.location.origin } }), "Onay e-postası gönderildi. Bağlantıya dokunduktan sonra giriş yapın.");
+        if (mod === "kurumsal") calistir(() => sb().auth.signUp({ email: v.eposta, password: v.sifre, options: { data: { ad_soyad: v.ad, telefon: v.telefon, hesap_turu: "kurumsal" }, emailRedirectTo: window.location.origin } }), "Onay e-postası gönderildi. Bağlantıya dokunun, giriş yapın ve firma bilgilerinizi gönderin.");
         if (mod === "unuttum") calistir(() => sb().auth.resetPasswordForEmail(v.eposta, { redirectTo: window.location.origin }), "Bu adresle üyelik varsa şifre yenileme bağlantısı gönderildi.");
       }}>
-        {mod === "uye" && (<>
-          <label>Ad soyad<input name="ad" autoComplete="name" minLength={2} maxLength={80} required /></label>
+        {(mod === "uye" || mod === "kurumsal") && (<>
+          <label>{mod === "kurumsal" ? "Yetkili adı soyadı" : "Ad soyad"}<input name="ad" autoComplete="name" minLength={2} maxLength={80} required /></label>
           <label>Telefon<input name="telefon" type="tel" autoComplete="tel" minLength={10} maxLength={20} required /></label>
         </>)}
         {mod === "uye" && <label>Davet kodu (varsa)<input name="davet" maxLength={8} autoCapitalize="characters" defaultValue={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("davet") ?? "" : ""} /></label>}
         <label>E-posta<input name="eposta" type="email" autoComplete="email" required /></label>
-        {mod !== "unuttum" && <label>Şifre<input name="sifre" type="password" autoComplete={mod === "uye" ? "new-password" : "current-password"} minLength={mod === "uye" ? 8 : 1} required /></label>}
+        {mod !== "unuttum" && <label>Şifre<input name="sifre" type="password" autoComplete={mod === "giris" ? "current-password" : "new-password"} minLength={mod === "giris" ? 1 : 8} required /></label>}
         <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : baslik}</button>
       </form>
       {mesaj}
-      {mod !== "unuttum" && <SosyalGiris calistir={calistir} />}
+      {(mod === "giris" || mod === "uye") && <SosyalGiris calistir={calistir} />}
       <div className="baglantilar">
-        {(["giris", "uye", "unuttum"] as Mod[]).filter((m) => m !== mod).map((m) => (
-          <button key={m} onClick={() => { setMod(m); setBilgi(""); }}>{{ giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[m]}</button>
+        {(["giris", "uye", "kurumsal", "unuttum"] as Mod[]).filter((m) => m !== mod).map((m) => (
+          <button key={m} onClick={() => { setMod(m); setBilgi(""); }}>{{ giris: "Giriş yap", uye: "Üye ol", kurumsal: "Kurumsal üye ol", unuttum: "Şifremi unuttum" }[m]}</button>
         ))}
       </div>
       <button type="button" className="ince sepete" onClick={onTakip}>Üye olmadan verdiğim siparişi takip et</button>
@@ -119,8 +121,8 @@ const MENU = [
   ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"], ["talep", "Destek Taleplerim", "yardim"], ["kupon", "Kuponlarım", "sepet"],
 ] as const;
 
-function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
-  ilkBolum: string; uye: User; onFavoriler: () => void; onYardim: () => void; mesaj: React.ReactNode; bekliyor: boolean;
+function Panel({ ilkBolum, kurumsal, onKurumsal, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor }: {
+  ilkBolum: string; kurumsal: boolean; onKurumsal: () => void; uye: User; onFavoriler: () => void; onYardim: () => void; mesaj: React.ReactNode; bekliyor: boolean;
   calistir: (is: () => PromiseLike<{ error: { message: string } | null }>, basarili: string) => Promise<boolean | void>;
 }) {
   const [profil, setProfil] = useState<{ ad_soyad: string; telefon: string } | null>(null);
@@ -168,7 +170,7 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
           <button className="buton" disabled={bekliyor}>Kaydet</button>
         </form>
       )}
-      <DogumGunu uyeId={uye.id} />
+      {!kurumsal && <DogumGunu uyeId={uye.id} />}
       <details className="panel-satir"><summary>Hesabımı ve kişisel verilerimi silmek istiyorum</summary>
         <DestekFormu turler={["hesap"]} telefon={profil?.telefon ?? ""} />
       </details>
@@ -207,8 +209,9 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
       <div className="hesap-kimlik"><b>{(profil?.ad_soyad || uye.email || "S").slice(0, 1).toLocaleUpperCase("tr")}</b><p><strong>{profil?.ad_soyad || "Hoş geldiniz"}</strong><small>{uye.email}</small></p></div>
       {mesaj}
       <ul className="hesap-menu kartli">
-        {MENU.map(([x, ad, ikon]) => satir(ad, ikon, () => sec(x)))}
-        {satir("Favori Ürünlerim", "kalp", onFavoriler)}
+        {kurumsal && satir("Kurumsal Siparişler", "kamyon", onKurumsal)}
+        {MENU.filter((m) => !kurumsal || ["siparis", "bilgi", "talep"].includes(m[0])).map(([x, ad, ikon]) => satir(ad, ikon, () => sec(x)))}
+        {!kurumsal && satir("Favori Ürünlerim", "kalp", onFavoriler)}
         {satir("Yardım ve Destek", "yardim", onYardim)}
         {yonetici && satir("Yönetim Paneli", "panel", () => { window.location.href = "/#yonetim"; })}
         {satir("Çıkış Yap", "cikis", () => { calistir(async () => { await bildirimKapat(); const s = await sb().auth.signOut({ scope: "local" }); bildirimYenile("magaza").catch(() => {}); return s; }, ""); })}
