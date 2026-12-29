@@ -8,9 +8,9 @@ import { DestekFormu } from "./Talepler";
 const kisaAdlar: Record<string, string> = { sss: "Sıkça sorulan sorular", teslimat: "Teslimat koşulları", iade: "İptal ve iade", gizlilik: "Gizlilik ve KVKK", cerez: "Çerez politikası", satis: "Mesafeli satış sözleşmesi", onbilgi: "Ön bilgilendirme", kosullar: "Kullanım şartları" };
 
 // Sayfa altındaki bağlantılar: hazır sayfalar ve panelden eklenenler
-export function altSayfalar(sayfalar: Sayfa[]): [string, string][] {
+export function altSayfalar(sayfalar: Sayfa[], iletisim = ""): [string, string][] {
   const ek = sayfalar.filter((s) => !(s.slug in bilgiSayfalari));
-  return [["iletisim", "İletişim ve destek"], ...ek.map((s): [string, string] => [s.slug, s.baslik]),
+  return [["iletisim", iletisim || "İletişim ve destek"], ...ek.map((s): [string, string] => [s.slug, s.baslik]),
     ...Object.keys(bilgiSayfalari).map((k): [string, string] => [k, sayfalar.find((s) => s.slug === k)?.baslik ?? kisaAdlar[k]])];
 }
 
@@ -30,14 +30,15 @@ function Destek() {
   const { ayar } = useKatalog();
   return (
     <>
-      <p>Semoza · Şahinbey, Gaziantep</p>
+      {ayar.iletisim_adres && <p className="satirli">{ayar.iletisim_adres}</p>}
+      {ayar.iletisim_metin && <p className="satirli">{ayar.iletisim_metin}</p>}
       {ayar.sirket_telefon || ayar.sirket_whatsapp ? (
         <p className="dugmeler">
           {ayar.sirket_telefon && <a className="ince" href={`tel:${ayar.sirket_telefon}`}>Ara</a>}
           {ayar.sirket_whatsapp && <a className="ince" href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">WhatsApp</a>}
         </p>
       ) : <p>Telefon ve WhatsApp numarası yakında eklenecek.</p>}
-      <h2>Bize yazın</h2>
+      <h2>{ayar.iletisim_form_baslik || "Bize yazın"}</h2>
       <DestekFormu />
       <h2>Yardım asistanı</h2>
       <p className="kucuk">Çiçek seçimi, teslimat ve sipariş sorularında yardımcı olur.</p>
@@ -47,12 +48,12 @@ function Destek() {
 }
 
 export default function Bilgi({ sayfa }: { sayfa: string }) {
-  const { sayfalar, hazir } = useKatalog();
+  const { sayfalar, hazir, ayar } = useKatalog();
   const ozel = sayfalar.find((x) => x.slug === sayfa);
   const s = ozel ? { baslik: ozel.baslik, taslak: ozel.taslak, bolumler: sayfaBolumleri(ozel.icerik) } : bilgiSayfalari[sayfa];
   return (
     <section className="kap hesap bilgi">
-      <h1>{sayfa === "iletisim" ? "İletişim ve destek" : s?.baslik ?? (hazir ? "Sayfa bulunamadı" : "Yükleniyor…")}</h1>
+      <h1>{sayfa === "iletisim" ? ayar.iletisim_baslik || "İletişim ve destek" : s?.baslik ?? (hazir ? "Sayfa bulunamadı" : "Yükleniyor…")}</h1>
       {sayfa === "iletisim" && <Destek />}
       {s?.taslak && <p className="form-bilgi">TASLAK: Bu metin avukat onayından geçmedi ve henüz geçerli değildir.</p>}
       {s?.bolumler.map(([b, m], i) => sayfa === "sss"

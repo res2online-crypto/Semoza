@@ -71,7 +71,7 @@ function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
         <label key={a}>{baslik}
           {tur === "sayfa" ? <textarea name={a} rows={10} maxLength={4000} defaultValue={deger(a)} />
             : tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
-            : tur === "kategori" ? <select name={a} defaultValue={deger(a)}><option value="tum">Tüm ürünler</option>{kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}</select>
+            : tur === "kategori" ? <select name={a} defaultValue={deger(a)}><option value="tum">Tüm ürünler</option>{deger(a) && deger(a) !== "tum" && !kategoriler.some((k) => k.etiket === deger(a)) && <option value={deger(a)}>{deger(a)}</option>}{kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}</select>
             : tur === "renk" ? <select name={a} defaultValue={deger(a)}>{renkler.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}</select>
             : tur === "yazi" ? <select name={a} defaultValue={deger(a)}>{Object.entries(yaziTipleri).map(([k, v]) => <option key={k} value={k}>{v.ad}</option>)}</select>
             : <input name={a} maxLength={200} defaultValue={deger(a)} />}
@@ -110,6 +110,8 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
     ...Array.from({ length: YAZI_SAYISI }, (_, i): [string, Alan[]] => [`Tanıtım yazısı ${i + 1}`, [[`yazi${i + 1}_baslik`, "Başlık (ikisi de boşsa görünmez)"], [`yazi${i + 1}_metin`, "Yazı. Madde için satırın başına tire ve boşluk koyun: - Gül: açıklama", "sayfa"]]]),
     ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
     ["Açılır duyuru penceresi", [["duyuru_baslik", "Duyuru başlığı (boşsa pencere açılmaz)"], ["duyuru_metin", "Duyuru yazısı", "uzun"]]],
+    ["İletişim ve destek sayfası", [["iletisim_baslik", "Sayfa başlığı"], ["iletisim_adres", "Adres"], ["iletisim_metin", "Ek yazı, örneğin çalışma saatleri (boşsa görünmez)", "uzun"], ["sirket_telefon", "Telefon numarası (boşsa Ara düğmesi görünmez)"], ["sirket_whatsapp", "WhatsApp numarası (boşsa görünmez)"], ["iletisim_form_baslik", "Mesaj formunun başlığı"]]],
+    ["En alttaki Özel Günler", [["ozelgun_baslik", "Bölüm başlığı"], ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n): Alan[] => [[`ozelgun${n}_ad`, `${n}. bağlantının yazısı (boşsa görünmez)`], [`ozelgun${n}_kategori`, `${n}. bağlantının açacağı kategori`, "kategori"]])]],
     ["Sosyal medya bağlantıları", [["instagram", "Instagram adresi (https://… boşsa görünmez)"], ["facebook", "Facebook adresi"], ["x_adresi", "X (Twitter) adresi"]]],
   ];
   return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;

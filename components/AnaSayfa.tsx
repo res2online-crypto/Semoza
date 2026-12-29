@@ -333,7 +333,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <p className="alt-kvkk">Semoza olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
           <details open>
             <summary>Faydalı Bilgiler</summary>
-            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
+            {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
             <button onClick={() => ac({ tur: "takip" })}>Sipariş takibi</button>
@@ -342,16 +342,16 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <details>
             <summary>Kurumsal</summary>
             <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
-            {altSayfalar(katalog.sayfalar).filter(([sayfa]) => KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
+            {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
           </details>
-          <details>
-            <summary>Özel Günler</summary>
-            {([["Sevgi ve yıl dönümü", "gul"], ["Doğum günü", "tasarim"], ["Açılış ve kutlama", "celenk"], ["Yeni ev ve tebrik", "orkide"], ["Geçmiş olsun", "mevsim"]] as const).map(([ad, etiket]) => (
-              <button key={etiket} onClick={() => listeAc(etiket)}>{ad}</button>
+          {[1, 2, 3, 4, 5, 6, 7, 8].some((n) => ayar[`ozelgun${n}_ad`]) && <details>
+            <summary>{ayar.ozelgun_baslik || "Özel Günler"}</summary>
+            {[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => ayar[`ozelgun${n}_ad`]).map((n) => (
+              <button key={n} onClick={() => listeAc(ayar[`ozelgun${n}_kategori`] || "tum")}>{ayar[`ozelgun${n}_ad`]}</button>
             ))}
-          </details>
+          </details>}
           <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>
