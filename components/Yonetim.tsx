@@ -7,7 +7,7 @@ import BildirimSor from "./BildirimSor";
 import AcilisPaneli from "./AcilisPaneli";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
-import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek } from "./Operasyon";
+import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek, Sifirla } from "./Operasyon";
 import ReklamPaneli from "./ReklamPaneli";
 import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
@@ -584,7 +584,7 @@ function Kampanyalar({ yap }: { yap: Yap }) {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru" && !/^(seviye_|gumus_|altin_|ga4_|meta_pixel|tiktok_)/.test(a.anahtar)).map((a) => (
+  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru" && a.anahtar !== "satis_basladi" && !/^(seviye_|gumus_|altin_|ga4_|meta_pixel|tiktok_)/.test(a.anahtar)).map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>
@@ -716,7 +716,7 @@ const menu: [string, [string, string, string?][]][] = [
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
   ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu, ["Giderler", "Gelir ve gider"], ["KampanyaRapor", "Kampanya ve teslimat puanı"]]],
   ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Blog", "Blog yazıları"], ["Rehberler", "İçerik ve Rehberler"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
-  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Hatalar", "Hata kayıtları"], ["Yedek", "Yedek indir"]]],
+  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Hatalar", "Hata kayıtları"], ["Yedek", "Yedek indir"], ["Sifirla", "Deneme verilerini sıfırla"]]],
 ];
 
 // Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
@@ -855,6 +855,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Personel" && <Personel />}
       {sekme === "Kayitlar" && <Kayitlar />}
       {sekme === "Yedek" && <Yedek />}
+      {sekme === "Sifirla" && <Sifirla />}
       {sekme === "Kurumsal" && <KurumsalPaneli yap={yap} />}
       {sekme === "Reklam" && <>{sahip && <TakipKimlikleri />}<ReklamPaneli yap={yap} /></>}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}

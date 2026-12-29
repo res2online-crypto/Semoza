@@ -199,3 +199,44 @@ export function Yedek() {
     {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
   </>);
 }
+
+// ---- Satış öncesi deneme kayıtlarını temizleme ----
+export function Sifirla() {
+  const [onay, setOnay] = useState("");
+  const [mesaj, setMesaj] = useState("");
+  const [bekliyor, setBekliyor] = useState(false);
+  const [kilitli, setKilitli] = useState<boolean | null>(null);
+  useEffect(() => {
+    sb().from("ayarlar").select("deger").eq("anahtar", "satis_basladi").maybeSingle().then(({ data }) => setKilitli(data?.deger === "1"));
+  }, []);
+
+  async function sifirla(e: FormEvent) {
+    e.preventDefault();
+    setBekliyor(true); setMesaj("");
+    const { data, error } = await sb().rpc("deneme_sifirla", { p_onay: onay });
+    setBekliyor(false);
+    if (error) return setMesaj(hata(error));
+    setOnay("");
+    setMesaj(`${data.siparis} sipariş ve deneme kayıtları temizlendi. Öncesinin yedeği veritabanında saklandı.`);
+  }
+  async function kilitle() {
+    if (!window.confirm("Sıfırlama kalıcı olarak kapatılacak. Gerçek satışa başladınız mı?")) return;
+    const { error } = await sb().from("ayarlar").update({ deger: "1" }).eq("anahtar", "satis_basladi");
+    if (error) return setMesaj(hata(error));
+    setKilitli(true);
+  }
+
+  if (kilitli === null) return <p className="yukleniyor">Yükleniyor…</p>;
+  if (kilitli) return <p className="kucuk">Gerçek satış başladı olarak işaretlendi. Kayıtlarınız korunsun diye sıfırlama kapalı.</p>;
+  return (<>
+    <p className="kucuk"><b>Silinir:</b> siparişler, kurye görevleri, puan hareketleri, yorumlar, bildirim geçmişi, destek ve kurumsal talepler. Stoklar geri eklenir.<br /><b>Kalır:</b> ürünler, fiyatlar, üyeler, adresler, kuponlar, kuryeler, sayfalar ve ayarlar.</p>
+    <form className="sip-kart" onSubmit={sifirla}>
+      <label>Onaylamak için SIFIRLA yazın<input value={onay} onChange={(e) => setOnay(e.target.value)} autoCapitalize="characters" required /></label>
+      <button className="buton" disabled={bekliyor}>{bekliyor ? "Temizleniyor…" : "Deneme verilerini sıfırla"}</button>
+    </form>
+    {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
+    <h3>Satışa başlarken</h3>
+    <p className="kucuk">Gerçek siparişler gelmeye başlamadan önce buna bir kez basın. Sonrasında sıfırlama yapılamaz.</p>
+    <button className="ince" onClick={kilitle}>Gerçek satışa başladım, sıfırlamayı kilitle</button>
+  </>);
+}
