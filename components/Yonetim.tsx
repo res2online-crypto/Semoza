@@ -112,13 +112,17 @@ function Liste({ tablo, anahtar, sira, alanlar, baslik, yap, yeni = {}, silinir 
 
 const wa = (tel: string, metin: string) => `https://wa.me/${tel.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(metin)}`;
 
-async function hazirlikFotoYukle(id: string, dosya: File, yap: Yap, yukle: () => void) {
+async function hazirlikFotoYukle(id: string, uye: boolean, dosya: File, yap: Yap, yukle: () => void) {
   const kucuk = await fotografKucult(dosya);
   const yol = `hazirlik/${crypto.randomUUID()}.${kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg"}`;
   const { error } = await sb().storage.from("urun-gorselleri").upload(yol, kucuk, { contentType: kucuk.type });
   if (error) return alert("Fotoğraf yüklenemedi. Tekrar deneyin.");
   const foto = sb().storage.from("urun-gorselleri").getPublicUrl(yol).data.publicUrl;
-  await yap(sb().from("onaylar").upsert({ siparis_id: id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false }), yukle);
+  const kayit = sb().from("onaylar").upsert({ siparis_id: id, foto, durum: "hazir", gonderim: null, sebep: "", otomatik: false });
+  if (!uye) return void (await yap(kayit, yukle));
+  // Üye müşteriye bildirim, WhatsApp düğmesini beklemeden fotoğraf yüklenir yüklenmez gider (15 dakika da o an başlar).
+  if ((await kayit).error) return alert("Fotoğraf kaydedilemedi. Tekrar deneyin.");
+  await yap(sb().from("onaylar").update({ durum: "bekliyor" }).eq("siparis_id", id), yukle);
 }
 
 // Sıradaki aşama düğmesi ve hazırlanan ürünün fotoğraf onayı
@@ -131,7 +135,7 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
   async function fotografEkle(dosya?: File) {
     if (!dosya) return;
     setYukleniyor(true);
-    await hazirlikFotoYukle(s.id, dosya, yap, yukle);
+    await hazirlikFotoYukle(s.id, Boolean(s.kullanici_id), dosya, yap, yukle);
     setYukleniyor(false);
   }
 
@@ -165,7 +169,7 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
       {yukleniyor && <p className="yukleniyor">Yükleniyor…</p>}
       {o && (o.durum === "hazir" || o.durum === "bekliyor") && (
         <a className="buton sepete" href={wa(s.gonderen_telefon, mesaj!)} target="_blank" rel="noreferrer" onClick={() => { if (o.durum === "hazir") onayla({ durum: "bekliyor" }); }}>
-          {o.durum === "hazir" ? "Müşteriye WhatsApp'tan gönder" : "Bağlantıyı tekrar gönder"}
+          Müşteriye WhatsApp&apos;tan gönder
         </a>
       )}
       {o && o.durum !== "onaylandi" && <button onClick={() => confirm("Müşteri telefonda onayladı mı?") && onayla({ durum: "onaylandi", otomatik: false })}>Müşteri telefonda onayladı</button>}
