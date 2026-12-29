@@ -380,6 +380,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
         </div>
         <div className="yp-arac">
           <button className="yp-dugme" disabled={!secilenler.length} onClick={() => window.open(`/#yazdir-${secilenler.map((x) => x.no).join("_")}`, "_blank")}>Yazdır ({secilenler.length})</button>
+          <button className="yp-dugme" disabled={secilenler.length !== 1} onClick={topluIlerlet}>İlerlet</button>
           <button className="yp-dugme" disabled={!secilenler.length} onClick={topluIlerlet}>Toplu ilerlet</button>
           {ozelGun && <button className="yp-dugme" disabled={!secilenler.length} onClick={topluTeslim}>Teslim edildi ({secilenler.length})</button>}
           {kuryeler.length > 0 && <select value="-" disabled={!secilenler.length} aria-label="Seçilenlere kurye ata" onChange={(e) => kuryeAta(e.target.value)}>
