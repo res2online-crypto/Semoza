@@ -133,7 +133,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
 
   const siraliListe = siraUygula(liste?.filter((x) => x.durum !== "teslim_edildi") ?? [], sira);
   // Yolda olduğunuz teslimat her zaman en üstte durur.
-  const bekleyen = [...siraliListe].sort((a, b) => Number(b.bana && b.durum === "kuryede") - Number(a.bana && a.durum === "kuryede"));
+  const bekleyen = [...siraliListe].sort((a, b) => Number(b.bana && b.durum === "kuryede") - Number(a.bana && a.durum === "kuryede") || Number(a.tarih > bugun()) - Number(b.tarih > bugun()));
   const yolda = (x?: Is) => Boolean(x?.bana && x.durum === "kuryede");
   const tasi = (i: number, yon: number) => {
     const s = bekleyen.map((x) => x.token);
@@ -147,6 +147,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
     <>
       <span className="ku-saat"><b>{no && <span className="ku-no">{no}</span>}{x.saat}</b>{rozet(x)}</span>
       {x.tarih < bugun() && <span className="hata">{tarihYazisi(x.tarih)} · gecikmiş</span>}
+      {x.tarih > bugun() && <b>📅 {tarihYazisi(x.tarih)}</b>}
       <strong>{x.mahalle}, {x.ilce}</strong>
       <span>{x.alici} · {x.no}</span>
     </>
