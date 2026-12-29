@@ -33,7 +33,7 @@ export function Kayitlar() {
   return (<>
     <p className="kucuk">Yönetici, personel ve kuryelerin yaptığı değişiklikler. Kayıtlar silinemez. Son 200 kayıt gösterilir.</p>
     <label>Tür<select value={tablo} onChange={(e) => setTablo(e.target.value)}><option value="">Tümü</option>{Object.entries(tablolar).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-    {!l ? <p>Yükleniyor…</p> : l.length ? kayitSatirlari(l) : <p>Henüz kayıt yok.</p>}
+    {!l ? <p className="yukleniyor">Yükleniyor…</p> : l.length ? kayitSatirlari(l) : <p className="bos">Henüz kayıt yok.</p>}
   </>);
 }
 
@@ -153,7 +153,7 @@ export function Gruplar() {
   const l = useSiparisler();
   const [grup, setGrup] = useState("VIP");
   const [mesaj, setMesaj] = useState("");
-  if (!l) return <p>Yükleniyor…</p>;
+  if (!l) return <p className="yukleniyor">Yükleniyor…</p>;
   const hepsi = musteriGruplari(l);
   const secili = hepsi.filter((x) => x.grup === grup);
   return (<>
@@ -163,19 +163,19 @@ export function Gruplar() {
     {mesaj && <p className="form-bilgi">{mesaj}</p>}
     <p className="kucuk">Kampanya mesajı yalnızca izin veren müşterilere gönderilebilir.</p>
     {secili.map((x) => <p className="panel-satir" key={x.telefon}><b>{x.ad}</b> · {x.telefon}<br />{x.adet} sipariş · {tl(x.tutar)} · son: {new Date(x.son).toLocaleDateString("tr-TR")}</p>)}
-    {!secili.length && <p>Bu grupta müşteri yok.</p>}
+    {!secili.length && <p className="bos">Bu grupta müşteri yok.</p>}
   </>);
 }
 
 export function Yogunluk() {
   const l = useSiparisler();
-  if (!l) return <p>Yükleniyor…</p>;
+  if (!l) return <p className="yukleniyor">Yükleniyor…</p>;
   const y = yogunluk(l);
   const tablo = (ad: string, satirlar: [string, number][]) => {
     const en = Math.max(1, ...satirlar.map((x) => x[1]));
     return (<><h2>{ad}</h2>{satirlar.length ? satirlar.map(([k, n]) => (
       <div className="yogun" key={k}><span>{k}</span><i style={{ width: `${(n / en) * 45}%` }} /><b>{n}</b></div>
-    )) : <p>Henüz veri yok.</p>}</>);
+    )) : <p className="bos">Henüz veri yok.</p>}</>);
   };
   return <>{tablo("Teslimat günleri", y.teslimGunu)}{tablo("Teslimat saatleri", y.teslimSaati)}{tablo("Sipariş verilen günler", y.siparisGunu)}{tablo("Sipariş verilen saatler", y.siparisSaati)}</>;
 }

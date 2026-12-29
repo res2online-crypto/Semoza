@@ -162,7 +162,7 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
           <label className="galeri-sec">🖼️ Galeriden seç<input type="file" accept="image/*" disabled={yukleniyor} onChange={(e) => { fotografEkle(e.target.files?.[0]); e.target.value = ""; }} /></label>
         </div>
       )}
-      {yukleniyor && <p>Yükleniyor…</p>}
+      {yukleniyor && <p className="yukleniyor">Yükleniyor…</p>}
       {o && (o.durum === "hazir" || o.durum === "bekliyor") && (
         <a className="buton sepete" href={wa(s.gonderen_telefon, mesaj!)} target="_blank" rel="noreferrer" onClick={() => { if (o.durum === "hazir") onayla({ durum: "bekliyor" }); }}>
           {o.durum === "hazir" ? "Müşteriye WhatsApp'tan gönder" : "Bağlantıyı tekrar gönder"}
@@ -647,7 +647,7 @@ function Musteriler({ yap }: { yap: Yap }) {
 
 function Yorumlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("yorumlar", "olusturma");
-  if (!veri.length) return <p>Henüz yorum yok.</p>;
+  if (!veri.length) return <p className="bos">Henüz yorum yok.</p>;
   return <>{[...veri].reverse().map((y) => (
     <div className="panel-satir" key={y.id}>
       <p><b>{y.ad}</b> <span className={y.onay ? "rozet yayinda" : "rozet"}>{y.onay ? "Yayında" : "Onay bekliyor"}</span></p>

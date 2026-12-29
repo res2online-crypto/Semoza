@@ -145,6 +145,7 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
       </details>
       </>)}
       {bolum === "adres" && (<>
+      {!adresler.length && !form && <p className="bos">Henüz kayıtlı adresiniz yok. Sık gönderdiğiniz adresleri ekleyin, siparişte tek dokunuşla seçin.</p>}
       {adresler.map((a) => (
         <div className="adres" key={a.id}>
           <p><b>{a.baslik}</b> · {a.alici_adi}, {a.alici_telefon}<br />{a.acik_adres}, {a.mahalle}, {a.ilce}/Gaziantep</p>

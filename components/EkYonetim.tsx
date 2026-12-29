@@ -62,7 +62,7 @@ export function Hazirlama() {
     setV({ siparisler: s.data ?? [], recete: r.data ?? [], malzeme: m.data ?? [], ic: i.data ?? [] });
   }, [gun]);
   useEffect(() => { yukle(); }, [yukle]);
-  if (!v) return <p>Yükleniyor…</p>;
+  if (!v) return <p className="yukleniyor">Yükleniyor…</p>;
   const isler = v.siparisler.filter((k) => !["iptal", "teslim_edildi"].includes(k.siparis.durum)).sort((a, b) => String(a.saat_yazi).localeCompare(String(b.saat_yazi)));
   const urunler = new Map<string, number>();
   isler.forEach((k) => urunler.set(k.ad, (urunler.get(k.ad) ?? 0) + k.adet));
@@ -76,7 +76,7 @@ export function Hazirlama() {
       <p className="dugmeler"><button className="ince" onClick={yukle}>Yenile</button><button className="ince" onClick={() => window.print()}>Yazdır / PDF</button></p>
     </div>
     <h2>{tarihYazisi(gun)} · {isler.length} iş</h2>
-    {!isler.length && <p>Bu gün için hazırlanacak sipariş yok.</p>}
+    {!isler.length && <p className="bos">Bu gün için hazırlanacak sipariş yok.</p>}
     {urunler.size > 0 && <div className="panel-satir"><b>Toplam ürün</b>{[...urunler].map(([ad, n]) => <p key={ad}>{n} × {ad}</p>)}</div>}
     {gerekli.size > 0 && <div className="panel-satir"><b>Başlanacak işler için malzeme</b>{[...gerekli].map(([id, n]) => {
       const m = v.malzeme.find((x) => x.id === id);
@@ -216,11 +216,11 @@ export function MalzemeEk() {
       ))}
     </details>
     <details className="panel-satir"><summary>Reçeteye göre ürün maliyeti ({maliyetler.length})</summary>
-      {!maliyetler.length && <p>Reçetesi olan ürün yok.</p>}
+      {!maliyetler.length && <p className="bos">Reçetesi olan ürün yok.</p>}
       {maliyetler.map(({ u, maliyet }) => <p key={u.kod}>{u.ad}: maliyet <b>{tl(Math.round(maliyet))}</b> · satış {tl(u.indirimli ?? u.fiyat)} · fark {tl(Math.round((u.indirimli ?? u.fiyat) - maliyet))}</p>)}
     </details>
     <details className="panel-satir"><summary>Stok hareket geçmişi (son 100)</summary>
-      {!v.h.length && <p>Henüz hareket yok.</p>}
+      {!v.h.length && <p className="bos">Henüz hareket yok.</p>}
       {v.h.map((h) => <p className="kucuk" key={h.id}>{new Date(h.tarih).toLocaleString("tr-TR")} · {ad(h.malzeme_id)} · {turler[h.tur] ?? h.tur} {Number(h.degisim) > 0 ? "+" : ""}{Number(h.degisim)} → {Number(h.kalan)}</p>)}
     </details>
   </>);
@@ -239,7 +239,7 @@ export function Giderler() {
     setV({ g: g.data ?? [], t: t.data ?? [], s: s.data ?? [], i: i.data ?? [] });
   }, [ay]);
   useEffect(() => { yukle(); }, [yukle]);
-  if (!v) return <p>Yükleniyor…</p>;
+  if (!v) return <p className="yukleniyor">Yükleniyor…</p>;
   const gelir = v.s.reduce((t, s) => t + s.toplam - (v.i.find((x) => x.siparis_id === s.id)?.tutar ?? 0), 0);
   const gider = v.g.reduce((t, g) => t + g.tutar, 0);
   const oku = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); return [new FormData(e.currentTarget), e.currentTarget] as const; };
@@ -289,7 +289,7 @@ export function KampanyaRaporu() {
     Promise.all([sb().from("siparisler").select("kupon_kodu,indirim,puan_kullanilan,toplam,durum").neq("durum", "iptal").limit(1000), sb().from("teslimat_puanlari").select("*").order("olusturma", { ascending: false }).limit(200)])
       .then(([s, p]) => setV({ s: s.data ?? [], p: p.data ?? [] }));
   }, []);
-  if (!v) return <p>Yükleniyor…</p>;
+  if (!v) return <p className="yukleniyor">Yükleniyor…</p>;
   const m = new Map<string, { adet: number; indirim: number; ciro: number }>();
   v.s.filter((x) => x.indirim > 0).forEach((x) => {
     const t = m.get(x.kupon_kodu || "Diğer") ?? { adet: 0, indirim: 0, ciro: 0 };
@@ -303,7 +303,7 @@ export function KampanyaRaporu() {
       <div className="kutu-bilgi"><small>Teslimat puanı</small><h2>{v.p.length ? `${ort.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} / 5 (${v.p.length})` : "—"}</h2></div>
     </div>
     <h2>Kampanya kodlarına göre</h2>
-    {!m.size && <p>Henüz indirimli sipariş yok.</p>}
+    {!m.size && <p className="bos">Henüz indirimli sipariş yok.</p>}
     {[...m].map(([kod, x]) => <p className="panel-satir" key={kod}><b>{kod}</b> · {x.adet} sipariş · indirim {tl(x.indirim)} · satış {tl(x.ciro)}</p>)}
     {v.p.filter((x) => x.yorum).length > 0 && <><h2>Teslimat yorumları</h2>{v.p.filter((x) => x.yorum).map((x) => <p className="panel-satir" key={x.siparis_id}>{"★".repeat(x.puan)} {x.yorum}</p>)}</>}
   </>);
@@ -321,12 +321,12 @@ export function KuryeDurumu() {
     setV({ k: k.data ?? [], d: d.data ?? [], v: vr.data ?? [], g: g.data ?? [] });
   }, []);
   useEffect(() => { yukle(); const z = setInterval(() => { if (!document.hidden) yukle(); }, 20000); return () => clearInterval(z); }, [yukle]);
-  if (!v) return <p>Yükleniyor…</p>;
+  if (!v) return <p className="yukleniyor">Yükleniyor…</p>;
   const sure = (dk: number) => `${Math.floor(dk / 60)} sa ${dk % 60} dk`;
   const vardiyada = v.k.filter((k) => v.v.some((x) => x.kurye_id === k.kullanici_id && !x.bit));
   return (<>
     <p className="kucuk">20 saniyede bir yenilenir. Konum yalnızca kurye "Yola çıktım" deyip ekranı açık tutarken gelir. Vardiyada: <b>{vardiyada.length}</b> kurye.</p>
-    {!v.k.length && <p>Henüz kurye yok.</p>}
+    {!v.k.length && <p className="bos">Henüz kurye yok.</p>}
     {v.k.filter((k) => k.aktif).map((k) => {
       const acik = v.v.find((x) => x.kurye_id === k.kullanici_id && !x.bit);
       const dk = Math.round(v.v.filter((x) => x.kurye_id === k.kullanici_id).reduce((t, x) => t + (Date.parse(x.bit ?? new Date().toISOString()) - Date.parse(x.bas)), 0) / 60000);

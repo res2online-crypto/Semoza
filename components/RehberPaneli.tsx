@@ -45,7 +45,7 @@ export default function RehberPaneli({ yap, tur }: { yap: Yap; tur: "rehber" | "
   const [hepsi, hazir, yukle] = useYazilar();
   const yazilar = hepsi.filter((y) => y.tur === tur);
   const [acik, setAcik] = useState("");
-  if (!hazir) return <p>Yükleniyor…</p>;
+  if (!hazir) return <p className="yukleniyor">Yükleniyor…</p>;
   const bitti = () => { setAcik(""); yukle(); };
   const sluglar = hepsi.map((y) => y.slug);
   return (

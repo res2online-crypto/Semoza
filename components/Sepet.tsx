@@ -49,7 +49,7 @@ export default function Sepet({ sepetim, onOde, onTakip, onAlisveris, onUrun, on
       <h1 className="sayfa-baslik">Sepetim</h1>
       {!sepet.length && (<div className="bos-kutu">
         <Cizim kap="buket" renk="#e8799a" />
-        <p>Sepetiniz boş.</p>
+        <p className="bos">Sepetiniz boş.</p>
         <button className="buton sepete" onClick={onAlisveris}>Çiçeklere göz at</button>
       </div>)}
       {sepet.length > 0 && <button type="button" className="konum-satiri" onClick={onKonum}>📍 {mahalle ? <>{mahalle.ad}, {mahalle.ilce} <u>Değiştir</u></> : <u>Teslimat mahallenizi seçin</u>}</button>}

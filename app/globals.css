@@ -884,3 +884,31 @@ header .konum-satiri{width:auto;margin:0 auto}
 .rehber-yazi>.rehber-kapak svg{height:200px}
 .rehber-yazi p{line-height:1.7}
 .rehber-yazi .geri{border:0;background:none;color:var(--yesil);font:inherit;padding:8px 0;cursor:pointer}
+
+/* Düz yazı kalan yerler: boş durum, yükleniyor, bilgi kartı */
+p.bos{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fff;border:1px dashed #bcd3c6;border-radius:18px;padding:24px 18px;margin:12px 0;color:#47574e;line-height:1.55}
+p.bos::before{content:"🌷";font-size:1.7rem;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--yesil-acik)}
+p.yukleniyor{display:flex;align-items:center;justify-content:center;gap:10px;padding:22px;opacity:.8}
+p.yukleniyor::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--yesil-acik);border-top-color:var(--yesil);animation:don .8s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
+.hesap>.kart,.hesap .kart.puan-gecmisi,.hesap .kart.davet{background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:14px 16px;margin:12px 0}
+.hesap .kart h2{margin:2px 0 8px}
+.hesap .kart p{margin:6px 0}
+.kart .dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kart .esit{text-align:center;text-decoration:none}
+.puan-gecmisi>p{padding:9px 0;border-bottom:1px solid var(--cizgi);margin:0}
+.puan-gecmisi>p:last-child{border-bottom:0}
+.davet{text-align:center}
+.bildirim-ayari{background:#fff;border:1px solid var(--cizgi);border-radius:16px;box-shadow:0 3px 12px rgba(20,50,35,.06);padding:14px 16px;margin:12px 0}
+
+/* Yönetim paneli: bölüm başlıkları, açıklamalar ve tablolar */
+.yp-kart h3,.yp-kart h2~h2{display:flex;align-items:center;gap:8px;font-size:.98rem;margin:20px 0 10px}
+.yp-kart h3::before,.yp-kart h2~h2::before{content:"";width:4px;height:18px;border-radius:4px;background:var(--yesil)}
+.yp-kart>p.kucuk,.yp-kart>div>p.kucuk{background:var(--yesil-acik);border-radius:12px;padding:10px 12px;line-height:1.55;margin:8px 0}
+.yp-kart .rapor-kaydir{border:1px solid var(--cizgi);border-radius:14px;overflow-x:auto;background:#fff;margin:8px 0}
+.yp-kart table.rapor th{background:var(--yesil-acik)}
+.yp-kart .yogun{background:#fff;border:1px solid var(--cizgi);border-radius:10px;padding:7px 10px;margin:4px 0}
+
+/* Kurye: kod okutma ekranı */
+.okutucu+p,.ku-okut p.hata{margin-top:10px}
+.sip-kart input{width:100%;min-height:46px;border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;margin-top:6px;background:#fff}

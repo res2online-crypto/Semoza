@@ -18,7 +18,7 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
     setVeri({ firmalar: (f.data as Firma[]) ?? [], talepler: (t.data as Talep[]) ?? [], mesajlar: (m.data as Mesaj[]) ?? [] });
   }, []);
   useEffect(() => { yukle(); }, [yukle]);
-  if (!veri) return <p>Yükleniyor…</p>;
+  if (!veri) return <p className="yukleniyor">Yükleniyor…</p>;
   const firma = (id: string) => veri.firmalar.find((f) => f.kullanici_id === id);
   const firmaDurumu = (f: Firma, durum: string) => yap(sb().from("kurumsal_firmalar").update({ durum }).eq("kullanici_id", f.kullanici_id), yukle);
 
@@ -31,7 +31,7 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
   return (
     <>
       <h3>Aranmak isteyenler</h3>
-      {!veri.mesajlar.length && <p>Henüz form gönderen yok.</p>}
+      {!veri.mesajlar.length && <p className="bos">Henüz form gönderen yok.</p>}
       {veri.mesajlar.map((m) => (
         <div className="panel-satir" key={m.id}>
           <p><b>{m.ad}</b> · {m.durum === "yeni" ? "Yeni" : "Arandı"} · {new Date(m.olusturma).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul" })}<br />
@@ -41,7 +41,7 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
         </div>
       ))}
       <h3>Toplu sipariş talepleri</h3>
-      {!veri.talepler.length && <p>Henüz talep yok.</p>}
+      {!veri.talepler.length && <p className="bos">Henüz talep yok.</p>}
       {veri.talepler.map((t) => (
         <div className="panel-satir" key={t.id}>
           <p><b>{firma(t.kullanici_id)?.firma}</b> · {talepDurumu[t.durum]}<br />
@@ -65,7 +65,7 @@ export default function KurumsalPaneli({ yap }: { yap: (is: PromiseLike<{ error:
         </div>
       ))}
       <h3>Kurumsal hesaplar</h3>
-      {!veri.firmalar.length && <p>Henüz başvuru yok.</p>}
+      {!veri.firmalar.length && <p className="bos">Henüz başvuru yok.</p>}
       {veri.firmalar.map((f) => (
         <div className="panel-satir" key={f.kullanici_id}>
           <p><b>{f.firma}</b> · {f.tur} · {f.durum === "onayli" ? "Onaylı" : f.durum === "beklemede" ? "Onay bekliyor" : "Reddedildi / kapalı"}<br />{f.yetkili}, {f.telefon} · {f.eposta}{f.vergi_no && ` · Vergi no: ${f.vergi_no}`}</p>

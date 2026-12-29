@@ -69,7 +69,7 @@ function Okutma({ onAc, onKapat }: { onAc: (token: string) => void; onKapat: () 
         </div>
       )}
       {sayi > 0 && <p><b>{sayi}</b> sipariş teslim ettiniz.</p>}
-      <form onSubmit={(e) => { e.preventDefault(); son.current = ""; ara(String(new FormData(e.currentTarget).get("no"))); e.currentTarget.reset(); }}>
+      <form className="sip-kart" onSubmit={(e) => { e.preventDefault(); son.current = ""; ara(String(new FormData(e.currentTarget).get("no"))); e.currentTarget.reset(); }}>
         <label>Kod okunmazsa sipariş numarasını yazın<input name="no" placeholder="SMZ-…" autoCapitalize="characters" /></label>
         <button className="ince">Bul</button>
       </form>
@@ -195,7 +195,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
         </>}
 
         {sekme === "biten" && <>
-          {!biten.length && <div className="ku-bos"><p>Bugün henüz tamamlanan teslimat yok.</p></div>}
+          {!biten.length && <div className="ku-bos"><p className="bos">Bugün henüz tamamlanan teslimat yok.</p></div>}
           {biten.map((x) => <div key={x.token} className="kurye-kart">{icerik(x)}</div>)}
         </>}
 

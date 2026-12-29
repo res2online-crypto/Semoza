@@ -82,7 +82,7 @@ export default function Listeleme({ etiket, onKategori, onAna, kart, mahalleId }
         </div>
       )}
 
-      {sonuc.length ? <div className={tekli ? "izgara tekli" : "izgara"}>{sonuc.slice(0, adet).map(kart)}</div> : <p>Bu seçimlere uyan ürün yok.</p>}
+      {sonuc.length ? <div className={tekli ? "izgara tekli" : "izgara"}>{sonuc.slice(0, adet).map(kart)}</div> : <p className="bos">Bu seçimlere uyan ürün yok.</p>}
       {sonuc.length > adet && <button className="buton daha" onClick={() => setAdet(adet + SAYFA)}>Daha fazla göster</button>}
     </section>
   );

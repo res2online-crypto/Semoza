@@ -30,19 +30,23 @@ function Destek() {
   const { ayar } = useKatalog();
   return (
     <>
-      {ayar.iletisim_adres && <p className="satirli">{ayar.iletisim_adres}</p>}
+      <div className="kart">
+      {ayar.iletisim_adres && <p className="satirli">📍 {ayar.iletisim_adres}</p>}
       {ayar.iletisim_metin && <p className="satirli">{ayar.iletisim_metin}</p>}
       {ayar.sirket_telefon || ayar.sirket_whatsapp ? (
         <p className="dugmeler">
-          {ayar.sirket_telefon && <a className="ince" href={`tel:${ayar.sirket_telefon}`}>Ara</a>}
-          {ayar.sirket_whatsapp && <a className="ince" href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+          {ayar.sirket_telefon && <a className="ince esit" href={`tel:${ayar.sirket_telefon}`}>Ara</a>}
+          {ayar.sirket_whatsapp && <a className="ince esit" href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">WhatsApp</a>}
         </p>
       ) : <p>Telefon ve WhatsApp numarası yakında eklenecek.</p>}
+      </div>
       <h2>{ayar.iletisim_form_baslik || "Bize yazın"}</h2>
       <DestekFormu />
-      <h2>Yardım asistanı</h2>
-      <p className="kucuk">Çiçek seçimi, teslimat ve sipariş sorularında yardımcı olur.</p>
-      <button className="buton" onClick={() => window.dispatchEvent(new Event("semoza-asistan"))}>💬 Asistanı aç</button>
+      <div className="kart">
+        <h2>Yardım asistanı</h2>
+        <p className="kucuk">Çiçek seçimi, teslimat ve sipariş sorularında yardımcı olur.</p>
+        <button className="buton" onClick={() => window.dispatchEvent(new Event("semoza-asistan"))}>💬 Asistanı aç</button>
+      </div>
     </>
   );
 }

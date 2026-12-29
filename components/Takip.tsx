@@ -116,8 +116,8 @@ export function Siparislerim({ uyeId }: { uyeId: string }) {
       .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe(data ?? [])));
   }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;
-  if (!liste) return <p>Yükleniyor…</p>;
-  if (!liste.length) return <p>Henüz siparişiniz yok.</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
+  if (!liste.length) return <p className="bos">Henüz siparişiniz yok.</p>;
   const bitti = (d: string) => d === "teslim_edildi" || d === "iptal";
   const gorunen = liste.filter((s) => bitti(s.durum) === gecmis);
   return <>
@@ -162,7 +162,7 @@ export function Degerlendirmeler({ uyeId }: { uyeId: string }) {
     sb().from("siparisler").select("kalemler:siparis_kalemleri(ad,urun_kodu)").eq("kullanici_id", uyeId).eq("durum", "teslim_edildi")
       .then(({ data }) => setListe([...new Map((data ?? []).flatMap((s) => s.kalemler).map((x) => [x.urun_kodu as string, { kod: x.urun_kodu as string, ad: x.ad as string }])).values()]));
   }, [uyeId]);
-  if (!liste) return <p>Yükleniyor…</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
   if (!liste.length) return <p>Teslim edilen siparişiniz olunca ürünleri burada değerlendirebilirsiniz.</p>;
   return <>{liste.map((x) => <YorumFormu key={x.kod} kod={x.kod} ad={x.ad} />)}</>;
 }

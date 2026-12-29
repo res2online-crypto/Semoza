@@ -58,7 +58,7 @@ type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori"
 function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   const [veri, yukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
   const [kategoriler] = useListe<Kategori>("kategoriler", "sira");
-  if (!veri || !kategoriler) return <p>Yükleniyor…</p>;
+  if (!veri || !kategoriler) return <p className="yukleniyor">Yükleniyor…</p>;
   const deger = (a: string) => veri.find((x) => x.anahtar === a)?.deger ?? siteVarsayilan[a] ?? "";
   function kaydet(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -130,7 +130,7 @@ function OzelGunFormu({ yap }: { yap: Yap }) {
     const ayar = { ...siteVarsayilan, ...Object.fromEntries(veri.map((x) => [x.anahtar, x.deger])) };
     setDuzen((d) => d ?? { baslik: ayar.ozelgun_baslik, liste: ozelGunler(ayar).map((g) => ({ ...g, no: ++sayac.current })) });
   }, [veri]);
-  if (!duzen || !kategoriler) return <p>Yükleniyor…</p>;
+  if (!duzen || !kategoriler) return <p className="yukleniyor">Yükleniyor…</p>;
   const { baslik, liste } = duzen;
   const koy = (l: typeof liste) => setDuzen({ baslik, liste: l });
   const degis = (no: number, v: Partial<OzelGun>) => koy(liste.map((g) => (g.no === no ? { ...g, ...v } : g)));
@@ -240,7 +240,7 @@ function SayfaFormu({ s, yeni, yap, bitti }: { s: Sayfa; yeni?: boolean; yap: Ya
 export function Sayfalar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useListe<Sayfa>("sayfalar", "slug");
   const [acik, setAcik] = useState("");
-  if (!veri) return <p>Yükleniyor…</p>;
+  if (!veri) return <p className="yukleniyor">Yükleniyor…</p>;
   const bitti = () => { setAcik(""); yukle(); };
   const hepsi: Sayfa[] = [
     ...Object.entries(bilgiSayfalari).map(([slug, b]) => veri.find((s) => s.slug === slug) ?? { slug, baslik: b.baslik, icerik: metinSayfasi(b.bolumler), taslak: Boolean(b.taslak) }),

@@ -24,7 +24,7 @@ export function Puanlar({ uyeId }: { uyeId: string }) {
 
   return (
     <>
-      {seviye && <div className="seviye-kart"><b>{seviye.ad}{seviye.yuzde > 0 && ` · %${seviye.yuzde} indirim`}</b><br /><small>{seviye.sonraki && seviye.kalan > 0 ? `${seviye.sonraki} olmak için ${seviye.kalan} sipariş daha.` : "En yüksek seviyedesiniz."} Puanlarınızın süresi dolmaz.</small></div>}
+      {seviye?.ad && <div className="seviye-kart"><b>{seviye.ad}{seviye.yuzde > 0 && ` · %${seviye.yuzde} indirim`}</b><br /><small>{seviye.sonraki && seviye.kalan > 0 ? `${seviye.sonraki} olmak için ${seviye.kalan} sipariş daha.` : "En yüksek seviyedesiniz."} Puanlarınızın süresi dolmaz.</small></div>}
       <div className="puan-kart">
         <h2>Puanlarım</h2>
         <div><p><small>Semoza Puan</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} Puan</b></p><p><small>TL kazanç</small><b>{hareket.reduce((t, h) => t + h.puan, 0)} TL</b></p></div>
@@ -32,14 +32,16 @@ export function Puanlar({ uyeId }: { uyeId: string }) {
       {([["🌷", "Alışverişte puan kazan", "1 puan = 1 TL değerindedir."], ["👛", "Puanını dilediğin gibi kullan", "Sipariş adımında “Puanlarımı kullan” kutusunu işaretlemen yeterli."], ["📦", "Teslimattan sonra yüklenir", "Puanlar sipariş teslim edilince hesabına eklenir."]] as const).map(([i, b, m]) => (
         <div className="bilgi-kart" key={b}><i>{i}</i><p><b>{b}</b><small>{m}</small></p></div>
       ))}
-      {hareket.length > 0 && <p>Kazanılan: <b>{hareket.filter((h) => h.puan > 0).reduce((t, h) => t + h.puan, 0)}</b> · Harcanan / düşülen: <b>{-hareket.filter((h) => h.puan < 0).reduce((t, h) => t + h.puan, 0)}</b></p>}
+      {hareket.length > 0 && <div className="kart puan-gecmisi">
+      <p className="ozet">Kazanılan: <b>{hareket.filter((h) => h.puan > 0).reduce((t, h) => t + h.puan, 0)}</b> · Harcanan / düşülen: <b>{-hareket.filter((h) => h.puan < 0).reduce((t, h) => t + h.puan, 0)}</b></p>
       {(tumu ? hareket : hareket.slice(0, 10)).map((h) => <p key={h.id}><b>{h.puan > 0 ? "+" : ""}{h.puan}</b> · {h.aciklama}<br /><small>{new Date(h.olusturma).toLocaleDateString("tr-TR")}{h.siparis && ` · ${h.siparis.no}`}</small></p>)}
       {hareket.length > 10 && !tumu && <button className="ince" onClick={() => setTumu(true)}>Tümünü göster ({hareket.length})</button>}
-      {kod && (<>
+      </div>}
+      {kod && (<div className="kart davet">
         <h2>Arkadaşını davet et</h2>
         <p>Davet kodunuz: <b className="siparis-no">{kod}</b><br />Arkadaşınızın ilk siparişi teslim edilince ikiniz de puan kazanırsınız.</p>
         <button className="ince" onClick={davet}>Kodu paylaş</button>
-      </>)}
+      </div>)}
     </>
   );
 }

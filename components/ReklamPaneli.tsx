@@ -44,7 +44,7 @@ export default function ReklamPaneli({ yap }: { yap: (is: PromiseLike<{ error: {
         <button className="buton">Seçenek ekle</button>
       </form>
       <h3>Sonuçlar</h3>
-      {!veri ? <p>Yükleniyor…</p> : !veri.length ? <p>Henüz seçenek eklemediniz.</p> : [...veri].sort((a, b) => b.siparis - a.siparis || b.secim - a.secim).map((x) => (
+      {!veri ? <p className="yukleniyor">Yükleniyor…</p> : !veri.length ? <p className="bos">Henüz seçenek eklemediniz.</p> : [...veri].sort((a, b) => b.siparis - a.siparis || b.secim - a.secim).map((x) => (
         <div className="panel-satir" key={x.kod}>
           <p><b>{x.kaynak}</b> · {x.tip === "yuzde" ? `%${x.deger}` : tl(x.deger)} indirim{x.aktif ? "" : " · kapalı"}<br />{x.secim} kişi seçti · {x.siparis} sipariş · {tl(x.ciro)}</p>
           <p className="dugmeler">

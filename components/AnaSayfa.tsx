@@ -164,7 +164,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const izgara = (baslik: string, liste: Urun[], bos: string) => (
     <section className="kap">
       <h2>{baslik}</h2>
-      {liste.length ? <div className="izgara">{liste.map(kart)}</div> : <p>{bos}</p>}
+      {liste.length ? <div className="izgara">{liste.map(kart)}</div> : <p className="bos">{bos}</p>}
     </section>
   );
 

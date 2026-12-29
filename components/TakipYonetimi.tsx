@@ -103,11 +103,11 @@ export function HataKayitlari() {
   const yukle = useCallback(() => { sb().from("hata_kayitlari").select("*").order("cozuldu").order("son", { ascending: false }).then(({ data }) => setListe(data ?? [])); }, []);
   useEffect(yukle, [yukle]);
   const [bilgi, bitir] = useSonuc(yukle);
-  if (!liste) return <p>Yükleniyor…</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
   return (<>
     <p className="kucuk">Sitelerde oluşan yazılım hataları burada birikir. Teknik yazıları anlamanız gerekmez; ekran görüntüsünü geliştiriciye gönderin.</p>
     {bilgi}
-    {!liste.length && <p>Kayıtlı hata yok.</p>}
+    {!liste.length && <p className="bos">Kayıtlı hata yok.</p>}
     {liste.map((h) => (
       <div className="panel-satir" key={h.id}>
         <p><b>{uygulamalar[h.uygulama]}</b> · {h.sayi} kez{h.cozuldu ? " · çözüldü" : ""}<br /><small>Son: {new Date(h.son).toLocaleString("tr-TR")} · {h.adres}</small></p>

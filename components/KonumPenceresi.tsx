@@ -14,7 +14,7 @@ export default function KonumPenceresi({ mahalleId, sayfa, onSec, onKapat }: { m
       <div className="pencere" role="dialog" aria-modal="true" aria-label="Teslimat adresi seçimi">
         <h2>📍 Çiçeğiniz nereye gidecek?</h2>
         <p className="kucuk">Gaziantep’te teslimat yapılacak ilçe ve mahalleyi seçin{ana ? ", size uygun ürünleri ve saatleri gösterelim" : sayfa === "urun" ? ", ardından teslimat gününü ve saatini belirleyin" : ""}.</p>
-        {mahalleler.length ? <KonumSecimi mahalleId={secim} onSec={setSecim} /> : <p>Yükleniyor…</p>}
+        {mahalleler.length ? <KonumSecimi mahalleId={secim} onSec={setSecim} /> : <p className="yukleniyor">Yükleniyor…</p>}
         <button className="buton sepete" disabled={!secim} onClick={() => { onSec(secim); onKapat(); }}>{ana ? "Çiçekleri göster" : "Devam et"}</button>
         <button className="gec" onClick={onKapat}>{ana ? "Şimdi değil" : "Vazgeç"}</button>
       </div>

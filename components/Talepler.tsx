@@ -47,7 +47,7 @@ export function Taleplerim({ uyeId }: { uyeId: string }) {
     <h2>Yeni talep</h2>
     <DestekFormu gonderildi={yukle} />
     <h2>Taleplerim</h2>
-    {!liste.length && <p>Henüz talebiniz yok.</p>}
+    {!liste.length && <p className="bos">Henüz talebiniz yok.</p>}
     {liste.map((t) => (
       <div className="panel-satir" key={t.id}>
         <p><b>{talepTurleri[t.tur]}</b> · {durumlar[t.durum]}<br /><small>{new Date(t.olusturma).toLocaleDateString("tr-TR")}{t.siparis_no && ` · ${t.siparis_no}`}</small></p>
@@ -85,7 +85,7 @@ export function TalepPaneli() {
   const [mesaj, setMesaj] = useState("");
   const yukle = useCallback(() => { sb().from("destek_talepleri").select("*").order("id", { ascending: false }).limit(300).then(({ data }) => setListe(data ?? [])); }, []);
   useEffect(yukle, [yukle]);
-  if (!liste) return <p>Yükleniyor…</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
   const gorunen = liste.filter((t) => (suzgec === "acik" ? t.durum !== "cozuldu" : suzgec ? t.tur === suzgec : true));
   async function kaydet(e: FormEvent<HTMLFormElement>, id: number) {
     e.preventDefault();
@@ -98,7 +98,7 @@ export function TalepPaneli() {
     <p className="kucuk">İptal ve değişiklik talepleri siparişi kendiliğinden değiştirmez; siparişi açıp siz işlem yaparsınız. Cevap, üye müşterinin hesabında görünür; üye olmayana WhatsApp'tan gönderin.</p>
     <label>Göster<select value={suzgec} onChange={(e) => setSuzgec(e.target.value)}><option value="acik">Açık talepler</option><option value="">Tümü</option>{Object.entries(talepTurleri).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
     {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
-    {!gorunen.length && <p>Talep yok.</p>}
+    {!gorunen.length && <p className="bos">Talep yok.</p>}
     {gorunen.map((t) => (
       <div className="panel-satir" key={t.id}>
         <p><b>{talepTurleri[t.tur]}</b> · {durumlar[t.durum]}<br />{t.ad} · <a href={`tel:${t.telefon}`}>{t.telefon}</a><br /><small>{new Date(t.olusturma).toLocaleString("tr-TR")}{t.siparis_no && ` · ${t.siparis_no}`}</small></p>
@@ -117,9 +117,9 @@ export function TalepPaneli() {
 export function Kuponlarim() {
   const [liste, setListe] = useState<Satir[] | null>(null);
   useEffect(() => { sb().rpc("kuponlarim").then(({ data }) => setListe((data as Satir[]) ?? [])); }, []);
-  if (!liste) return <p>Yükleniyor…</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
   return (<>
-    {!liste.length && <p>Şu an size özel bir kupon yok. Kampanya kodlarını anasayfada görebilirsiniz.</p>}
+    {!liste.length && <p className="bos">Şu an size özel bir kupon yok. Kampanya kodlarını anasayfada görebilirsiniz.</p>}
     {liste.map((k) => <div className="panel-satir" key={k.kod}><p><b>{k.kod}</b> · {k.tip === "yuzde" ? `%${k.deger}` : `${k.deger} TL`} indirim<br /><small>{k.ad}{k.min_tutar > 0 && ` · en az ${k.min_tutar} TL alışverişte`}{k.bitis && ` · son gün ${new Date(k.bitis).toLocaleDateString("tr-TR")}`}</small></p></div>)}
   </>);
 }

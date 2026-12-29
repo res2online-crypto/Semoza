@@ -47,7 +47,7 @@ export default function AcilisPaneli() {
     } finally { setMesgul(false); }
   }
 
-  if (!ayar) return <p>Yükleniyor…</p>;
+  if (!ayar) return <p className="yukleniyor">Yükleniyor…</p>;
   return (
     <>
       <p className="kucuk">Müşteri uygulaması ana ekrandan açılınca görünen animasyon. Dikey video (1080×1920), 2–4 saniye, sessiz ve en fazla 8 MB önerilir. GIF yerine MP4 kullanın.</p>

@@ -44,7 +44,7 @@ export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKate
       <h1>{bolumler[tur].baslik}</h1>
       <p className="kucuk">{bolumler[tur].alt}</p>
       <div className="rehber-izgara">{liste.map(kart)}</div>
-      {hazir && !liste.length && <p>Henüz yazı yok.</p>}
+      {hazir && !liste.length && <p className="bos">Henüz yazı yok.</p>}
     </section>
   );
 }

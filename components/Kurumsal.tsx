@@ -51,7 +51,7 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
     <p>Online teklif istemek için kurum e-postanızla giriş yapın ya da üye olun.</p>
     <button className="buton acik" onClick={onGiris}>Giriş yap / Üye ol</button>
   </>);
-  if (firma === undefined) return <section className="kap hesap">{bas}<p>Yükleniyor…</p></section>;
+  if (firma === undefined) return <section className="kap hesap">{bas}<p className="yukleniyor">Yükleniyor…</p></section>;
   if (!firma) return sayfa(<>
       <h2>Kurumsal hesap başvurusu</h2>
       <form onSubmit={basvur}>
@@ -74,7 +74,7 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
       <TalepFormu gonderildi={yukle} />
       <h2>Taleplerim</h2>
       {hata && <p className="hata" role="status">{hata}</p>}
-      {!talepler.length && <p>Henüz talebiniz yok.</p>}
+      {!talepler.length && <p className="bos">Henüz talebiniz yok.</p>}
       {talepler.map((t) => (
         <div className="panel-satir" key={t.id}>
           <p><b>{talepDurumu[t.durum]}</b> · {tarihYazisi(t.tarih)}, {t.saat}<br />

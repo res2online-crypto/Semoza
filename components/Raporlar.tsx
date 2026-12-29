@@ -32,7 +32,7 @@ async function oku(): Promise<Veri> {
 
 const Kutu = ({ ad, deger }: { ad: string; deger: string | number }) => <div className="kutu-bilgi"><small>{ad}</small><h2>{deger}</h2></div>;
 function Tablo({ basliklar, satirlar }: { basliklar: string[]; satirlar: (string | number)[][] }) {
-  if (!satirlar.length) return <p>Henüz kayıt yok.</p>;
+  if (!satirlar.length) return <p className="bos">Henüz kayıt yok.</p>;
   return (
     <div className="rapor-kaydir"><table className="rapor">
       <thead><tr>{basliklar.map((b) => <th key={b}>{b}</th>)}</tr></thead>
@@ -135,7 +135,7 @@ export default function Raporlar({ sayfa }: { sayfa: string }) {
         <Kutu ad="Alışveriş yapan müşteri" deger={o.alan} /><Kutu ad="Tekrar alışveriş yapan" deger={o.tekrar} /><Kutu ad="Tekrar oranı" deger={`%${o.yuzde}`} />
       </div>
       <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} placeholder="İsim veya telefon ara" aria-label="Müşteri ara" />
-      {!liste.length && <p>Müşteri bulunamadı.</p>}
+      {!liste.length && <p className="bos">Müşteri bulunamadı.</p>}
       {liste.map((x) => (
         <div className="panel-satir" key={x.telefon}>
           <p><b>{x.ad}</b> · {x.telefon}<br />{x.adet} sipariş · {tl(x.tutar)}</p>

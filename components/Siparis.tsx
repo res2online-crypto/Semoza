@@ -89,7 +89,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   if (!sepet.length || sepet.some((s) => satirHatasi(s, mahalle, k))) return (
     <section className="kap hesap">
       <h1>Sipariş</h1>
-      <p>{sepet.length ? "Sepetinizde düzeltilmesi gereken bir ürün var." : "Sepetiniz boş."}</p>
+      <p className="bos">{sepet.length ? "Sepetinizde düzeltilmesi gereken bir ürün var." : "Sepetiniz boş."}</p>
       <button className="buton sepete" onClick={onSepet}>Sepete dön</button>
     </section>
   );
