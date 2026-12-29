@@ -12,7 +12,18 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
   listeAc: (etiket: string) => void; onHatirlatici: () => void;
 }) {
   const [bulucu, setBulucu] = useState(false);
-  const afis = (anahtar: string, ust: string, baslik: string, alt: string, hedef: string, foto: string, kap: Kap, renk: string, zemin: string) => baslik ? (
+  const afis = (anahtar: string, ust: string, baslik: string, alt: string, hedef: string, foto: string, kap: Kap, renk: string, zemin: string) => {
+    // Hazır tasarım yüklendiyse olduğu gibi gösterilir: kırpılmaz, üstüne yazı eklenmez.
+    const dar = ayar[`${anahtar}_hazir`], genis = ayar[`${anahtar}_hazir_genis`];
+    if (dar || genis) return (
+      <button key={anahtar} className="vitrin-hazir" onClick={() => listeAc(hedef || "tum")}>
+        <picture>
+          <source media="(min-width:700px)" srcSet={genis || dar} />
+          <img src={dar || genis} alt={baslik || "Kampanya"} />
+        </picture>
+      </button>
+    );
+    return baslik ? (
     <button key={anahtar} className={`vitrin-afis ${zemin}`} onClick={() => listeAc(hedef)}>
       <span className="yazi">
         {ust && <small>{ust}</small>}
@@ -21,13 +32,14 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
       </span>
       <span className={foto ? "resim foto" : "resim"}>{gorsel(foto, kap, renk)}</span>
     </button>
-  ) : null;
+    ) : null;
+  };
   const kartlar = ([[1, "vazo", "#f0a24a"], [2, "orkide", "#9a55a8"], [3, "kutu", "#b81f36"]] as const)
     .map(([n, kap, renk]) => afis(`kart${n}`, ayar[`kart${n}_ust`], ayar[`kart${n}_baslik`], "AYNI GÜN TESLİMAT", ayar[`kart${n}_kategori`], ayar[`kart${n}_gorsel`], kap, renk, zeminler[n % zeminler.length]));
 
   return (
     <div className="kap vitrin">
-      {afis("ana", "", ayar.afis_baslik, "AYNI GÜN TESLİMAT", ayar.afis_kategori, ayar.afis_gorsel, "buket", "#d6486a", "pembe")}
+      {afis("afis", "", ayar.afis_baslik, "AYNI GÜN TESLİMAT", ayar.afis_kategori, ayar.afis_gorsel, "buket", "#d6486a", "pembe")}
       <div className="vitrin-kisayol">
         <button className="yesil" onClick={onHatirlatici}><i>📅</i><span><b>Hatırlatıcı</b><small>Özel gün ekle ›</small></span></button>
         <button className="seftali" aria-expanded={bulucu} onClick={() => setBulucu(!bulucu)}><i>🎁</i><span><b>Hediye Bulucu</b><small>Hediyeni bul ›</small></span></button>
