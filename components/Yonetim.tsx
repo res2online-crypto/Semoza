@@ -8,6 +8,7 @@ import AcilisPaneli from "./AcilisPaneli";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
 import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek, Sifirla } from "./Operasyon";
+import Logo from "./Logo";
 import ReklamPaneli from "./ReklamPaneli";
 import Raporlar, { raporMenusu } from "./Raporlar";
 import { girisEpostasi, kuryeAdi } from "../lib/kurye";
@@ -823,7 +824,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
     <main className={`yp${menuAcik ? " menu-acik" : ""}${telefon ? " tel" : ""}${menuGizli ? " menu-gizli" : ""}`}>
       {menuAcik && <button className="yp-perde" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)} />}
       <nav className="yp-yan" aria-label="Yönetim menüsü">
-        <p className="yp-logo">semoza<small>Yönetim</small></p>
+        <div className="yp-logo"><span><Logo simge={false} /></span><small>Yönetim</small></div>
         <button className="yp-kapat" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)}>✕</button>
         {menu.map(([grup, tum]): [string, [string, string, string?][]] => [grup, tum.filter(([h]) => gorebilir(yetki, h))]).filter(([, o]) => o.length).map(([grup, ogeler]) => (
           <details key={grup} open>

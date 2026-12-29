@@ -326,7 +326,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       <footer className="alt-bilgi">
         <div className="kap">
-          <details open>
+          <details>
             <summary>Faydalı Bilgiler</summary>
             {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>

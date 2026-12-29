@@ -922,3 +922,10 @@ body:has(>.alt-menu)::before{content:"";position:fixed;top:0;left:0;right:0;heig
 .sosyal-giris button.apple{background:#000;color:#fff;border-color:#000}
 .sosyal-giris small{color:var(--soluk)}
 .onay-sayfa .onay-marka img{width:auto;max-width:100%;margin:0 auto}
+.yp-yan .yp-logo{padding:14px 14px 12px}
+.yp-logo>span{display:flex;justify-content:center;background:#fff;border-radius:14px;padding:10px 12px}
+.yp-logo>span img{height:44px;width:auto;max-width:100%}
+.yp-logo>small{text-align:center;margin-top:6px}
+/* iPhone tarih ve saat kutuları kartın dışına taşmasın */
+input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
