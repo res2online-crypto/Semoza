@@ -4,7 +4,7 @@ import { bildirimKapat, bildirimYenile } from "../lib/bildirim";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi, acikGirisler } from "../lib/supabase";
-import { ilceler } from "../lib/veri";
+import { useKatalog } from "../lib/katalog";
 import { Puanlar, OzelGunler } from "./Sadakat";
 import { Siparislerim, Degerlendirmeler } from "./Takip";
 import Ikon from "./Ikon";
@@ -101,6 +101,17 @@ function SosyalGiris({ calistir }: { calistir: (is: () => PromiseLike<{ error: {
   );
 }
 
+// Mahalle yalnızca teslimat listesinden seçilir; böylece kayıtlı adres siparişte tanınır.
+function AdresKonumu({ ilce, mahalle }: { ilce: string; mahalle: string }) {
+  const liste = useKatalog().mahalleler.filter((m) => m.aktif);
+  const [secili, setSecili] = useState(ilce);
+  const mahalleler = liste.filter((m) => m.ilce === secili);
+  return (<>
+    <label>İlçe<select name="ilce" required value={secili} onChange={(e) => setSecili(e.target.value)}><option value="" disabled>Seçin</option>{[...new Set(liste.map((m) => m.ilce))].map((i) => <option key={i}>{i}</option>)}</select></label>
+    <label>Mahalle<select key={secili} name="mahalle" required defaultValue={mahalleler.some((m) => m.ad === mahalle) ? mahalle : ""}><option value="" disabled>Seçin</option>{mahalleler.map((m) => <option key={m.id}>{m.ad}</option>)}</select></label>
+  </>);
+}
+
 type Adres = { id: string; baslik: string; alici_adi: string; alici_telefon: string; ilce: string; mahalle: string; acik_adres: string };
 
 const MENU = [
@@ -179,8 +190,7 @@ function Panel({ ilkBolum, uye, onFavoriler, onYardim, calistir, mesaj, bekliyor
           <label>Adres adı<input name="baslik" defaultValue={duzenlenen?.baslik} placeholder="Ev, iş, annem…" maxLength={40} required /></label>
           <label>Alıcı adı<input name="alici_adi" defaultValue={duzenlenen?.alici_adi} minLength={2} maxLength={80} required /></label>
           <label>Alıcı telefonu<input name="alici_telefon" defaultValue={duzenlenen?.alici_telefon} type="tel" minLength={10} maxLength={20} required /></label>
-          <label>İlçe<select name="ilce" required defaultValue={duzenlenen?.ilce ?? ""}><option value="" disabled>Seçin</option>{ilceler.map((i) => <option key={i}>{i}</option>)}</select></label>
-          <label>Mahalle<input name="mahalle" defaultValue={duzenlenen?.mahalle} minLength={2} maxLength={80} required /></label>
+          <AdresKonumu ilce={duzenlenen?.ilce ?? ""} mahalle={duzenlenen?.mahalle ?? ""} />
           <label>Açık adres<textarea name="acik_adres" defaultValue={duzenlenen?.acik_adres} rows={2} minLength={5} maxLength={300} required /></label>
           <button className="buton" disabled={bekliyor}>Adresi kaydet</button>
           <button type="button" className="ince" onClick={() => { setForm(false); setDuzenlenen(null); }}>Vazgeç</button>

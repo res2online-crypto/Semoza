@@ -39,6 +39,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
   const [ind, setInd] = useState<Indirim>(bosIndirim);
   const [adresler, setAdresler] = useState<Kayitli[]>([]);
   const [hata, setHata] = useState("");
+  const [adresUyari, setAdresUyari] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   const [adim, setAdim] = useState(0);
   const [sonuc, setSonuc] = useState<{ no: string; toplam: number } | null>(null);
@@ -168,16 +169,20 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
             <select defaultValue="" onChange={(e) => {
               const a = adresler.find((x) => x.id === e.target.value);
               if (!a) return;
-              setAlici({ alici_adi: a.alici_adi, alici_telefon: a.alici_telefon, acik_adres: a.acik_adres });
-              const m = k.mahalleler.find((x) => x.ilce === a.ilce && x.ad.toLocaleLowerCase("tr") === a.mahalle.trim().toLocaleLowerCase("tr"));
-              sepetim.mahalleSec(m?.id ?? 0);
-              if (!m) setHata("Kayıtlı adresin mahallesi teslimat listesinde yok. Sepette mahalle seçin.");
+              const m = k.mahalleler.find((x) => x.aktif && x.ilce === a.ilce && x.ad.toLocaleLowerCase("tr") === a.mahalle.trim().toLocaleLowerCase("tr"));
+              // Sepetteki teslimat saati bu mahalleye uymuyorsa form kapanmasın diye adres uygulanmaz.
+              if (m && sepet.some((x) => satirHatasi(x, m, k))) return setAdresUyari("Sepetteki teslimat günü veya saati bu adresin mahallesine uymuyor. Sepetten saati değiştirip tekrar seçin.");
+              // Listede olmayan mahalle yazısı açık adrese eklenir; seçili teslimat mahallesi korunur.
+              setAlici({ alici_adi: a.alici_adi, alici_telefon: a.alici_telefon, acik_adres: m ? a.acik_adres : [a.mahalle, a.acik_adres].filter(Boolean).join(", ").slice(0, 300) });
+              if (m) sepetim.mahalleSec(m.id);
+              setAdresUyari(m ? "" : "Bu adresin mahallesi teslimat listesinde bulunamadı. Aşağıdan ilçe ve mahalleyi kontrol edin.");
             }}>
               <option value="">Adres seçin</option>
               {adresler.map((a) => <option key={a.id} value={a.id}>{a.baslik} – {a.alici_adi}</option>)}
             </select>
           </label>
         )}
+        {adresUyari && <p className="hata" role="status">{adresUyari}</p>}
         {!kendime && (<>
           <label>Alıcının adı soyadı<input {...metin<typeof alici>(alici, setAlici, "alici_adi")} minLength={2} maxLength={80} required /></label>
           <label>Alıcının telefonu<input type="tel" {...metin<typeof alici>(alici, setAlici, "alici_telefon")} minLength={10} maxLength={20} required /></label>
