@@ -326,14 +326,6 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       <footer className="alt-bilgi">
         <div className="kap">
-          <div className="alt-logo"><Logo /></div>
-          <p className="satirli alt-yazi">{ayar.alt_yazi}</p>
-          <div className="alt-sosyal">
-            {([["Instagram", ayar.instagram], ["Facebook", ayar.facebook], ["X", ayar.x_adresi]] as const).filter(([, adres]) => adres?.startsWith("https://")).map(([ad, adres]) => <a key={ad} href={adres} target="_blank" rel="noreferrer">{ad}</a>)}
-            {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
-            {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
-          </div>
-          <p className="alt-kvkk">Semoza olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
           <details open>
             <summary>Faydalı Bilgiler</summary>
             {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
@@ -354,6 +346,16 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             {ozelGunler(ayar).map((g, i) => <button key={i} onClick={() => listeAc(g.kategori || "tum")}>{g.ad}</button>)}
           </details>}
           <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} />
+          <div className="alt-marka">
+            <div className="alt-logo"><Logo /></div>
+            <p className="satirli alt-yazi">{ayar.alt_yazi}</p>
+            <div className="alt-sosyal">
+              {([["Instagram", ayar.instagram], ["Facebook", ayar.facebook], ["X", ayar.x_adresi]] as const).filter(([, adres]) => adres?.startsWith("https://")).map(([ad, adres]) => <a key={ad} href={adres} target="_blank" rel="noreferrer">{ad}</a>)}
+              {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
+              {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
+            </div>
+            <p className="alt-kvkk">Semoza olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
+          </div>
           <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>

@@ -912,3 +912,6 @@ p.yukleniyor::before{content:"";width:18px;height:18px;border-radius:50%;border:
 /* Kurye: kod okutma ekranı */
 .okutucu+p,.ku-okut p.hata{margin-top:10px}
 .sip-kart input{width:100%;min-height:46px;border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;margin-top:6px;background:#fff}
+.alt-marka{margin-top:28px}
+/* iPhone: kaydırırken yazılar saat/pil çubuğunun altından görünmesin */
+body:has(>.alt-menu)::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#f7f8f7;z-index:6;pointer-events:none}
