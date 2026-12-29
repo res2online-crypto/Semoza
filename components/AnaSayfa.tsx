@@ -250,8 +250,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "takip" ? (
           <Takip />
-        ) : gorunum.tur === "rehber" ? (
-          <Rehber key={gorunum.yazi ?? ""} yazi={gorunum.yazi} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onKategori={listeAc} />
+        ) : gorunum.tur === "rehber" || gorunum.tur === "blog" ? (
+          <Rehber key={gorunum.tur === "rehber" ? gorunum.yazi ?? "" : "blog"} bolum={gorunum.tur} yazi={gorunum.tur === "rehber" ? gorunum.yazi : undefined} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} onKategori={listeAc} />
         ) : gorunum.tur === "bilgi" ? (
           <Bilgi key={gorunum.sayfa} sayfa={gorunum.sayfa} />
         ) : urun ? (
@@ -353,7 +353,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <summary>{ayar.ozelgun_baslik || "Özel Günler"}</summary>
             {ozelGunler(ayar).map((g, i) => <button key={i} onClick={() => listeAc(g.kategori || "tum")}>{g.ad}</button>)}
           </details>}
-          <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} />
+          <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} />
           <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>

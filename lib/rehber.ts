@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { sb, onizlemeMi } from "./supabase";
 import type { Kap } from "./veri";
 
-export type Yazi = { slug: string; baslik: string; ozet: string; icerik: string; gorsel: string; kategori: string; sira: number; aktif: boolean };
+export type Yazi = { slug: string; baslik: string; ozet: string; icerik: string; gorsel: string; kategori: string; sira: number; aktif: boolean; tur: "rehber" | "blog" };
 type Hazir = Yazi & { kap: Kap; renk: string };
 
 const y = (sira: number, slug: string, baslik: string, ozet: string, kategori: string, kap: Kap, renk: string, icerik: string): Hazir =>
-  ({ sira, slug, baslik, ozet, kategori, kap, renk, icerik, gorsel: "", aktif: true });
+  ({ sira, slug, baslik, ozet, kategori, kap, renk, icerik, gorsel: "", aktif: true, tur: "rehber" });
 
 export const hazirYazilar: Hazir[] = [
   y(10, "cicek-bakimi", "Kesme çiçek bakımı", "Buketiniz daha uzun süre canlı kalsın diye yapmanız gerekenler.", "gul", "vazo", "#b81f36",
@@ -107,6 +107,46 @@ Bakımı
 Serin yerde uzun süre görünümünü korur. Meyveleri yenmez; çocukların ve evcil hayvanların uzağında tutun.`),
 ];
 
+// Blog, rehberlerden ayrı konular işler.
+const b = (sira: number, slug: string, baslik: string, ozet: string, kategori: string, kap: Kap, renk: string, icerik: string): Hazir =>
+  ({ ...y(sira, slug, baslik, ozet, kategori, kap, renk, icerik), tur: "blog" });
+
+hazirYazilar.push(
+  b(10, "ayni-gun-teslimat", "Aynı gün teslimat nasıl işliyor?", "Siparişinizin hazırlıktan kapıya kadar izlediği yol.", "coksatan", "kutu", "#13854b",
+    `Sipariş
+Ürünü seçin, teslimat mahallesini, günü ve saat aralığını belirleyin. Seçebildiğiniz saatler mahalleye ve hazırlık süresine göre gösterilir.
+
+Hazırlık
+Çiçeğiniz seçtiğiniz saat için hazırlanır. Kart notunuz pakete eklenir.
+
+Teslimat
+Kendi kuryemiz Gaziantep içinde adrese götürür. Sipariş numaranızla durumu takip edebilirsiniz.`),
+  b(20, "dogru-adres", "Sürpriziniz aksamasın: adres ipuçları", "Kuryenin alıcıya kolayca ulaşması için küçük öneriler.", "gul", "buket", "#c2185b",
+    `Açık adres
+Sokak, bina adı, kat ve daire numarasını eksiksiz yazın. Yakındaki bilinen bir yeri eklemek de işe yarar.
+
+Telefon
+Alıcının numarasını kontrol edin. Tek hanelik bir hata teslimatı geciktirebilir.
+
+Sürpriz olsun istiyorsanız
+Alıcının o saatte adreste olacağından emin olun.`),
+  b(30, "is-yerine-cicek", "İş yerine çiçek gönderirken", "Ofise gönderilecek çiçekte nelere dikkat edilmeli?", "orkide", "orkide", "#9b4f9e",
+    `Saat seçimi
+Alıcının mesaide olduğu bir aralık seçin; öğle arasından kaçının.
+
+Ürün seçimi
+Masada yer kaplamayan vazo ve saksı çiçekleri ofis için rahattır.
+
+Not
+Kartta adınızı ve kısa bir kutlama cümlesi yazmayı unutmayın.`),
+  b(40, "kisin-cicek", "Kış aylarında çiçek göndermek", "Soğuk havada çiçeğinizin canlı kalması için.", "mevsim", "vazo", "#a8283f",
+    `Teslim alınca
+Çiçeği kapı önünde bekletmeyin, hemen içeri alın.
+
+Isı farkı
+Vazoyu kaloriferin veya sobanın yanına koymayın. Serin bir oda çiçeğin ömrünü uzatır.`),
+);
+
 // Panel kayıtları hazır yazıların üzerine biner.
 export function birlestir(kayitlar: Yazi[]): Yazi[] {
   const harita = new Map<string, Yazi>(hazirYazilar.map((h) => [h.slug, h]));
@@ -118,7 +158,7 @@ export function useYazilar() {
   const [kayitlar, setKayitlar] = useState<Yazi[] | null>(null);
   const yukle = useCallback(async () => {
     if (onizlemeMi()) return setKayitlar([]);
-    const { data } = await sb().from("yazilar").select("slug,baslik,ozet,icerik,gorsel,kategori,sira,aktif");
+    const { data } = await sb().from("yazilar").select("slug,baslik,ozet,icerik,gorsel,kategori,sira,aktif,tur");
     setKayitlar((data as Yazi[]) ?? []);
   }, []);
   useEffect(() => { yukle(); }, [yukle]);

@@ -8,7 +8,7 @@ import { Gorsel } from "./SiteDuzenle";
 
 type Yap = (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void>;
 
-function YaziFormu({ y, yap, bitti, sluglar }: { y?: Yazi; yap: Yap; bitti: () => void; sluglar: string[] }) {
+function YaziFormu({ y, tur, yap, bitti, sluglar }: { y?: Yazi; tur: "rehber" | "blog"; yap: Yap; bitti: () => void; sluglar: string[] }) {
   const { kategoriler } = useKatalog();
   const hazirMi = y && hazirYazilar.some((h) => h.slug === y.slug);
   function kaydet(e: FormEvent<HTMLFormElement>) {
@@ -17,7 +17,7 @@ function YaziFormu({ y, yap, bitti, sluglar }: { y?: Yazi; yap: Yap; bitti: () =
     const al = (a: string) => String(f.get(a) ?? "").trim();
     const slug = y?.slug ?? slugla(al("baslik")).slice(0, 80);
     if (!slug || (!y && sluglar.includes(slug))) return alert("Farklı bir başlık yazın.");
-    yap(sb().from("yazilar").upsert({ slug, baslik: al("baslik"), ozet: al("ozet"), icerik: al("icerik"), gorsel: al("gorsel"), kategori: al("kategori"), sira: Number(al("sira")) || 100, aktif: f.has("aktif") }), bitti);
+    yap(sb().from("yazilar").upsert({ slug, baslik: al("baslik"), ozet: al("ozet"), icerik: al("icerik"), gorsel: al("gorsel"), kategori: al("kategori"), sira: Number(al("sira")) || 100, tur, aktif: f.has("aktif") }), bitti);
   }
   return (
     <form onSubmit={kaydet}>
@@ -41,21 +41,22 @@ function YaziFormu({ y, yap, bitti, sluglar }: { y?: Yazi; yap: Yap; bitti: () =
   );
 }
 
-export default function RehberPaneli({ yap }: { yap: Yap }) {
-  const [yazilar, hazir, yukle] = useYazilar();
+export default function RehberPaneli({ yap, tur }: { yap: Yap; tur: "rehber" | "blog" }) {
+  const [hepsi, hazir, yukle] = useYazilar();
+  const yazilar = hepsi.filter((y) => y.tur === tur);
   const [acik, setAcik] = useState("");
   if (!hazir) return <p>Yükleniyor…</p>;
   const bitti = () => { setAcik(""); yukle(); };
-  const sluglar = yazilar.map((y) => y.slug);
+  const sluglar = hepsi.map((y) => y.slug);
   return (
     <>
-      <p className="kucuk">Sitenin en altındaki “İçerik ve Rehberler” bölümü ve blog sayfası buradan düzenlenir. Başka sitelerin yazı ve fotoğraflarını izinsiz kullanmayın.</p>
+      <p className="kucuk">{tur === "blog" ? "Sitedeki Blog sayfası" : "Sitenin en altındaki “İçerik ve Rehberler” bölümü"} buradan düzenlenir. Başka sitelerin yazı ve fotoğraflarını izinsiz kullanmayın.</p>
       <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni yazı</button>
-      {acik === "+" && <YaziFormu yap={yap} bitti={bitti} sluglar={sluglar} />}
+      {acik === "+" && <YaziFormu tur={tur} yap={yap} bitti={bitti} sluglar={sluglar} />}
       {yazilar.map((y) => (
         <div className="panel-satir" key={y.slug}>
           <button className="panel-baslik" onClick={() => setAcik(acik === y.slug ? "" : y.slug)}>{y.baslik}{y.aktif ? "" : " · gizli"}</button>
-          {acik === y.slug && <YaziFormu y={y} yap={yap} bitti={bitti} sluglar={sluglar} />}
+          {acik === y.slug && <YaziFormu tur={tur} y={y} yap={yap} bitti={bitti} sluglar={sluglar} />}
         </div>
       ))}
     </>
