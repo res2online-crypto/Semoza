@@ -11,6 +11,7 @@ import Kurumsal from "./Kurumsal";
 import ReklamSorusu from "./ReklamSorusu";
 import { MusteriYorumlari, Duyuru } from "./AnaEkler";
 import { KatalogBaglami, useKatalogYukle } from "../lib/katalog";
+import Rehber, { RehberBaglantilari } from "./Rehber";
 import Izleme from "./Izleme";
 import KonumPenceresi from "./KonumPenceresi";
 import { teslimEdilebilir } from "../lib/teslimat";
@@ -249,6 +250,8 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <Kurumsal uye={uye} onGiris={() => ac({ tur: "hesap" })} onYardim={() => ac({ tur: "bilgi", sayfa: "iletisim" })} />
         ) : gorunum.tur === "takip" ? (
           <Takip />
+        ) : gorunum.tur === "rehber" ? (
+          <Rehber key={gorunum.yazi ?? ""} yazi={gorunum.yazi} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onKategori={listeAc} />
         ) : gorunum.tur === "bilgi" ? (
           <Bilgi key={gorunum.sayfa} sayfa={gorunum.sayfa} />
         ) : urun ? (
@@ -352,6 +355,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               <button key={n} onClick={() => listeAc(ayar[`ozelgun${n}_kategori`] || "tum")}>{ayar[`ozelgun${n}_ad`]}</button>
             ))}
           </details>}
+          <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} />
           <p className="alt-imza">© Semoza · Gaziantep</p>
         </div>
       </footer>

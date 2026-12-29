@@ -1,18 +1,19 @@
 // Sayfa adresleri. Sitede /kategori/gul, telefondaki önizlemede #kategori-gul kullanılır.
 export type Gorunum =
   | { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "urun"; slug: string } | { tur: "bilgi"; sayfa: string }
-  | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "yonetim" } | { tur: "kurumsal" }
+  | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "yonetim" } | { tur: "kurumsal" } | { tur: "rehber"; yazi?: string }
   | { tur: "kurye"; token: string } | { tur: "onay"; token: string } | { tur: "yazdir"; no: string };
 
 const onizleme = () => Boolean((window as { __onizleme?: boolean }).__onizleme);
-const basit = ["kategoriler", "favoriler", "hesap", "sepet", "siparis", "takip", "yonetim", "kurumsal"] as const;
-const parcali = { kategori: ["liste", "etiket"], urun: ["urun", "slug"], bilgi: ["bilgi", "sayfa"], kurye: ["kurye", "token"], onay: ["onay", "token"], yazdir: ["yazdir", "no"] } as const;
+const basit = ["kategoriler", "favoriler", "hesap", "sepet", "siparis", "takip", "yonetim", "kurumsal", "rehber"] as const;
+const parcali = { kategori: ["liste", "etiket"], urun: ["urun", "slug"], bilgi: ["bilgi", "sayfa"], kurye: ["kurye", "token"], onay: ["onay", "token"], yazdir: ["yazdir", "no"], rehber: ["rehber", "yazi"] } as const;
 
 export function adresYaz(g: Gorunum) {
   const [ad, yol] =
     g.tur === "liste" ? [`kategori-${g.etiket}`, `/kategori/${g.etiket}`]
     : g.tur === "urun" ? [`urun-${g.slug}`, `/urun/${g.slug}`]
     : g.tur === "bilgi" ? [`bilgi-${g.sayfa}`, `/bilgi/${g.sayfa}`]
+    : g.tur === "rehber" && g.yazi ? [`rehber-${g.yazi}`, `/#rehber-${g.yazi}`]
     : g.tur === "ana" ? ["ana", "/"] : [g.tur, `/#${g.tur}`];
   try { window.history.pushState(null, "", onizleme() ? "#" + ad : yol); } catch { /* adres değiştirilemezse sayfa yine çalışır */ }
 }

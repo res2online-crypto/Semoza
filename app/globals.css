@@ -868,3 +868,19 @@ header .konum-satiri{width:auto;margin:0 auto}
 .cerez-serit{position:fixed;left:10px;right:10px;bottom:92px;z-index:65;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--yesil);border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.85rem}
 .cerez-serit div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .seviye-kart{background:var(--yesil-acik);border-radius:16px;padding:12px 14px;margin:10px 0}
+
+/* İçerik ve Rehberler */
+.rehber-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin:14px 0}
+.rehber-kart{display:flex;flex-direction:column;padding:0;border:1px solid #e2ebe6;border-radius:18px;overflow:hidden;background:#fff;text-align:left;font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.05)}
+.rehber-kart>span:last-child{display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px}
+.rehber-kart b{font-size:1.02rem}
+.rehber-kart small{opacity:.75;line-height:1.45}
+.rehber-kart em{font-style:normal;font-size:.85rem;color:var(--yesil)}
+.rehber-kapak{display:flex;justify-content:center;align-items:center;height:170px;background:var(--yesil-acik);overflow:hidden}
+.rehber-kapak img{width:100%;height:100%;object-fit:cover}
+.rehber-kapak svg{height:155px;width:auto}
+.rehber-yazi{max-width:760px}
+.rehber-yazi>.rehber-kapak{border-radius:18px;height:220px;margin:8px 0 14px}
+.rehber-yazi>.rehber-kapak svg{height:200px}
+.rehber-yazi p{line-height:1.7}
+.rehber-yazi .geri{border:0;background:none;color:var(--yesil);font:inherit;padding:8px 0;cursor:pointer}

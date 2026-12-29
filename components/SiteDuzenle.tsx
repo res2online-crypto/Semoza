@@ -30,7 +30,7 @@ async function gorselYukle(dosya: File, oldugu_gibi = false) {
 }
 
 // Görsel seçme kutusu; adres gizli alanla formla birlikte kaydedilir.
-function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
+export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
   const [adres, setAdres] = useState(ilk);
   const [bekliyor, setBekliyor] = useState(false);
   return (
