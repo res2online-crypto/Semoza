@@ -309,35 +309,29 @@ export function KampanyaRaporu() {
   </>);
 }
 
-// ---- Kurye durumu: vardiya, müsaitlik, anlık konum ----
+// ---- Kurye durumu: bugünkü teslimatlar ve anlık konum ----
 export function KuryeDurumu() {
-  const [v, setV] = useState<{ k: Satir[]; d: Satir[]; v: Satir[]; g: Satir[] } | null>(null);
+  const [v, setV] = useState<{ k: Satir[]; g: Satir[] } | null>(null);
   const [secili, setSecili] = useState("");
   const yukle = useCallback(async () => {
     const gunBasi = `${bugun()}T00:00:00+03:00`;
-    const [k, d, vr, g] = await Promise.all([sb().from("kuryeler").select("kullanici_id,ad,telefon,aktif").order("ad"), sb().from("kurye_durumlari").select("*"),
-      sb().from("kurye_vardiyalari").select("*").or(`bas.gte.${gunBasi},bit.is.null`),
+    const [k, g] = await Promise.all([sb().from("kuryeler").select("kullanici_id,ad,telefon,aktif").order("ad"),
       sb().from("kurye_gorevleri").select("kurye_id,lat,lng,zaman,teslim_zamani,siparis:siparisler!inner(no,durum,mahalle)").or(`teslim_zamani.gte.${gunBasi},zaman.gte.${gunBasi}`)]);
-    setV({ k: k.data ?? [], d: d.data ?? [], v: vr.data ?? [], g: g.data ?? [] });
+    setV({ k: k.data ?? [], g: g.data ?? [] });
   }, []);
   useEffect(() => { yukle(); const z = setInterval(() => { if (!document.hidden) yukle(); }, 20000); return () => clearInterval(z); }, [yukle]);
   if (!v) return <p className="yukleniyor">Yükleniyor…</p>;
-  const sure = (dk: number) => `${Math.floor(dk / 60)} sa ${dk % 60} dk`;
-  const vardiyada = v.k.filter((k) => v.v.some((x) => x.kurye_id === k.kullanici_id && !x.bit));
   return (<>
-    <p className="kucuk">20 saniyede bir yenilenir. Konum yalnızca kurye "Yola çıktım" deyip ekranı açık tutarken gelir. Vardiyada: <b>{vardiyada.length}</b> kurye.</p>
+    <p className="kucuk">20 saniyede bir yenilenir. Konum yalnızca kurye "Yola çıktım" deyip ekranı açık tutarken gelir.</p>
     {!v.k.length && <p className="bos">Henüz kurye yok.</p>}
     {v.k.filter((k) => k.aktif).map((k) => {
-      const acik = v.v.find((x) => x.kurye_id === k.kullanici_id && !x.bit);
-      const dk = Math.round(v.v.filter((x) => x.kurye_id === k.kullanici_id).reduce((t, x) => t + (Date.parse(x.bit ?? new Date().toISOString()) - Date.parse(x.bas)), 0) / 60000);
       const gorevler = v.g.filter((x) => x.kurye_id === k.kullanici_id);
       const yolda = gorevler.filter((x) => x.siparis.durum === "kuryede");
       const konum = [...yolda].filter((x) => x.lat != null).sort((a, b) => String(b.zaman).localeCompare(String(a.zaman)))[0];
-      const musait = v.d.find((x) => x.kurye_id === k.kullanici_id)?.musait ?? true;
       return (
         <div className="panel-satir" key={k.kullanici_id}>
-          <p><b>{k.ad}</b> · {acik ? (musait ? "Müsait" : "Meşgul") : "Vardiyada değil"}<br />
-            Bugün: {gorevler.filter((x) => x.siparis.durum === "teslim_edildi").length} teslim, {gorevler.filter((x) => x.siparis.durum === "teslim_edilemedi").length} başarısız, çalışma {sure(dk)}</p>
+          <p><b>{k.ad}</b><br />
+            Bugün: {gorevler.filter((x) => x.siparis.durum === "teslim_edildi").length} teslim, {gorevler.filter((x) => x.siparis.durum === "teslim_edilemedi").length} başarısız</p>
           {yolda.map((x) => <p className="kucuk" key={x.siparis.no}>Yolda: {x.siparis.no} · {x.siparis.mahalle}</p>)}
           {konum && <p className="dugmeler"><button className="ince" onClick={() => setSecili(secili === k.kullanici_id ? "" : k.kullanici_id)}>Haritada göster</button><small>Son konum {new Date(konum.zaman).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</small></p>}
           {konum && secili === k.kullanici_id && <Harita kurye={{ lat: konum.lat, lng: konum.lng }} />}

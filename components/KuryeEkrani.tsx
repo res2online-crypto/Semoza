@@ -10,7 +10,7 @@ import { siraOner, siraUygula } from "../lib/sira";
 import { kuyruguBosalt } from "../lib/kuyruk";
 import { yerelOku, yerelYaz } from "../lib/yerel";
 import Simge from "./KuryeSimge";
-import { Vardiya, SifreDegistir } from "./KuryeHesap";
+import { SifreDegistir } from "./KuryeHesap";
 import BildirimAyari from "./BildirimAyari";
 import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
@@ -88,6 +88,8 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
   const [okut, setOkut] = useState(false);
   const [sekme, setSekme] = useState<"is" | "biten" | "hesap">("is");
   const [duzenle, setDuzenle] = useState(false);
+  // Takvimde seçilen gün aralığı; boşsa bugün.
+  const [aralik, setAralik] = useState({ bas: "", bit: "" });
 
   const [sira, setSira] = useState<string[]>([]);
   const [bekleyenFoto, setBekleyenFoto] = useState(0);
@@ -131,7 +133,13 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
 
   if (okut) return <Okutma onAc={(token) => { setOkut(false); setAcik(token); }} onKapat={() => { setOkut(false); yukle(); }} />;
 
-  const siraliListe = siraUygula(liste?.filter((x) => x.durum !== "teslim_edildi") ?? [], sira);
+  const bas = aralik.bas || bugun();
+  const bit = aralik.bit && aralik.bit >= bas ? aralik.bit : bas;
+  // Bugün seçiliyken gecikmiş teslimatlar da görünür.
+  const secili = (x: Is) => (x.tarih >= bas && x.tarih <= bit) || (x.tarih < bugun() && bas <= bugun() && bit >= bugun());
+  const acikIsler = liste?.filter((x) => x.durum !== "teslim_edildi") ?? [];
+  const ileri = acikIsler.filter((x) => x.tarih > bugun() && !secili(x)).length;
+  const siraliListe = siraUygula(acikIsler.filter(secili), sira);
   // Yolda olduğunuz teslimat her zaman en üstte durur.
   const bekleyen = [...siraliListe].sort((a, b) => Number(b.bana && b.durum === "kuryede") - Number(a.bana && a.durum === "kuryede") || Number(a.tarih > bugun()) - Number(b.tarih > bugun()));
   const yolda = (x?: Is) => Boolean(x?.bana && x.durum === "kuryede");
@@ -173,8 +181,13 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
         {!liste && !hata && <p className="ku-bos">Yükleniyor…</p>}
 
         {sekme === "is" && <>
-          <Vardiya />
-          {liste && !bekleyen.length && <div className="ku-bos"><Simge ad="tamam" /><p>Şu an bekleyen teslimat yok.</p></div>}
+          <div className="ku-kutu ku-takvim">
+            <label>Başlangıç<input type="date" value={bas} onChange={(e) => setAralik({ bas: e.target.value, bit: e.target.value })} /></label>
+            <label>Bitiş<input type="date" value={bit} min={bas} onChange={(e) => setAralik({ bas, bit: e.target.value })} /></label>
+            {(bas !== bugun() || bit !== bugun()) && <button className="ku-btn acik" onClick={() => setAralik({ bas: "", bit: "" })}>Bugüne dön</button>}
+          </div>
+          {ileri > 0 && <p className="ku-kutu yp-uyari">Seçtiğiniz günlerin dışında {ileri} ileri tarihli teslimatınız var.</p>}
+          {liste && !bekleyen.length && <div className="ku-bos"><Simge ad="tamam" /><p>Seçilen günde bekleyen teslimat yok.</p></div>}
           {bekleyen.length > 1 && <div className="ku-dugmeler">
             <button className="ku-btn acik" onClick={() => siraKaydet(siraOner(bekleyen).map((x) => x.token))}>Sırayı öner</button>
             <button className="ku-btn acik" aria-pressed={duzenle} onClick={() => setDuzenle(!duzenle)}>{duzenle ? "Bitti" : "Sırayı değiştir"}</button>
