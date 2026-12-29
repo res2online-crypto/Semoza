@@ -3,7 +3,7 @@ import BildirimAyari from "./BildirimAyari";
 import { bildirimKapat, bildirimYenile } from "../lib/bildirim";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
-import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
+import { sb, hataMesaji, onizlemeMi, acikGirisler } from "../lib/supabase";
 import { ilceler } from "../lib/veri";
 import { Puanlar, OzelGunler } from "./Sadakat";
 import { Siparislerim, Degerlendirmeler } from "./Takip";
@@ -72,14 +72,32 @@ export default function Hesap({ ilkBolum = "", uye, yenileme, yenilemeBitti, onF
         <button className="buton" disabled={bekliyor}>{bekliyor ? "Bekleyin…" : baslik}</button>
       </form>
       {mesaj}
+      {mod !== "unuttum" && <SosyalGiris calistir={calistir} />}
       <div className="baglantilar">
         {(["giris", "uye", "unuttum"] as Mod[]).filter((m) => m !== mod).map((m) => (
           <button key={m} onClick={() => { setMod(m); setBilgi(""); }}>{{ giris: "Giriş yap", uye: "Üye ol", unuttum: "Şifremi unuttum" }[m]}</button>
         ))}
       </div>
       <button type="button" className="ince sepete" onClick={onTakip}>Üye olmadan verdiğim siparişi takip et</button>
-      <p className="kucuk">Deneme sürümü: gerçek müşteri bilgisi girmeyin.</p>
     </section>
+  );
+}
+
+// Google / Apple düğmeleri yalnızca Supabase'de o giriş yöntemi açıldıysa görünür.
+function SosyalGiris({ calistir }: { calistir: (is: () => PromiseLike<{ error: { message: string } | null }>, basarili: string) => Promise<boolean | void> }) {
+  const [acik, setAcik] = useState<("google" | "apple")[]>([]);
+  useEffect(() => { acikGirisler().then(setAcik); }, []);
+  if (!acik.length) return null;
+  return (
+    <div className="sosyal-giris">
+      <span>veya</span>
+      {acik.map((p) => (
+        <button key={p} type="button" className={p} onClick={() => calistir(() => sb().auth.signInWithOAuth({ provider: p, options: { redirectTo: window.location.origin } }), "")}>
+          <b aria-hidden="true">{p === "google" ? "G" : ""}</b>{p === "google" ? "Google" : "Apple"} ile devam et
+        </button>
+      ))}
+      <small>Devam ederek Kullanım şartlarını ve KVKK aydınlatma metnini kabul etmiş olursunuz.</small>
+    </div>
   );
 }
 

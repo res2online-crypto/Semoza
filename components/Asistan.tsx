@@ -72,7 +72,7 @@ export default function Asistan({ yuksek, onUrun, onTakip, onListe, onSayfa }: {
       yaz("Kampanya ve indirimler", indirimli.length ? "Şu an indirimde olan ürünler:" : "Şu an indirimli ürün yok. Üye olursanız alışverişlerinizden puan kazanırsınız.",
         indirimli.length ? [{ yazi: "Tüm kampanyalar ›", is: git(() => onListe("kampanya")) }] : [], indirimli);
     } },
-    { yazi: "💳 Ödeme sorunları", is: () => yaz("Ödeme", "Kartla ödeme henüz açık değil; sitemiz şu an deneme yayınında. Sizden kart bilgisi istenmez.", iletisim) },
+    { yazi: "💳 Ödeme sorunları", is: () => yaz("Ödeme", "Kartla ödeme henüz açık değil. Sizden kart bilgisi istenmez.", iletisim) },
   ];
 
   const secenekler: Secenek[] =

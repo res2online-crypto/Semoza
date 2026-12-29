@@ -230,7 +230,7 @@ function SayfaFormu({ s, yeni, yap, bitti }: { s: Sayfa; yeni?: boolean; yap: Ya
       <label>Sayfa başlığı<input name="baslik" required maxLength={120} defaultValue={s.baslik} /></label>
       <label>Yazı<textarea name="icerik" rows={14} maxLength={30000} defaultValue={s.icerik} /></label>
       <p className="kucuk">Her bölümün ilk satırı alt başlık olur. Bölümler arasında bir boş satır bırakın.</p>
-      <label className="onay"><input type="checkbox" name="taslak" defaultChecked={s.taslak} /> "TASLAK" uyarısı gösterilsin (avukat onaylayana kadar açık kalsın)</label>
+      <label className="onay"><input type="checkbox" name="taslak" defaultChecked={s.taslak} /> "TASLAK" uyarısı gösterilsin</label>
       <button className="buton">Kaydet</button>
       {!yeni && <button type="button" className="hata" onClick={() => confirm(hazirSayfa ? "Değişiklikleriniz silinip hazır metne dönülsün mü?" : "Sayfa silinsin mi?") && yap(sb().from("sayfalar").delete().eq("slug", s.slug), bitti)}>{hazirSayfa ? "Hazır metne dön" : "Sayfayı sil"}</button>}
     </form>

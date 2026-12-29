@@ -216,7 +216,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
   return (
     <KatalogBaglami.Provider value={katalog}>
-      {!sade && <div className="duyuru">{katalog.ayar.duyuru || "Deneme yayını: satış yapılmıyor, ürün ve fiyatlar örnektir."}</div>}
+      {!sade && katalog.ayar.duyuru && <div className="duyuru">{katalog.ayar.duyuru}</div>}
 
       {!sade && <header className="magaza-ust">
         <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo /></button>

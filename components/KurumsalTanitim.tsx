@@ -34,7 +34,6 @@ export function KurumsalUst() {
         <label>İstek veya önerileriniz<textarea name="mesaj" rows={4} maxLength={500} placeholder="Ne için, kaç adet, hangi tarih?" /></label>
         <button className="buton sepete" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Gönder"}</button>
         {bilgi && <p className={tamam ? "form-bilgi" : "hata"} role="status">{bilgi}</p>}
-        <p className="kucuk">Deneme sürümü: gerçek bilgi yazmayın.</p>
       </form>
     </>
   );

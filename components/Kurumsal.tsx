@@ -63,7 +63,6 @@ export default function Kurumsal({ uye, onGiris, onYardim }: { uye: User | null;
         <button className="buton">Başvuruyu gönder</button>
       </form>
       {hata && <p className="hata" role="status">{hata}</p>}
-      <p className="kucuk">Deneme sürümü: gerçek bilgi yazmayın.</p>
   </>);
   if (firma.durum !== "onayli") return sayfa(
     <p className="form-bilgi">{firma.durum === "beklemede" ? `${firma.firma} başvurunuz inceleniyor. Onaylanınca toplu sipariş bu sayfada açılır.` : "Başvurunuz onaylanmadı. Bilgi için bize ulaşın."}</p>

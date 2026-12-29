@@ -80,7 +80,7 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
       <p>Sipariş numaranız:</p>
       <p className="siparis-no">{sonuc.no}</p>
       <p>Toplam: <b>{tl(sonuc.toplam)}</b></p>
-      <p className="form-bilgi">Bu bir deneme siparişidir: ödeme alınmadı, teslimat yapılmayacak. Takip için sipariş numarasını not edin.</p>
+      <p className="form-bilgi">Online ödeme henüz açık değil; sizden ödeme alınmadı. Takip için sipariş numarasını not edin.</p>
       <button className="buton sepete" onClick={onTakip}>Siparişimi takip et</button>
       <button className="ince sepete" onClick={onAlisveris}>Alışverişe devam et</button>
     </section>
@@ -154,7 +154,6 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         <h1>{basliklar[adim]}</h1>
       </div>
       <ol className="adimlar">{adimlar.map((a, i) => <li key={a} className={i < adim ? "gecti" : i === adim ? "simdi" : ""}><i>{i < adim ? "✓" : i + 1}</i>{a}</li>)}</ol>
-      <p className="form-bilgi">Deneme sürümü: gerçek isim, telefon ve adres yazmayın. Ödeme alınmaz.</p>
       <form onSubmit={gonder} noValidate>
         <div className="adim-kart" data-adim="0" hidden={adim !== 0}>
         <h2>Kime gidecek?</h2>
@@ -233,17 +232,17 @@ export default function Siparis({ sepetim, uye, onSepet, onAlisveris, onTakip }:
         <div className="adim-kart">
         <h2>Ödeme</h2>
         <div className="odeme-kutulari">
-          <p className="secili">🧾 <b>Deneme siparişi</b><small>Ücret alınmaz</small></p>
+          <p className="secili">🧾 <b>Online ödeme henüz açık değil</b><small>Şu an ücret alınmaz</small></p>
           <p>💳 <b>Kartla ödeme</b><small>Henüz açık değil</small></p>
         </div>
-        <label className="onay"><input type="checkbox" required={adim === 3} /> Bunun deneme siparişi olduğunu biliyorum.</label>
+        <label className="onay"><input type="checkbox" required={adim === 3} /> Online ödemenin henüz açık olmadığını biliyorum.</label>
         {hata && <p className="form-bilgi hata" role="alert">{hata}</p>}
         </div>
         </div>
         {hata && adim < 3 && <p className="form-bilgi hata" role="alert">{hata}</p>}
         {adim < 3
           ? <button key="ileri" type="button" className="buton sepete" onClick={(e) => ileri(e.currentTarget.form)}>Devam et</button>
-          : <button key="gonder" className="buton sepete" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Deneme siparişini ver"}</button>}
+          : <button key="gonder" className="buton sepete" disabled={bekliyor}>{bekliyor ? "Gönderiliyor…" : "Siparişi ver"}</button>}
       </form>
     </section>
   );

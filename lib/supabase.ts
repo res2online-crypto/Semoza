@@ -8,6 +8,13 @@ const ANAHTAR = process.env.NEXT_PUBLIC_SUPABASE_KEY || "sb_publishable_o42zISU6
 let istemci: SupabaseClient | null = null;
 export const sb = () => (istemci ??= createClient(ADRES, ANAHTAR));
 
+export async function acikGirisler(): Promise<("google" | "apple")[]> {
+  try {
+    const d = await (await fetch(`${ADRES}/auth/v1/settings`, { headers: { apikey: ANAHTAR } })).json();
+    return (["google", "apple"] as const).filter((p) => d?.external?.[p] === true);
+  } catch { return []; }
+}
+
 export const onizlemeMi = () => typeof window !== "undefined" && Boolean((window as { __onizleme?: boolean }).__onizleme);
 
 export function hataMesaji(e: { message?: string } | null | undefined): string {
