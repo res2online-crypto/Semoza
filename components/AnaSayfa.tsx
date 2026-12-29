@@ -4,7 +4,7 @@ import type { Urun } from "../lib/veri";
 import { benzerUrunler } from "../lib/urun";
 import { tarihYazisi } from "../lib/teslimat";
 import { yerelOku, yerelYaz } from "../lib/yerel";
-import { yaziTipleri, type Kategori } from "../lib/site";
+import { yaziTipleri, ozelGunler, type Kategori } from "../lib/site";
 import Logo from "./Logo";
 import Asistan from "./Asistan";
 import Kurumsal from "./Kurumsal";
@@ -349,11 +349,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
             ))}
           </details>
-          {[1, 2, 3, 4, 5, 6, 7, 8].some((n) => ayar[`ozelgun${n}_ad`]) && <details>
+          {ozelGunler(ayar).length > 0 && <details>
             <summary>{ayar.ozelgun_baslik || "Özel Günler"}</summary>
-            {[1, 2, 3, 4, 5, 6, 7, 8].filter((n) => ayar[`ozelgun${n}_ad`]).map((n) => (
-              <button key={n} onClick={() => listeAc(ayar[`ozelgun${n}_kategori`] || "tum")}>{ayar[`ozelgun${n}_ad`]}</button>
-            ))}
+            {ozelGunler(ayar).map((g, i) => <button key={i} onClick={() => listeAc(g.kategori || "tum")}>{g.ad}</button>)}
           </details>}
           <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} />
           <p className="alt-imza">© Semoza · Gaziantep</p>

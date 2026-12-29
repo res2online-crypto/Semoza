@@ -1,11 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 import { slugla } from "../lib/urun";
 import { fotografKucult } from "../lib/kucult";
 import { bilgiSayfalari } from "../lib/bilgi";
 import { YAZI_SAYISI } from "./TanitimYazilari";
-import { metinSayfasi, renkler, siteVarsayilan, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
+import { metinSayfasi, renkler, siteVarsayilan, ozelGunler, type OzelGun, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
 
 type Yap = (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void>;
 
@@ -111,10 +111,57 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
     ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
     ["Açılır duyuru penceresi", [["duyuru_baslik", "Duyuru başlığı (boşsa pencere açılmaz)"], ["duyuru_metin", "Duyuru yazısı", "uzun"]]],
     ["İletişim ve destek sayfası", [["iletisim_baslik", "Sayfa başlığı"], ["iletisim_adres", "Adres"], ["iletisim_metin", "Ek yazı, örneğin çalışma saatleri (boşsa görünmez)", "uzun"], ["sirket_telefon", "Telefon numarası (boşsa Ara düğmesi görünmez)"], ["sirket_whatsapp", "WhatsApp numarası (boşsa görünmez)"], ["iletisim_form_baslik", "Mesaj formunun başlığı"]]],
-    ["En alttaki Özel Günler", [["ozelgun_baslik", "Bölüm başlığı"], ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((n): Alan[] => [[`ozelgun${n}_ad`, `${n}. bağlantının yazısı (boşsa görünmez)`], [`ozelgun${n}_kategori`, `${n}. bağlantının açacağı kategori`, "kategori"]])]],
     ["Sosyal medya bağlantıları", [["instagram", "Instagram adresi (https://… boşsa görünmez)"], ["facebook", "Facebook adresi"], ["x_adresi", "X (Twitter) adresi"]]],
   ];
-  return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;
+  return <>
+    {gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}
+    <details className="panel-satir"><summary>En alttaki Özel Günler</summary><OzelGunFormu yap={yap} /></details>
+  </>;
+}
+
+// Sınırsız liste: ekle, sırala, sil. Kaydet'e basınca hepsi birden yazılır.
+function OzelGunFormu({ yap }: { yap: Yap }) {
+  const [veri] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
+  const [kategoriler] = useListe<Kategori>("kategoriler", "sira");
+  const [duzen, setDuzen] = useState<{ baslik: string; liste: (OzelGun & { no: number })[] } | null>(null);
+  const sayac = useRef(0);
+  useEffect(() => {
+    if (!veri) return;
+    const ayar = { ...siteVarsayilan, ...Object.fromEntries(veri.map((x) => [x.anahtar, x.deger])) };
+    setDuzen((d) => d ?? { baslik: ayar.ozelgun_baslik, liste: ozelGunler(ayar).map((g) => ({ ...g, no: ++sayac.current })) });
+  }, [veri]);
+  if (!duzen || !kategoriler) return <p>Yükleniyor…</p>;
+  const { baslik, liste } = duzen;
+  const koy = (l: typeof liste) => setDuzen({ baslik, liste: l });
+  const degis = (no: number, v: Partial<OzelGun>) => koy(liste.map((g) => (g.no === no ? { ...g, ...v } : g)));
+  const yukari = (i: number) => { const l = [...liste]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; koy(l); };
+  function kaydet(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const temiz = liste.map((g) => ({ ad: g.ad.trim(), kategori: g.kategori })).filter((g) => g.ad);
+    yap(sb().from("ayarlar").upsert([{ anahtar: "ozelgun_baslik", deger: baslik.trim() }, { anahtar: "ozelgun_liste", deger: JSON.stringify(temiz) }]));
+  }
+  return (
+    <form onSubmit={kaydet}>
+      <label>Bölüm başlığı<input value={baslik} maxLength={60} onChange={(e) => setDuzen({ baslik: e.target.value, liste })} /></label>
+      {liste.map((g, i) => (
+        <fieldset key={g.no}>
+          <legend>{i + 1}. özel gün</legend>
+          <label>Yazısı<input value={g.ad} maxLength={80} onChange={(e) => degis(g.no, { ad: e.target.value })} /></label>
+          <label>Açacağı kategori
+            <select value={g.kategori} onChange={(e) => degis(g.no, { kategori: e.target.value })}>
+              <option value="tum">Tüm ürünler</option>
+              {g.kategori !== "tum" && !kategoriler.some((k) => k.etiket === g.kategori) && <option value={g.kategori}>{g.kategori}</option>}
+              {kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}
+            </select>
+          </label>
+          {i > 0 && <button type="button" className="ince" onClick={() => yukari(i)}>↑ Yukarı al</button>}
+          <button type="button" className="hata" onClick={() => koy(liste.filter((x) => x.no !== g.no))}>Sil</button>
+        </fieldset>
+      ))}
+      <button type="button" className="ince" onClick={() => koy([...liste, { ad: "", kategori: "tum", no: ++sayac.current }])}>+ Yeni özel gün ekle</button>
+      <button className="buton">Kaydet</button>
+    </form>
+  );
 }
 
 function KategoriFormu({ k, yap, bitti }: { k?: Kategori; yap: Yap; bitti: () => void }) {

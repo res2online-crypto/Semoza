@@ -27,6 +27,7 @@ export const siteVarsayilan: Record<string, string> = {
   "iletisim_metin": "",
   "iletisim_form_baslik": "Bize yazın",
   "ozelgun_baslik": "Özel Günler",
+  "ozelgun_liste": "",
   "ozelgun1_ad": "Sevgi ve yıl dönümü",
   "ozelgun1_kategori": "gul",
   "ozelgun2_ad": "Doğum günü",
@@ -112,4 +113,17 @@ export function sayfaBolumleri(icerik: string): [string, string][] {
     const i = p.indexOf("\n");
     return i < 0 ? ["", p] : [p.slice(0, i).trim(), p.slice(i + 1).trim()];
   });
+}
+
+export type OzelGun = { ad: string; kategori: string };
+
+// Liste panelden sınırsız tutulur. Henüz liste kaydedilmediyse eski numaralı alanlar okunur.
+export function ozelGunler(ayar: Record<string, string>): OzelGun[] {
+  if (ayar.ozelgun_liste) {
+    try {
+      const l: unknown = JSON.parse(ayar.ozelgun_liste);
+      if (Array.isArray(l)) return l.filter((x): x is OzelGun => typeof x?.ad === "string" && x.ad !== "" && typeof x?.kategori === "string");
+    } catch { /* bozuk kayıt yok sayılır */ }
+  }
+  return Array.from({ length: 8 }, (_, i) => ({ ad: ayar[`ozelgun${i + 1}_ad`] ?? "", kategori: ayar[`ozelgun${i + 1}_kategori`] || "tum" })).filter((x) => x.ad);
 }
