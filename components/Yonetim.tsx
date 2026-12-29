@@ -435,7 +435,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
                       {ozelGun && !["teslim_edildi", "iptal"].includes(s.durum) && <button className="yp-dugme" onClick={() => confirm(`${s.no} teslim edildi olarak işaretlensin mi?`) && yap(sb().from("siparisler").update({ durum: "teslim_edildi", sorun: "" }).eq("id", s.id), yukle)}>Teslim edildi</button>}
                       {onayAcik && gruplananDurum(s.durum) === "hazirlaniyor" && o?.durum !== "onaylandi" && (
                         <label className="yp-dugme yp-foto">{o ? "Fotoğrafı değiştir" : "Fotoğraf yükle"}
-                          <input type="file" accept="image/*" onChange={(e) => { const d = e.target.files?.[0]; if (d) hazirlikFotoYukle(s.id, d, yap, yukle); e.target.value = ""; }} />
+                          <input type="file" accept="image/*" onChange={(e) => { const d = e.target.files?.[0]; if (d) hazirlikFotoYukle(s.id, Boolean(s.kullanici_id), d, yap, yukle); e.target.value = ""; }} />
                         </label>
                       )}
                       <a className="yp-dugme bos" href={`/#yazdir-${s.no}`} target="_blank">Fiş yazdır</a>
