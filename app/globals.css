@@ -937,3 +937,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .ku-takvim label{min-width:0;font-size:.85rem}
 .ku-takvim input{width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:44px;border:1px solid var(--cizgi);border-radius:12px;padding:0 10px;background:#fff}
 .ku-takvim button{grid-column:1/-1}
+
+.ku-urun{display:flex!important;flex-direction:row;align-items:center;gap:10px;margin-top:6px;font-weight:700;font-size:.9rem;text-align:left}
+.ku-urun i{flex:0 0 72px;width:72px;height:72px;border-radius:12px;overflow:hidden;background:#f4f7f5;border:1px solid var(--cizgi);display:block}
+.ku-urun i img,.ku-urun i svg{width:100%;height:100%;object-fit:cover;display:block}

@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sb } from "../lib/supabase";
 import { bugun, tarihYazisi } from "../lib/teslimat";
+import Cizim from "./Cicek";
+import type { Kap } from "../lib/veri";
 import { durumAdlari } from "./Takip";
 import { PanelGiris } from "./Yonetim";
 import Kurye from "./Kurye";
@@ -78,7 +80,7 @@ function Okutma({ onAc, onKapat }: { onAc: (token: string) => void; onKapat: () 
   );
 }
 
-type Is = { token: string; no: string; durum: string; alici: string; mahalle: string; ilce: string; tarih: string; saat: string; bana: boolean; lat?: number | null; lng?: number | null };
+type Is = { token: string; no: string; durum: string; alici: string; mahalle: string; ilce: string; tarih: string; saat: string; bana: boolean; lat?: number | null; lng?: number | null; gorsel?: string | null; kap?: Kap; renk?: string; urun?: string; cesit?: number };
 
 // Ayrı kurye adresi: giriş ve günün teslimat listesi.
 export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCikis: () => void }) {
@@ -158,6 +160,10 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
       {x.tarih > bugun() && <b>📅 {tarihYazisi(x.tarih)}</b>}
       <strong>{x.mahalle}, {x.ilce}</strong>
       <span>{x.alici} · {x.no}</span>
+      {x.urun && <span className="ku-urun">
+        <i>{x.gorsel ? <img src={x.gorsel} alt="" /> : x.kap && <Cizim kap={x.kap} renk={x.renk ?? "#c2233b"} />}</i>
+        <span>{x.urun}{(x.cesit ?? 1) > 1 ? ` + ${x.cesit! - 1} ürün daha` : ""}</span>
+      </span>}
     </>
   );
   return (
