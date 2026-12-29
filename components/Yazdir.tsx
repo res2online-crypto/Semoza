@@ -1,4 +1,6 @@
 "use client";
+import { useKatalog } from "../lib/katalog";
+import Cizim from "./Cicek";
 import { useEffect, useState } from "react";
 import KareKod from "./KareKod";
 import { sb } from "../lib/supabase";
@@ -13,6 +15,14 @@ type S = {
 export default function Yazdir({ no }: { no: string }) {
   const [s, setS] = useState<S[] | null>(null);
   const [bilgi, setBilgi] = useState("Yükleniyor…");
+  // Kurye paketleri karıştırmasın diye adresin yanına çiçeğin görseli basılır.
+  const [hazir, setHazir] = useState<Record<string, string>>({});
+  const { urunler } = useKatalog();
+  useEffect(() => {
+    if (!s) return;
+    sb().from("onaylar").select("siparis_id,foto,durum").in("siparis_id", s.map((x) => (x as S & { id: string }).id))
+      .then(({ data }) => setHazir(Object.fromEntries((data ?? []).filter((o) => o.durum !== "reddedildi").map((o) => [o.siparis_id, o.foto]))));
+  }, [s]);
   useEffect(() => {
     // Oturum hazır olduktan sonra okunur.
     sb().auth.getSession().then(() => sb().from("siparisler").select("*, kalemler:siparis_kalemleri(*)").in("no", no.split("_")))
@@ -44,6 +54,12 @@ export default function Yazdir({ no }: { no: string }) {
                   <p>{s.acik_adres}</p>
                   <p><b>{s.mahalle}, {s.ilce} / Gaziantep</b></p>
                   <div className="adres-alt">
+                    {(() => {
+                      // Tek ürünlü siparişte hazırlanan buketin fotoğrafı, yoksa ürün görseli.
+                      const u = urunler.find((x) => x.kod === (k as typeof k & { urun_kodu: string }).urun_kodu);
+                      const foto = (s.kalemler.length === 1 && hazir[(s as typeof s & { id: string }).id]) || u?.fotograflar[0];
+                      return foto ? <img className="adres-gorsel" src={foto} alt={k.ad} /> : u ? <span className="adres-gorsel"><Cizim kap={u.kap} renk={u.renk} /></span> : null;
+                    })()}
                     <p>{tarihYazisi(k.tarih)}, {k.saat_yazi}<br />{k.ad}<br />{s.no}</p>
                     <KareKod metin={s.no} />
                   </div>

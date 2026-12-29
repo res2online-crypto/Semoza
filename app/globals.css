@@ -198,6 +198,8 @@ button.hata{min-height:44px;text-decoration:underline}
 .adres-ad{font-size:16pt;font-weight:700}
 .adres-tel{font-size:14pt}
 .adres-alt{margin-top:4mm;font-size:10pt;color:#555}
+.adres-gorsel{flex:0 0 30mm;width:30mm;height:30mm;object-fit:cover;border:1px solid #ccc;border-radius:2mm;overflow:hidden;display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.adres-gorsel svg{width:100%;height:100%}
 @media print{@page{size:A4 portrait;margin:0}body{padding:0;background:#fff}.yazdirma-yok{display:none}.yazdir{padding:0;overflow:visible}.a4{margin:0;box-shadow:none;break-after:page}.a4:last-child{break-after:auto}}
 .saat-satiri{display:flex;gap:6px;align-items:center;margin-top:8px}
 .hesap .saat-satiri{display:flex}
