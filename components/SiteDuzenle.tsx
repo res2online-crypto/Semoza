@@ -53,7 +53,19 @@ export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: s
 }
 
 // Ayar anahtarları: [anahtar, başlık, tür]
-type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori" | "renk" | "yazi")?];
+type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori" | "renk" | "yazi" | "renksec")?];
+
+// Boş bırakılırsa hazır renk kullanılır.
+function RenkSec({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
+  const [renk, setRenk] = useState(ilk);
+  return (
+    <div className="sd-renk">
+      <label>{baslik}<input type="color" value={renk || "#ffffff"} onChange={(e) => setRenk(e.target.value)} /></label>
+      {renk ? <button type="button" className="ince" onClick={() => setRenk("")}>Hazır renge dön</button> : <small>Hazır renk kullanılıyor. Değiştirmek için kutuya dokunun.</small>}
+      <input type="hidden" name={ad} value={renk} />
+    </div>
+  );
+}
 
 function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   const [veri, yukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
@@ -67,7 +79,7 @@ function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   }
   return (
     <form onSubmit={kaydet}>
-      {alanlar.map(([a, baslik, tur = "metin"]) => tur === "gorsel" ? <Gorsel key={a} ad={a} baslik={baslik} ilk={deger(a)} /> : (
+      {alanlar.map(([a, baslik, tur = "metin"]) => tur === "renksec" ? <RenkSec key={a} ad={a} baslik={baslik} ilk={deger(a)} /> : tur === "gorsel" ? <Gorsel key={a} ad={a} baslik={baslik} ilk={deger(a)} /> : (
         <label key={a}>{baslik}
           {tur === "sayfa" ? <textarea name={a} rows={10} maxLength={4000} defaultValue={deger(a)} />
             : tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
@@ -102,12 +114,13 @@ export function KurumsalSayfasi({ yap }: { yap: Yap }) {
 }
 
 export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
-  const hazir = (k: string): Alan[] => [[`${k}_hazir`, "Hazır tasarım, telefon için (1200 × 900). Yüklenirse olduğu gibi gösterilir", "gorsel"], [`${k}_hazir_genis`, "Hazır tasarım, bilgisayar için (1600 × 600)", "gorsel"]];
-  const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"], ...hazir(`kart${n}`)];
+  const renkler4 = (k: string): Alan[] => [[`${k}_zemin_renk`, "Arka plan rengi", "renksec"], [`${k}_yazi_renk`, "Yazı rengi", "renksec"], [`${k}_dugme_renk`, "Düğme ve çerçeve rengi", "renksec"], [`${k}_dugme_yazi`, "Düğme yazı rengi", "renksec"]];
+  const hazir = (k: string, telefon = "1200 × 600", genis = "1200 × 600"): Alan[] => [[`${k}_hazir`, `Hazır tasarım, telefon için (${telefon}). Yüklenirse olduğu gibi gösterilir`, "gorsel"], [`${k}_hazir_genis`, `Hazır tasarım, bilgisayar için (${genis}). Boş kalırsa telefon görseli görünür`, "gorsel"]];
+  const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"], ...renkler4(`kart${n}`), ...hazir(`kart${n}`)];
   const gruplar: [string, Alan[]][] = [
-    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...hazir("afis")]],
+    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 900", "1600 × 600")]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
-    ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"], ...hazir("dogum")]],
+    ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"], ...renkler4("dogum"), ...hazir("dogum")]],
     ...Array.from({ length: YAZI_SAYISI }, (_, i): [string, Alan[]] => [`Tanıtım yazısı ${i + 1}`, [[`yazi${i + 1}_baslik`, "Başlık (ikisi de boşsa görünmez)"], [`yazi${i + 1}_metin`, "Yazı. Madde için satırın başına tire ve boşluk koyun: - Gül: açıklama", "sayfa"]]]),
     ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
     ["Açılır duyuru penceresi", [["duyuru_baslik", "Duyuru başlığı (boşsa pencere açılmaz)"], ["duyuru_metin", "Duyuru yazısı", "uzun"]]],

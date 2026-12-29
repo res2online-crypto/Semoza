@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Kap } from "../lib/veri";
 
 const zeminler = ["pembe", "yesil", "seftali", "lila"];
@@ -23,12 +23,15 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
         </picture>
       </button>
     );
+    // Panelden seçilen renkler; boş olanlarda hazır renk kalır.
+    const [zr, yr, dr, dy] = ["zemin_renk", "yazi_renk", "dugme_renk", "dugme_yazi"].map((x) => ayar[`${anahtar}_${x}`] || undefined);
+    const dugme: CSSProperties = { background: dr, borderColor: dr, color: dy };
     return baslik ? (
-    <button key={anahtar} className={`vitrin-afis ${zemin}`} onClick={() => listeAc(hedef)}>
+    <button key={anahtar} className={`vitrin-afis ${zemin}`} style={{ background: zr, color: yr, ...(dr ? { "--halka": dr } : {}) } as CSSProperties} onClick={() => listeAc(hedef)}>
       <span className="yazi">
-        {ust && <small>{ust}</small>}
+        {ust && <small style={dugme}>{ust}</small>}
         <strong>{baslik}</strong>
-        <em>{alt}</em>
+        <em style={dugme}>{alt}</em>
       </span>
       <span className={foto ? "resim foto" : "resim"}>{gorsel(foto, kap, renk)}</span>
     </button>
