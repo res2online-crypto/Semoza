@@ -323,19 +323,6 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <MusteriYorumlari urunAdi={(kod) => urunler.find((u) => u.kod === kod)?.ad} onUrun={(kod) => { const u = urunler.find((x) => x.kod === kod); if (u) ac({ tur: "urun", slug: u.slug }); }} />
 
             <div className="kap">
-              <section className="kutu-bilgi">
-                <h2>Kampanyalardan haberdar olun</h2>
-                <form className="satir-form" onSubmit={abone}>
-                  <input name="eposta" type="email" placeholder="E-posta adresiniz" aria-label="E-posta adresiniz" required />
-                  <button className="buton">Abone ol</button>
-                </form>
-                <p className="kucuk">Abone olarak kampanya e-postası almayı kabul edersiniz. Deneme döneminde gerçek adres yazmayın.</p>
-              </section>
-              <section className="kutu-bilgi">
-                <h2>{ayar.kurumsal_kutu_baslik}</h2>
-                {ayar.kurumsal_kutu_metin && <p>{ayar.kurumsal_kutu_metin}</p>}
-                <button className="buton sepete" onClick={() => ac({ tur: "kurumsal" })}>{ayar.kurumsal_dugme || "Kurumsal giriş / başvuru"}</button>
-              </section>
               <OneriGorselleri deger={ayar.oneri_liste} baslik={ayar.oneri_baslik} urun={(kod) => {
                 const u = uygunlar.find((x) => x.kod === kod);
                 return u && { kod, ad: u.ad, fiyat: `${(u.indirimli ?? u.fiyat).toLocaleString("tr-TR")} TL`, gorsel: gorsel(u.fotograflar[0] ?? "", u.kap, u.renk), ac: () => ac({ tur: "urun", slug: u.slug }) };
@@ -346,6 +333,16 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               </section>}
             </div>
             <TanitimYazilari ayar={ayar} />
+            <div className="kap">
+              <section className="kutu-bilgi">
+                <h2>Kampanyalardan haberdar olun</h2>
+                <form className="satir-form" onSubmit={abone}>
+                  <input name="eposta" type="email" placeholder="E-posta adresiniz" aria-label="E-posta adresiniz" required />
+                  <button className="buton">Abone ol</button>
+                </form>
+                <p className="kucuk">Abone olarak kampanya e-postası almayı kabul edersiniz. Deneme döneminde gerçek adres yazmayın.</p>
+              </section>
+            </div>
           </>
         )}
       </main>

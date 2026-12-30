@@ -118,7 +118,6 @@ export function Gorunum({ yap }: { yap: Yap }) {
 export function KurumsalSayfasi({ yap }: { yap: Yap }) {
   const kart = (n: number): Alan[] => [[`kurumsal_kart${n}_baslik`, "Kart başlığı (boşsa kart görünmez)"], [`kurumsal_kart${n}_metin`, "Kart yazısı", "uzun"]];
   const gruplar: [string, Alan[]][] = [
-    ["Ana sayfadaki kurumsal kutusu", [["kurumsal_kutu_baslik", "Başlık"], ["kurumsal_kutu_metin", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_dugme", "Düğme yazısı"]]],
     ["Sayfa başlığı ve üst bölüm", [["kurumsal_baslik", "Sayfa başlığı"], ["kurumsal_alt", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_afis_baslik", "Görselli bölüm başlığı"], ["kurumsal_afis_metin", "Görselli bölüm yazısı", "uzun"]]],
     ["Hizmet kartı 1", kart(1)], ["Hizmet kartı 2", kart(2)], ["Hizmet kartı 3", kart(3)],
   ];
