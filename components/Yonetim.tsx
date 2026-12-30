@@ -718,12 +718,14 @@ function Kuryeler({ yap }: { yap: Yap }) {
 
 // Sol menü: [grup başlığı, [anahtar, başlık, sipariş süzgeci][]]
 const menu: [string, [string, string, string?][]][] = [
-  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Hazirlama", "Hazırlama listesi"], ["Talepler", "Müşteri talepleri"], ["KuryeDurum", "Kurye durumu"], ["Kuryeler", "Kuryeler"]]],
-  ["Ürün & Kampanya", [["Ürünler", "Ürünler"], ["TopluUrun", "Toplu ürün işlemleri"], ["Malzemeler", "Malzeme ve reçete"], ["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
+  ["Siparişler", [["Siparişler", "Siparişler", ""], ["Siparişler", "Teslim edilenler", "teslim_edildi"], ["Siparişler", "Teslim edilemeyenler", "teslim_edilemedi"], ["Siparişler", "İptal edilenler", "iptal"], ["Hazirlama", "Hazırlama listesi"], ["Talepler", "Müşteri talepleri"], ["KuryeDurum", "Kurye durumu"]]],
+  ["Sipariş Ayarları", [["Teslimat", "Teslimat ayarları"], ["Kuryeler", "Kuryeler"]]],
+  ["Ürün Ayarları", [["Ürünler", "Ürünler"], ["TopluUrun", "Toplu ürün işlemleri"], ["Kategoriler", "Kategoriler"], ["Malzemeler", "Malzeme ve reçete"]]],
+  ["Kampanya ve Reklam", [["Kampanyalar", "Kampanyalar"], ["Reklam", "Reklam takibi"]]],
   ["Müşteriler", [["Müşteriler", "Müşteriler"], ["Yorumlar", "Yorumlar"], ["Kurumsal", "Kurumsal hesaplar"], ["Gruplar", "Müşteri grupları"]]],
   ["Raporlar", [["Özet", "Özet"], ["Yogunluk", "Sipariş yoğunluğu"], ...raporMenusu, ["Giderler", "Gelir ve gider"], ["KampanyaRapor", "Kampanya ve teslimat puanı"]]],
-  ["Site Düzenleme", [["Gorunum", "Logo, renk ve yazı"], ["Acilis", "Açılış animasyonu"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Blog", "Blog yazıları"], ["Rehberler", "İçerik ve Rehberler"], ["Kategoriler", "Kategoriler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
-  ["Site Yönetimi", [["Bildirimler", "Bildirimler"], ["Teslimat", "Teslimat ayarları"], ["Ayarlar", "Genel ayarlar"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Hatalar", "Hata kayıtları"], ["Yedek", "Yedek indir"], ["Sifirla", "Deneme verilerini sıfırla"]]],
+  ["Site Ayarları", [["Gorunum", "Logo, renk ve yazı"], ["AnaSayfaYazilari", "Ana sayfa yazıları"], ["Acilis", "Açılış animasyonu"], ["KurumsalSayfasi", "Kurumsal sayfası"], ["Blog", "Blog yazıları"], ["Rehberler", "İçerik ve Rehberler"], ["Sayfalar", "Sayfalar (iade, KVKK…)"]]],
+  ["Yönetim Paneli Ayarları", [["Ayarlar", "Genel ayarlar"], ["Bildirimler", "Bildirimler"], ["Personel", "Personel ve yetkiler"], ["Kayitlar", "İşlem kayıtları"], ["Hatalar", "Hata kayıtları"], ["Yedek", "Yedek indir"], ["Sifirla", "Deneme verilerini sıfırla"]]],
 ];
 
 // Personelin görebileceği bölümler; işletme sahibi ("sahip") hepsini görür.
@@ -829,7 +831,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
         <div className="yp-logo"><span><Logo simge={false} /></span><small>Yönetim</small></div>
         <button className="yp-kapat" aria-label="Menüyü kapat" onClick={() => setMenuAcik(false)}>✕</button>
         {menu.map(([grup, tum]): [string, [string, string, string?][]] => [grup, tum.filter(([h]) => gorebilir(yetki, h))]).filter(([, o]) => o.length).map(([grup, ogeler]) => (
-          <details key={grup} open>
+          <details key={grup} open={grup === "Siparişler" || ogeler.some(([h]) => h === sekme)}>
             <summary>{grup}</summary>
             {ogeler.map(([hedef, ad, suzgec]) => (
               <button key={ad} aria-current={sekme === hedef && (suzgec === undefined || suzgec === filtre) ? "page" : undefined}
