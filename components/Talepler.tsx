@@ -52,7 +52,7 @@ export function Taleplerim({ uyeId }: { uyeId: string }) {
       <div className="panel-satir" key={t.id}>
         <p><b>{talepTurleri[t.tur]}</b> · {durumlar[t.durum]}<br /><small>{new Date(t.olusturma).toLocaleDateString("tr-TR")}{t.siparis_no && ` · ${t.siparis_no}`}</small></p>
         <p className="satirli">{t.mesaj}</p>
-        {t.cevap && <p className="form-bilgi satirli"><b>Semoza:</b> {t.cevap}</p>}
+        {t.cevap && <p className="form-bilgi satirli"><b>Dizayn Çiçek:</b> {t.cevap}</p>}
       </div>
     ))}
   </>);
@@ -106,7 +106,7 @@ export function TalepPaneli() {
         <form key={t.durum + t.cevap} onSubmit={(e) => kaydet(e, t.id)}>
           <label>Cevabınız<textarea name="cevap" rows={2} maxLength={1000} defaultValue={t.cevap} /></label>
           <label>Durum<select name="durum" defaultValue={t.durum}>{Object.entries(durumlar).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <p className="dugmeler"><button className="ince">Kaydet</button>{t.cevap && <a className="ince" href={wa(t.telefon, `Semoza: ${t.cevap}`)} target="_blank" rel="noreferrer">Cevabı WhatsApp'tan gönder</a>}</p>
+          <p className="dugmeler"><button className="ince">Kaydet</button>{t.cevap && <a className="ince" href={wa(t.telefon, `Dizayn Çiçek: ${t.cevap}`)} target="_blank" rel="noreferrer">Cevabı WhatsApp'tan gönder</a>}</p>
         </form>
       </div>
     ))}

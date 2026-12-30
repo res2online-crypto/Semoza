@@ -97,19 +97,19 @@ export default function Asistan({ yuksek, onUrun, onTakip, onListe, onSayfa }: {
   }
 
   if (!acik) return (
-    <button className={yuksek ? "asistan-ac yuksek" : "asistan-ac"} onClick={() => setAcik(true)} aria-label="Semoza Asistan'ı aç"><span aria-hidden="true">💬</span></button>
+    <button className={yuksek ? "asistan-ac yuksek" : "asistan-ac"} onClick={() => setAcik(true)} aria-label="Dizayn Çiçek Asistan'ı aç"><span aria-hidden="true">💬</span></button>
   );
 
   return (
-    <div className="asistan" role="dialog" aria-modal="true" aria-label="Semoza Asistan">
+    <div className="asistan" role="dialog" aria-modal="true" aria-label="Dizayn Çiçek Asistan">
       <header>
         <span className="asistan-simge" aria-hidden="true">🌸</span>
-        <div><b>Semoza Asistan</b><small>Çevrimiçi · otomatik yardım</small></div>
+        <div><b>Dizayn Çiçek Asistan</b><small>Çevrimiçi · otomatik yardım</small></div>
         <button onClick={bastan} aria-label="Baştan başla">↻</button>
         <button onClick={kapat} aria-label="Kapat">✕</button>
       </header>
       <div className="asistan-govde" aria-live="polite">
-        <p className="balon">Merhaba, ben Semoza Asistan 🌸<br />Size nasıl yardımcı olabilirim?</p>
+        <p className="balon">Merhaba, ben Dizayn Çiçek Asistan 🌸<br />Size nasıl yardımcı olabilirim?</p>
         {mesajlar.map((m, i) => (
           <div key={i} className={m.ben ? "satir ben" : "satir"}>
             <p className="balon">{m.metin}</p>

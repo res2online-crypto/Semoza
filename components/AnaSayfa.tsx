@@ -64,13 +64,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const [hesapMod, setHesapMod] = useState<Mod>("giris");
   const [kuryeSitesi, setKuryeSitesi] = useState(false);
   useEffect(() => { if (panel || kuryeSitesi) document.documentElement.classList.remove("ozel-adres"); }, [panel, kuryeSitesi]);
-  useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Semoza Kurye"), 400); } }, []);
+  useEffect(() => { if (kuryeAdresiMi()) { setKuryeSitesi(true); setTimeout(() => (document.title = "Dizayn Çiçek Kurye"), 400); } }, []);
   useEffect(() => {
     if (!panelAdresiMi()) return;
     setPanel(true);
     // Panel telefonda da bilgisayar görünümünde açılır (iki parmakla yakınlaştırılır).
     setTimeout(() => {
-      document.title = "Semoza Yönetim";
+      document.title = "Dizayn Çiçek Yönetim";
       // Telefona kurulan panel uygulamasında telefon düzeni kullanılır; tarayıcıda bilgisayar görünümü sürer.
       const kurulu = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
       if (!kurulu) document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=1180, viewport-fit=cover");
@@ -377,9 +377,9 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               {ayar.sirket_telefon && <a href={`tel:${ayar.sirket_telefon}`}>📞 Bizi arayın</a>}
               {ayar.sirket_whatsapp && <a href={`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
             </div>
-            <p className="alt-kvkk">Semoza olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
+            <p className="alt-kvkk">Dizayn Çiçek olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki aydınlatma metnine <button onClick={() => ac({ tur: "bilgi", sayfa: "gizlilik" })}>buradan</button> ulaşabilirsiniz.</p>
           </div>
-          <p className="alt-imza">© Semoza · Gaziantep</p>
+          <p className="alt-imza">© Dizayn Çiçek · Gaziantep</p>
         </div>
       </footer>
 

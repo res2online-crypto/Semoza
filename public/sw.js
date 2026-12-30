@@ -24,7 +24,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let v = {};
   try { v = e.data.json(); } catch { /* boş bildirim */ }
-  e.waitUntil(self.registration.showNotification(v.baslik || "Semoza", { body: v.govde || "", icon: "/magaza-192.png", data: { url: v.url || "/" } }));
+  e.waitUntil(self.registration.showNotification(v.baslik || "Dizayn Çiçek", { body: v.govde || "", icon: "/magaza-192.png", data: { url: v.url || "/" } }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

@@ -21,7 +21,7 @@ export default function UygulamaKur() {
   const kapat = () => { yerelYaz("semoza-kurma-kapali", true); setTur(""); };
   return (
     <div className="kap"><div className="sepet-hatirlatma uygulama-kur">
-      <span><b>Semoza uygulamasını ekleyin.</b>{" "}
+      <span><b>Dizayn Çiçek uygulamasını ekleyin.</b>{" "}
         {kurulum ? <button className="ince" onClick={() => { kurulum.prompt(); kapat(); }}>Ana ekrana ekle</button>
           : tur === "ios" ? "Safari’de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokunun."
           : "Tarayıcı menüsünden “Ana ekrana ekle”yi seçin."}

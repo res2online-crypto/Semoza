@@ -13,7 +13,7 @@ export const generateStaticParams = () => sluglar.map((slug) => ({ slug }));
 
 export async function generateMetadata({ params }: Ozellik): Promise<Metadata> {
   const ad = kategoriAdi((await params).slug, yedekKategoriler);
-  return { title: `${ad} | Semoza Gaziantep`, description: `${ad}: Gaziantep içi aynı gün çiçek teslimatı.` };
+  return { title: `${ad} | Dizayn Çiçek Gaziantep`, description: `${ad}: Gaziantep içi aynı gün çiçek teslimatı.` };
 }
 
 export default async function Sayfa({ params }: Ozellik) {

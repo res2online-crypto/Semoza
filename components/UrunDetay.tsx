@@ -62,7 +62,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
   // Sekme başlığı ve arama motoru açıklaması (yönetim panelinden değiştirilebilir)
   useEffect(() => {
     const eski = document.title, meta = document.querySelector('meta[name="description"]'), eskiAciklama = meta?.getAttribute("content");
-    document.title = urun.seo_baslik || `${urun.ad} | Semoza Gaziantep`;
+    document.title = urun.seo_baslik || `${urun.ad} | Dizayn Çiçek Gaziantep`;
     meta?.setAttribute("content", urun.seo_aciklama || `${urun.ad}. Gaziantep içi aynı gün teslimat.`);
     return () => { document.title = eski; if (eskiAciklama) meta?.setAttribute("content", eskiAciklama); };
   }, [urun.ad, urun.seo_baslik, urun.seo_aciklama]);

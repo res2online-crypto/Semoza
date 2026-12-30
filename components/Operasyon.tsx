@@ -189,7 +189,7 @@ export function Yedek() {
     if (error) return setMesaj(hata(error));
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
     const a = document.createElement("a");
-    a.href = url; a.download = `semoza-yedek-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    a.href = url; a.download = `dizayn-cicek-yedek-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     setMesaj("Yedek indirildi. Dosyayı güvenli bir yerde saklayın.");
   }

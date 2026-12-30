@@ -27,7 +27,7 @@ async function urunSayfasi(istek, env, slug) {
     const r = await fetch(`${VERI}?slug=eq.${slug}&aktif=is.true&select=ad,seo_baslik,seo_aciklama`, { headers: { apikey: ANAHTAR }, signal: AbortSignal.timeout(1500), cf: { cacheTtl: 60 } });
     const u = r.ok ? (await r.json())[0] : null;
     if (!u) return sayfa;
-    const baslik = u.seo_baslik || `${u.ad} | Semoza Gaziantep`;
+    const baslik = u.seo_baslik || `${u.ad} | Dizayn Çiçek Gaziantep`;
     const aciklama = u.seo_aciklama || `${u.ad}. Gaziantep içi aynı gün teslimat.`;
     return new HTMLRewriter()
       .on("title", { element: (e) => void e.setInnerContent(baslik) })

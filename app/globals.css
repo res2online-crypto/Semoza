@@ -437,9 +437,9 @@ body>main.kap.hesap{padding-top:14px}
 html.ozel-adres body { visibility: hidden; }
 html.ozel-adres::after { content: "Yükleniyor…"; position: fixed; inset: 0; display: grid; place-items: center; }
 
-/* Ürün görseli yüklenene kadar arkada yarı saydam "semoza" görünür. */
+/* Ürün görseli yüklenene kadar arkada yarı saydam "Dizayn Çiçek" görünür. */
 .kart-gorsel,.buyuk-foto,.sepet-satir>img{
-  background:#f6f8f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Ctext x='50' y='18' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%2313854b' fill-opacity='.14'%3Esemoza%3C/text%3E%3C/svg%3E") center/62% auto no-repeat;
+  background:#f6f8f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24'%3E%3Ctext x='50' y='18' text-anchor='middle' font-family='Georgia,serif' font-size='14' font-weight='700' fill='%2313854b' fill-opacity='.14'%3EDizayn %C3%87i%C3%A7ek%3C/text%3E%3C/svg%3E") center/62% auto no-repeat;
 }
 
 /* Sayfa geçişinde kısa, yumuşak belirme (yalnızca saydamlık: alttaki sabit düğmeler yerinden oynamaz). */
@@ -773,7 +773,7 @@ footer.alt-bilgi details button{display:block;width:100%;min-height:46px;padding
 footer.alt-bilgi details button:last-child{margin-bottom:10px}
 .alt-imza{margin-top:20px;font-size:.85rem;color:var(--soluk)}
 @media(min-width:760px){footer.alt-bilgi .kap{max-width:640px}}
-/* Semoza Asistan */
+/* Dizayn Çiçek Asistan */
 .asistan-ac{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:56px;height:56px;border-radius:50%;background:var(--yesil);color:#fff;font-size:1.5rem;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.22);display:grid;place-items:center}
 .asistan-ac.yuksek{bottom:calc(112px + env(safe-area-inset-bottom))}
 .asistan{position:fixed;inset:0;height:100dvh;z-index:50;display:flex;flex-direction:column;background:#f4f5f5}

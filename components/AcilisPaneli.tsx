@@ -60,7 +60,7 @@ export default function AcilisPaneli() {
         <button className="buton">Kaydet</button>
       </form>
       <h3>Kendi animasyonunuz</h3>
-      <p>{a.dosya ? <>Şu an sizin yüklediğiniz {a.video ? "video" : "görsel"} gösteriliyor.</> : "Şu an hazır Semoza animasyonu gösteriliyor."}</p>
+      <p>{a.dosya ? <>Şu an sizin yüklediğiniz {a.video ? "video" : "görsel"} gösteriliyor.</> : "Şu an hazır Dizayn Çiçek animasyonu gösteriliyor."}</p>
       <small className="olcu">Ölçü: 1080 × 1920 piksel (telefon ekranı gibi dik). Yazı ve logo ortada olsun.</small>
       <label>Video veya görsel yükle<input type="file" accept="video/mp4,video/quicktime,image/webp,image/png,image/jpeg" disabled={mesgul} onChange={(e) => { dosyaYukle(e.target.files?.[0]); e.target.value = ""; }} /></label>
       <p className="dugmeler">

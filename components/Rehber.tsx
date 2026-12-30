@@ -12,7 +12,7 @@ function Kapak({ y }: { y: Yazi }) {
 
 const bolumler = {
   rehber: { baslik: "İçerik ve Rehberler", alt: "Çiçek bakımı, anlamları ve kartınıza yazabileceğiniz güzel sözler.", hepsi: "Tüm rehberler", diger: "Diğer rehberler" },
-  blog: { baslik: "Blog", alt: "Semoza’dan haberler ve çiçek göndermeye dair öneriler.", hepsi: "Tüm blog yazıları", diger: "Diğer blog yazıları" },
+  blog: { baslik: "Blog", alt: "Dizayn Çiçek’ten haberler ve çiçek göndermeye dair öneriler.", hepsi: "Tüm blog yazıları", diger: "Diğer blog yazıları" },
 };
 
 export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKategori, ayar, onAna }: { ayar: Record<string, string>; onAna: () => void; yazi?: string; bolum?: "rehber" | "blog"; onYazi: (slug: string) => void; onBolum: (b: "rehber" | "blog") => void; onKategori: (etiket: string) => void }) {
@@ -51,8 +51,8 @@ export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKate
         </nav>
         <div className="kap blog-giris">
           <p className="blog-yol"><button onClick={onAna}>Ana Sayfa</button> › <span>Blog</span></p>
-          <h1>{ayar.blog_baslik || "Semoza Blog"}</h1>
-          <p>{ayar.blog_metin || "Çiçek siparişi ve bakımıyla ilgili hazırladığımız yazıları Semoza Blog’da okuyabilirsiniz."}</p>
+          <h1>{ayar.blog_baslik || "Dizayn Çiçek Blog"}</h1>
+          <p>{ayar.blog_metin || "Çiçek siparişi ve bakımıyla ilgili hazırladığımız yazıları Dizayn Çiçek Blog’da okuyabilirsiniz."}</p>
         </div>
         <div className="kap">
           <div className="rehber-izgara">{liste.filter((y) => !konu || y.konu === konu).map(kart)}</div>

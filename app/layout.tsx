@@ -7,7 +7,7 @@ import "./acilis.css";
 import Acilis from "../components/Acilis";
 
 export const metadata: Metadata = {
-  title: "Semoza | Gaziantep Çiçek Siparişi ve Aynı Gün Teslimat",
+  title: "Dizayn Çiçek | Gaziantep Çiçek Siparişi ve Aynı Gün Teslimat",
   description: "Gaziantep içi aynı gün çiçek teslimatı. Gül buketi, orkide, vazoda ve kutuda çiçekler.",
   robots: { index: false }, // Yayına alınana kadar Google'a kapalı
 };
@@ -18,7 +18,7 @@ const gizle = `if(/^(semoza-)?(yonetim|kurye)\\./.test(location.hostname))docume
 
 // Üç adres de telefona "Ana Ekrana Ekle" ile uygulama gibi kurulabilir; her birinin adı ve simgesi ayrıdır.
 const uygulama = `(function(){var h=location.hostname;
-var u=/^(semoza-)?kurye\\./.test(h)?["kurye","Semoza Kurye","/kurye-sw.js","semoza-kurye-1"]:/^(semoza-)?yonetim\\./.test(h)?["panel","Semoza Panel","/sw.js","semoza-1"]:["magaza","Semoza","/sw.js","semoza-1"];
+var u=/^(semoza-)?kurye\\./.test(h)?["kurye","Dizayn Çiçek Kurye","/kurye-sw.js","semoza-kurye-1"]:/^(semoza-)?yonetim\\./.test(h)?["panel","Dizayn Çiçek Panel","/sw.js","semoza-1"]:["magaza","Dizayn Çiçek","/sw.js","semoza-1"];
 var ekle=function(t,o){var e=document.createElement(t);for(var k in o)e.setAttribute(k,o[k]);document.head.appendChild(e)};
 ekle("link",{rel:"icon",type:"image/png",href:"/amblem.png"});ekle("link",{rel:"manifest",href:"/"+u[0]+".webmanifest"});ekle("link",{rel:"apple-touch-icon",href:"/"+u[0]+"-180.png"});
 ekle("meta",{name:"apple-mobile-web-app-capable",content:"yes"});ekle("meta",{name:"apple-mobile-web-app-title",content:u[1]});ekle("meta",{name:"theme-color",content:"#13854b"});

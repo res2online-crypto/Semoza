@@ -28,7 +28,7 @@ export const urunler: Urun[] = [
   u("SMZ-0008", "kutuda-kirmizi-guller", "Kutuda Kırmızı Güller", "Gül", 1590, "kutu", "#b81f36", "kutu kampanya", { indirimli: 1390 }),
   u("SMZ-0009", "kutuda-pastel-cicekler", "Kutuda Pastel Çiçekler", "Karışık", 1290, "kutu", "#f2a9b8", "kutu yeni"),
   u("SMZ-0010", "beton-saksida-aranjman", "Beton Saksıda Aranjman", "Karışık", 1450, "beton", "#e8643c", "tasarim coksatan"),
-  u("SMZ-0011", "semoza-imza-aranjmani", "Semoza İmza Aranjmanı", "Karışık", 1950, "beton", "#d98cb3", "tasarim yeni"),
+  u("SMZ-0011", "dizayn-cicek-imza-aranjmani", "Dizayn Çiçek İmza Aranjmanı", "Karışık", 1950, "beton", "#d98cb3", "tasarim yeni"),
   u("SMZ-0012", "kis-mevsimi-buketi", "Kış Mevsimi Buketi", "Karışık", 990, "buket", "#a8283f", "mevsim kampanya", { ...h, indirimli: 890 }),
   u("SMZ-0013", "kisiye-ozel-seramik-saksi", "Kişiye Özel Beyaz Seramik Saksı", "Karışık", 1350, "seramik", "#e8799a", "tasarim yeni", { tip: "kisisel" }),
   u("SMZ-0014", "acilis-celengi", "Açılış Çelengi", "Karışık", 2500, "celenk", "#c2233b", "celenk", { tip: "celenk" }),

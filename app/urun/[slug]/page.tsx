@@ -11,7 +11,7 @@ export const generateStaticParams = () => urunler.map((u) => ({ slug: u.slug }))
 
 export async function generateMetadata({ params }: Ozellik): Promise<Metadata> {
   const u = bul((await params).slug);
-  return u ? { title: `${u.ad} | Semoza Gaziantep`, description: `${u.ad} (${u.kod}). Gaziantep içi aynı gün teslimat.` } : {};
+  return u ? { title: `${u.ad} | Dizayn Çiçek Gaziantep`, description: `${u.ad} (${u.kod}). Gaziantep içi aynı gün teslimat.` } : {};
 }
 
 export default async function Sayfa({ params }: Ozellik) {

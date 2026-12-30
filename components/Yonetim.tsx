@@ -149,7 +149,7 @@ function Asama({ siparis: s, onayAcik, ozelGun, yap, yukle }: { siparis: Satir; 
   if (s.durum === "kuryede") return <button className="buton sepete" onClick={() => confirm("Teslim fotoğrafını kurye kendi sayfasından çeker. Buradan işaretlerseniz FOTOĞRAF KAYDEDİLMEZ. Devam edilsin mi?") && ilerle("teslim_edildi")}>Fotoğrafsız teslim edildi</button>;
   if (s.durum !== "hazirlaniyor" && s.durum !== "hazir") return null;
   if (!onayAcik) return <button className="buton sepete" onClick={() => ilerle("kuryede")}>Arabaya verildi</button>;
-  const mesaj = o && `Semoza: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${magazaKoku()}/#onay-${o.token}`;
+  const mesaj = o && `Dizayn Çiçek: ${s.no} numaralı siparişiniz hazır. 15 dakika içinde fotoğrafı onaylayın veya reddedin: ${magazaKoku()}/#onay-${o.token}`;
   return (
     <div className="onay-kutu">
       {o && <a href={o.foto} target="_blank" rel="noreferrer"><img src={o.foto} alt="Hazırlanan ürün" /></a>}
@@ -208,7 +208,7 @@ function excelIndir(liste: Satir[]) {
     ...liste.map((s) => [s.no, durumAdlari[s.durum], s.kalemler[0]?.tarih, s.kalemler[0]?.saat_yazi, s.kalemler.map((k: Satir) => `${k.ad} x${k.adet}`).join(", "), s.toplam, s.alici_adi, s.alici_telefon, `${s.acik_adres}, ${s.mahalle}, ${s.ilce}`, s.gonderen_adi, s.gonderen_telefon, s.siparis_notu])];
   const url = URL.createObjectURL(new Blob(["\ufeff" + satirlar.map((x) => x.map(hucre).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a");
-  a.href = url; a.download = `semoza-siparisler-${bugun()}.csv`; a.click();
+  a.href = url; a.download = `dizayn-cicek-siparisler-${bugun()}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
@@ -283,7 +283,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
   if (s) {
     const gorev = Array.isArray(s.gorev) ? s.gorev[0] : s.gorev;
     const kuryeAdresi = gorev && `${magazaKoku()}/#kurye-${gorev.token}`;
-    const mesaj = `Semoza: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
+    const mesaj = `Dizayn Çiçek: ${s.no} numaralı siparişinizin durumu "${durumAdlari[s.durum]}".${s.sorun ? ` Sebep: ${s.sorun}` : ""}`;
     const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
     const adim = asamalar.indexOf(gruplananDurum(s.durum));
     const kisi = (simge: string, rol: string, ad: string, tel: string, ek?: ReactNode) => (
@@ -642,7 +642,7 @@ function Musteriler({ yap }: { yap: Yap }) {
       <h2>Stok bildirimi isteyenler</h2>
       {b.filter((x) => !x.bildirildi).map((x) => (
         <p className="panel-satir dugmeler" key={x.id}><b>{x.urun_kodu}</b> {x.telefon}
-          <a className="ince" href={wa(x.telefon, `Semoza: Beklediğiniz ${x.urun_kodu} kodlu ürün tekrar stokta.`)} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="ince" href={wa(x.telefon, `Dizayn Çiçek: Beklediğiniz ${x.urun_kodu} kodlu ürün tekrar stokta.`)} target="_blank" rel="noreferrer">WhatsApp</a>
           <button className="ince" onClick={() => yap(sb().from("stok_bildirimleri").update({ bildirildi: true }).eq("id", x.id), bYukle)}>Bildirildi</button>
         </p>
       ))}
@@ -811,7 +811,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
   // Ayrı panel adresindeki giriş, kurye girişiyle aynı görünümde.
   if (panel && !uyeId) return (
     <main className="ku-giris">
-      <div className="ku-marka"><img src="/panel-192.png" alt="" /><h1>Semoza Yönetim</h1><p>Yönetici hesabınızla giriş yapın.</p></div>
+      <div className="ku-marka"><img src="/panel-192.png" alt="" /><h1>Dizayn Çiçek Yönetim</h1><p>Yönetici hesabınızla giriş yapın.</p></div>
       <section><PanelGiris /></section>
     </main>
   );

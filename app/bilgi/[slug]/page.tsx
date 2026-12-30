@@ -10,7 +10,7 @@ export const dynamicParams = false;
 export const generateStaticParams = () => sluglar.map((slug) => ({ slug }));
 export async function generateMetadata({ params }: Ozellik): Promise<Metadata> {
   const { slug } = await params;
-  return { title: `${bilgiSayfalari[slug]?.baslik ?? "İletişim ve destek"} | Semoza` };
+  return { title: `${bilgiSayfalari[slug]?.baslik ?? "İletişim ve destek"} | Dizayn Çiçek` };
 }
 export default async function Sayfa({ params }: Ozellik) {
   const { slug } = await params;

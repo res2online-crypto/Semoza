@@ -127,7 +127,7 @@ export default function KuryeEkrani({ uyeId, onCikis }: { uyeId?: string; onCiki
 
   if (!uyeId) return (
     <main className="ku-giris">
-      <div className="ku-marka"><img src="/kurye-192.png" alt="" /><h1>Semoza Kurye</h1><p>Kurye hesabınızla giriş yapın.</p></div>
+      <div className="ku-marka"><img src="/kurye-192.png" alt="" /><h1>Dizayn Çiçek Kurye</h1><p>Kurye hesabınızla giriş yapın.</p></div>
       <section><PanelGiris kurye /></section>
     </main>
   );

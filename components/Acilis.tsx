@@ -15,7 +15,7 @@ export default function Acilis() {
     <div id="acilis" aria-hidden="true" suppressHydrationWarning>
       {Array.from({ length: 10 }, (_, i) => <i key={i} className="ac-yaprak" />)}
       <span className="ac-amblem"><img src="/amblem.png" alt="" /></span>
-      <p className="ac-ad">{"semoza".split("").map((h, i) => <span key={i} style={{ animationDelay: `${0.75 + i * 0.08}s` }}>{h}</span>)}</p>
+      <p className="ac-ad">{"Dizayn\u00a0Çiçek".split("").map((h, i) => <span key={i} style={{ animationDelay: `${0.75 + i * 0.08}s` }}>{h}</span>)}</p>
       <p className="ac-alt" id="acilis-yazi" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "Sevdiklerinize aynı gün çiçek" }} />
       <div id="acilis-ozel" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
       <script dangerouslySetInnerHTML={{ __html: yerlestir }} />

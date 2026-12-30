@@ -164,7 +164,7 @@ export function TopluUrun() {
       <button className="ince">Stokları değiştir</button>
     </form>
     <p className="dugmeler"><button className="ince" onClick={() => uygula("satışa kapatılacak", () => ({ aktif: false }))}>Satışa kapat</button><button className="ince" onClick={() => uygula("satışa açılacak", () => ({ aktif: true }))}>Satışa aç</button>
-      <button className="ince" onClick={() => csvIndir("semoza-urunler", [["Kod", "Ürün adı", "Fiyat", "İndirimli", "Stok", "Satışta", "Kategoriler"], ...urunler.map((u) => [u.kod, u.ad, u.fiyat, u.indirimli ?? "", u.stok, u.aktif ? "evet" : "hayır", u.etiketler.join(" ")])])}>Ürünleri Excel'e aktar</button></p>
+      <button className="ince" onClick={() => csvIndir("dizayn-cicek-urunler", [["Kod", "Ürün adı", "Fiyat", "İndirimli", "Stok", "Satışta", "Kategoriler"], ...urunler.map((u) => [u.kod, u.ad, u.fiyat, u.indirimli ?? "", u.stok, u.aktif ? "evet" : "hayır", u.etiketler.join(" ")])])}>Ürünleri Excel'e aktar</button></p>
     <h2>Excel'den ürün ekle</h2>
     <p className="kucuk">Excel'de sütunları şu sırayla yazın: Ürün adı · Çiçek türü · Fiyat · Stok · Kategoriler · Açıklama. Satırları kopyalayıp aşağıya yapıştırın (veya aralarına ; koyun).</p>
     <form onSubmit={aktar}>
@@ -258,7 +258,7 @@ export function Giderler() {
       <div className="kutu-bilgi"><small>Fark</small><h2>{tl(gelir - gider)}</h2></div>
     </div>
     <p className="kucuk">Gelir sipariş tutarlarından hesaplanır (iptal ve iadeler düşülür). Muhasebe kaydı yerine geçmez.</p>
-    <p className="dugmeler"><button className="ince" onClick={() => csvIndir(`semoza-gelir-gider-${ay}`, [["Tarih", "Tür", "Tutar", "Tedarikçi", "Açıklama"], ...v.g.map((g) => [g.tarih, giderTurleri[g.tur], g.tutar, tedarikci(g.tedarikci_id), g.aciklama]), ["", "Sipariş geliri", gelir], ["", "Toplam gider", gider], ["", "Fark", gelir - gider]])}>Excel'e aktar</button>
+    <p className="dugmeler"><button className="ince" onClick={() => csvIndir(`dizayn-cicek-gelir-gider-${ay}`, [["Tarih", "Tür", "Tutar", "Tedarikçi", "Açıklama"], ...v.g.map((g) => [g.tarih, giderTurleri[g.tur], g.tutar, tedarikci(g.tedarikci_id), g.aciklama]), ["", "Sipariş geliri", gelir], ["", "Toplam gider", gider], ["", "Fark", gelir - gider]])}>Excel'e aktar</button>
       <button className="ince" onClick={() => window.print()}>Yazdır / PDF</button></p>
     {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
     <h2>Gider ekle</h2>
