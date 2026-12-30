@@ -1008,3 +1008,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .blog-yol span{opacity:.65}
 
 .olcu{display:block;margin:4px 0;font-size:.85rem;font-weight:700;line-height:1.4;color:var(--yesil)}
+/* Ürün kartları bir tık küçük (ana sayfa şeritleri ve kategori listeleri) */
+.serit>*{flex-basis:41.5%;max-width:236px}
+.izgara{gap:16px 12px;padding:0 10px}
+.urun-bolumu .kart h3,.izgara .kart h3{font-size:.92rem}
+@media(min-width:900px){
+  .serit>*{flex-basis:calc(22.4% - 9px)}
+  .izgara{padding:0 4%}
+}
