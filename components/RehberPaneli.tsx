@@ -52,7 +52,7 @@ export default function RehberPaneli({ yap, tur }: { yap: Yap; tur: "rehber" | "
   return (
     <>
       <p className="kucuk">{tur === "blog" ? "Sitedeki Blog sayfası" : "Sitenin en altındaki “İçerik ve Rehberler” bölümü"} buradan düzenlenir. Başka sitelerin yazı ve fotoğraflarını izinsiz kullanmayın.</p>
-      {tur === "blog" && <details className="panel-satir"><summary>Blog sayfasının üst bölümü (başlık, yazı, büyük fotoğraf)</summary><AyarFormu yap={yap} alanlar={[["blog_baslik", "Başlık (boşsa: Semoza Blog)"], ["blog_metin", "Başlığın altındaki yazı", "uzun"], ["blog_kapak", "Büyük fotoğraf yükle (yatay, 1200 × 800)", "gorsel"]]} /></details>}
+      {tur === "blog" && <details className="panel-satir"><summary>Blog sayfasının üst bölümü (başlık ve yazı)</summary><AyarFormu yap={yap} alanlar={[["blog_baslik", "Başlık (boşsa: Semoza Blog)"], ["blog_metin", "Başlığın altındaki yazı", "uzun"]]} /></details>}
       <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni yazı</button>
       {acik === "+" && <YaziFormu tur={tur} yap={yap} bitti={bitti} sluglar={sluglar} />}
       {yazilar.map((y) => (

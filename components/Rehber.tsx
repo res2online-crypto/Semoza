@@ -54,7 +54,6 @@ export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKate
           <h1>{ayar.blog_baslik || "Semoza Blog"}</h1>
           <p>{ayar.blog_metin || "Çiçek siparişi ve bakımıyla ilgili hazırladığımız yazıları Semoza Blog’da okuyabilirsiniz."}</p>
         </div>
-        <div className="blog-kapak">{ayar.blog_kapak ? <img src={ayar.blog_kapak} alt="" /> : <Cizim kap="vazo" renk="#e8799a" />}</div>
         <div className="kap">
           <div className="rehber-izgara">{liste.filter((y) => !konu || y.konu === konu).map(kart)}</div>
           {hazir && !liste.length && <p className="bos">Henüz yazı yok.</p>}
