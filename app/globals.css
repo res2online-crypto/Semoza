@@ -1006,3 +1006,5 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .blog-giris>p:last-child{max-width:640px;margin:0 auto;line-height:1.7}
 .blog-yol{display:table;margin:0;padding:8px 14px;border-radius:12px;background:#eceeed;font-size:.88rem;text-align:left}
 .blog-yol span{opacity:.65}
+
+.olcu{display:block;margin:4px 0;font-size:.85rem;font-weight:700;line-height:1.4;color:var(--yesil)}

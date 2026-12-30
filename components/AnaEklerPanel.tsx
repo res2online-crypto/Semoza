@@ -18,9 +18,11 @@ function useVeri() {
   return veri;
 }
 
-function GorselSec({ baslik, deger, sec }: { baslik: string; deger: string; sec: (adres: string) => void }) {
+function GorselSec({ baslik, olcu, deger, sec }: { olcu: string; baslik: string; deger: string; sec: (adres: string) => void }) {
   const [bekliyor, setBekliyor] = useState(false);
   return (
+    <>
+    <small className="olcu">{olcu}</small>
     <label>{bekliyor ? "Yükleniyor…" : deger ? "Görseli değiştir" : baslik}
       <input type="file" accept="image/jpeg,image/png,image/webp" disabled={bekliyor} onChange={async (e) => {
         const d = e.target.files?.[0]; e.target.value = "";
@@ -31,6 +33,7 @@ function GorselSec({ baslik, deger, sec }: { baslik: string; deger: string; sec:
         if (yeni) sec(yeni);
       }} />
     </label>
+    </>
   );
 }
 
@@ -75,7 +78,7 @@ export function YuvarlakPanel({ anahtar, ustMu, yap }: { anahtar: string; ustMu:
     ek={(doldur) => <><p className="kucuk">Liste boşken sitede kategorileriniz görünür. Onları buraya alıp değiştirebilir veya sıfırdan ekleyebilirsiniz.</p><button type="button" className="ince" onClick={() => doldur(hazirlar)}>Şu an görünenleri listeye al</button></>}
     satir={(x, degis) => <>
       {x.gorsel && <img className="daire-onizleme" src={x.gorsel} alt="" />}
-      <GorselSec baslik="Resim yükle (kare, 600 × 600)" deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
+      <GorselSec baslik="Resim yükle" olcu="Ölçü: 600 × 600 piksel (kare). Yuvarlak içinde görünür, köşeler kesilir." deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
       <label>Altındaki yazı<input maxLength={30} value={x.ad} onChange={(e) => degis({ ad: e.target.value })} /></label>
       <Kategoriler deger={x.kategori} sec={(kategori) => degis({ kategori })} liste={veri.kategoriler} />
     </>} />;
@@ -86,7 +89,7 @@ export function OneriPanel({ yap }: { yap: Yap }) {
   if (!veri) return <p className="yukleniyor">Yükleniyor…</p>;
   return <ListeFormu<Oneri> anahtar="oneri_liste" ilk={listeOku<Oneri>(veri.ayar.oneri_liste)} yeni={() => ({ gorsel: "", x: 50, y: 75, urun: "" })} ekleYazisi="Yeni görsel ekle" yap={yap}
     satir={(x, degis) => <>
-      <GorselSec baslik="Görsel yükle (dik, 900 × 1200)" deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
+      <GorselSec baslik="Görsel yükle" olcu="Ölçü: 900 × 1200 piksel (dik)." deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
       {x.gorsel && <>
         <p className="kucuk">Yuvarlak noktanın duracağı yere resmin üzerinde dokunun.</p>
         <div className="nokta-sec" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); degis({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) }); }}>
@@ -122,6 +125,7 @@ function VideoFormu({ ayar, kategoriler, yap }: { ayar: Record<string, string>; 
   return (
     <div className="liste-formu">
       {v.video_dosya && (v.video_dosya.endsWith(".gif") ? <img className="video-onizleme" src={v.video_dosya} alt="" /> : <video className="video-onizleme" src={v.video_dosya} autoPlay muted loop playsInline />)}
+      <small className="olcu">Ölçü: 1280 × 720 piksel (yatay video veya GIF), 10-15 saniye.</small>
       <label>{bekliyor ? "Yükleniyor, bekleyin…" : "Video veya GIF yükle (en fazla 20 MB)"}
         <input type="file" accept="video/mp4,video/quicktime,image/gif" disabled={bekliyor} onChange={(e) => { const d = e.target.files?.[0]; e.target.value = ""; if (d) yukle(d); }} />
       </label>

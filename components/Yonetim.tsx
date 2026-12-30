@@ -498,6 +498,7 @@ function Urunler({ yap }: { yap: Yap }) {
                 <button key={f} aria-label="Fotoğrafı kaldır" onClick={() => confirm("Fotoğraf kaldırılsın mı?") && yap(sb().from("urunler").update({ fotograflar: u.fotograflar.filter((x: string) => x !== f) }).eq("kod", u.kod), yukle)}><img src={f} alt="" /></button>
               ))}
             </div>
+            <small className="olcu">Ürün fotoğrafı ölçüsü: 1200 × 1500 piksel (dik). Video da dik olsun. Çiçek ortada dursun.</small>
             <label>Fotoğraf veya kısa video ekle<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={(e) => { dosyaYukle(u, e.target.files?.[0]); e.target.value = ""; }} /></label>
             {u.video && <button onClick={() => yap(sb().from("urunler").update({ video: "" }).eq("kod", u.kod), yukle)}>Videoyu kaldır</button>}
             <Form alanlar={urunAlanlari} ilk={u} onKaydet={(v) => yap(sb().from("urunler").update(temiz(v)).eq("kod", u.kod), yukle)} />

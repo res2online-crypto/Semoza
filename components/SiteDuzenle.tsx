@@ -31,6 +31,16 @@ export async function gorselYukle(dosya: File, oldugu_gibi = false) {
 }
 
 // Görsel seçme kutusu; adres gizli alanla formla birlikte kaydedilir.
+// Her görselin yanında tasarım ölçüsü yazar. (Hazır tasarım kutularında ölçü başlığın içindedir.)
+function olcu(ad: string, baslik: string) {
+  if (ad === "logo_gorsel") return "Ölçü: 600 × 160 piksel (yatay). Arka planı boş (şeffaf) PNG olsun.";
+  if (ad === "afis_gorsel") return "Ölçü: 1200 × 900 piksel (yatay). Kenarlar kırpılabilir, önemli kısım ortada olsun.";
+  if (ad === "dogum_gorsel" || /^kart\d_gorsel$/.test(ad)) return "Ölçü: 800 × 800 piksel (kare). Yarım daire içinde görünür, çiçek ortada olsun.";
+  if (ad === "gorsel" && baslik.startsWith("Kapak")) return "Ölçü: 1200 × 600 piksel (yatay). Üstten ve alttan biraz kırpılabilir.";
+  if (ad === "gorsel") return "Ölçü: 600 × 600 piksel (kare). Yuvarlak içinde görünür, köşeler kesilir.";
+  return "";
+}
+
 export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
   const [adres, setAdres] = useState(ilk);
   const [bekliyor, setBekliyor] = useState(false);
@@ -38,6 +48,7 @@ export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: s
     <div className="sd-gorsel">
       <input type="hidden" name={ad} value={adres} />
       {adres && <img src={adres} alt="" />}
+      {olcu(ad, baslik) && <small className="olcu">{olcu(ad, baslik)}</small>}
       <label>{bekliyor ? "Yükleniyor…" : baslik}
         <input type="file" accept="image/jpeg,image/png,image/webp" disabled={bekliyor} onChange={async (e) => {
           const d = e.target.files?.[0]; e.target.value = "";
