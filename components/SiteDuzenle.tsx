@@ -1,9 +1,10 @@
 "use client";
-import { useCallback, useEffect, useState, useRef, type FormEvent } from "react";
+import { useCallback, useEffect, useState, useRef, type FormEvent, type ReactNode } from "react";
 import { sb } from "../lib/supabase";
 import { slugla } from "../lib/urun";
 import { fotografKucult } from "../lib/kucult";
 import { bilgiSayfalari } from "../lib/bilgi";
+import { OneriPanel, VideoPanel, YuvarlakPanel } from "./AnaEklerPanel";
 import { YAZI_SAYISI } from "./TanitimYazilari";
 import { metinSayfasi, renkler, siteVarsayilan, ozelGunler, type OzelGun, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
 
@@ -20,7 +21,7 @@ function useListe<T>(tablo: string, sira: string) {
 }
 
 // Logo olduğu gibi yüklenir: küçültme JPEG ürettiği için saydam arka planı beyaza çevirirdi.
-async function gorselYukle(dosya: File, oldugu_gibi = false) {
+export async function gorselYukle(dosya: File, oldugu_gibi = false) {
   const kucuk = oldugu_gibi ? dosya : await fotografKucult(dosya);
   const uz = kucuk.type === "image/png" ? "png" : kucuk.type === "image/webp" ? "webp" : "jpg";
   const yol = `site/${crypto.randomUUID()}.${uz}`;
@@ -113,21 +114,34 @@ export function KurumsalSayfasi({ yap }: { yap: Yap }) {
   return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;
 }
 
+// İçerik ancak kutu açılınca yüklenir.
+function Ek({ baslik, children }: { baslik: string; children: ReactNode }) {
+  const [acildi, setAcildi] = useState(false);
+  return <details className="panel-satir" onToggle={(e) => { if (e.currentTarget.open) setAcildi(true); }}><summary>{baslik}</summary>{acildi && children}</details>;
+}
+
 export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   const renkler4 = (k: string): Alan[] => [[`${k}_zemin_renk`, "Arka plan rengi", "renksec"], [`${k}_yazi_renk`, "Yazı rengi", "renksec"], [`${k}_dugme_renk`, "Düğme ve çerçeve rengi", "renksec"], [`${k}_dugme_yazi`, "Düğme yazı rengi", "renksec"]];
   const hazir = (k: string, telefon = "1200 × 600", genis = "1200 × 600"): Alan[] => [[`${k}_hazir`, `Hazır tasarım, telefon için (${telefon}). Yüklenirse olduğu gibi gösterilir`, "gorsel"], [`${k}_hazir_genis`, `Hazır tasarım, bilgisayar için (${genis}). Boş kalırsa telefon görseli görünür`, "gorsel"]];
   const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"], ...renkler4(`kart${n}`), ...hazir(`kart${n}`)];
   const gruplar: [string, Alan[]][] = [
-    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 900", "1600 × 600")]],
+    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_kod", "İndirim kodu (boşsa görünmez; kodu Kuponlar bölümünde de açın)"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 900", "1600 × 600")]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
     ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"], ...renkler4("dogum"), ...hazir("dogum")]],
     ...Array.from({ length: YAZI_SAYISI }, (_, i): [string, Alan[]] => [`Tanıtım yazısı ${i + 1}`, [[`yazi${i + 1}_baslik`, "Başlık (ikisi de boşsa görünmez)"], [`yazi${i + 1}_metin`, "Yazı. Madde için satırın başına tire ve boşluk koyun: - Gül: açıklama", "sayfa"]]]),
-    ["Hakkında ve en alt yazı", [["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
+    ["Hakkında ve en alt yazı", [["oneri_baslik", "Çiçek öneren görsellerin başlığı (boş olabilir)"], ["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
     ["Açılır duyuru penceresi", [["duyuru_baslik", "Duyuru başlığı (boşsa pencere açılmaz)"], ["duyuru_metin", "Duyuru yazısı", "uzun"]]],
     ["İletişim ve destek sayfası", [["iletisim_baslik", "Sayfa başlığı"], ["iletisim_adres", "Adres"], ["iletisim_metin", "Ek yazı, örneğin çalışma saatleri (boşsa görünmez)", "uzun"], ["sirket_telefon", "Telefon numarası (boşsa Ara düğmesi görünmez)"], ["sirket_whatsapp", "WhatsApp numarası (boşsa görünmez)"], ["iletisim_form_baslik", "Mesaj formunun başlığı"]]],
     ["Sosyal medya bağlantıları", [["instagram", "Instagram adresi (https://… boşsa görünmez)"], ["facebook", "Facebook adresi"], ["x_adresi", "X (Twitter) adresi"]]],
   ];
+  const ekler: [string, ReactNode][] = [
+    ["Üst yuvarlaklar (büyük afişin üstü)", <YuvarlakPanel key="u" anahtar="yuvarlak_ust" ustMu yap={yap} />],
+    ["Alt yuvarlaklar (küçük afişlerin altı)", <YuvarlakPanel key="a" anahtar="yuvarlak_alt" ustMu={false} yap={yap} />],
+    ["Hareketli video alanı", <VideoPanel key="v" yap={yap} />],
+    ["Çiçek öneren görseller (hakkında yazısının üstü)", <OneriPanel key="o" yap={yap} />],
+  ];
   return <>
+    {ekler.map(([baslik, icerik]) => <Ek key={baslik} baslik={baslik}>{icerik}</Ek>)}
     {gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}
     <details className="panel-satir"><summary>En alttaki Özel Günler</summary><OzelGunFormu yap={yap} /></details>
   </>;

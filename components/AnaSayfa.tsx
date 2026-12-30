@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Urun } from "../lib/veri";
 import { benzerUrunler } from "../lib/urun";
 import { tarihYazisi } from "../lib/teslimat";
@@ -29,6 +29,7 @@ import { sb, onizlemeMi } from "../lib/supabase";
 import { eslesir } from "../lib/arama";
 import UrunKarti from "./UrunKarti";
 import Vitrin from "./Vitrin";
+import { OneriGorselleri, VideoAlani, Yuvarlaklar } from "./AnaAlanlar";
 import TanitimYazilari from "./TanitimYazilari";
 import Cizim from "./Cicek";
 import Ikon from "./Ikon";
@@ -189,6 +190,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
       </section>
     );
   };
+  // Video alanı, panelde seçilen ürün sırasından sonra araya girer.
+  const anaBolumler = () => {
+    const sirali: ReactNode[] = kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum).filter(Boolean);
+    sirali.splice(Math.min(Number(ayar.video_sira) || 2, sirali.length), 0, <VideoAlani key="video" ayar={ayar} listeAc={listeAc} />);
+    return sirali;
+  };
   const serit = (baslik: string, liste: Urun[]) => liste.length > 0 && (
     <section className="urun-bolumu kap"><div className="baslik-satir"><h2>{baslik}</h2></div><div className="serit">{liste.map(kart)}</div></section>
   );
@@ -305,17 +312,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           </section>
         ) : (
           <>
-            <div className="kemerler">
-              {kategoriler.filter((k) => k.ust).map((k) => (
-                <button key={k.etiket} onClick={() => listeAc(k.etiket)}>
-                  <span>{gorsel(k.gorsel, k.kap, k.renk)}</span>{k.ad}
-                </button>
-              ))}
-            </div>
+            <Yuvarlaklar deger={ayar.yuvarlak_ust} varsayilan={kategoriler.filter((k) => k.ust)} gorsel={gorsel} listeAc={listeAc} />
 
-            <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }} />
+            <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }}
+              altDaireler={<Yuvarlaklar deger={ayar.yuvarlak_alt} varsayilan={kategoriler.filter((k) => k.menude && !k.ust)} gorsel={gorsel} listeAc={listeAc} />} />
 
-            {kategoriler.filter((k) => k.anasayfa_sira != null).sort((a, b) => a.anasayfa_sira! - b.anasayfa_sira!).map(bolum)}
+            {anaBolumler()}
             {serit("Size özel öneriler", onerilen)}
             {serit("Son görüntüledikleriniz", gezilen)}
             <MusteriYorumlari urunAdi={(kod) => urunler.find((u) => u.kod === kod)?.ad} onUrun={(kod) => { const u = urunler.find((x) => x.kod === kod); if (u) ac({ tur: "urun", slug: u.slug }); }} />
@@ -334,6 +336,10 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
                 {ayar.kurumsal_kutu_metin && <p>{ayar.kurumsal_kutu_metin}</p>}
                 <button className="buton sepete" onClick={() => ac({ tur: "kurumsal" })}>{ayar.kurumsal_dugme || "Kurumsal giriş / başvuru"}</button>
               </section>
+              <OneriGorselleri deger={ayar.oneri_liste} baslik={ayar.oneri_baslik} urun={(kod) => {
+                const u = uygunlar.find((x) => x.kod === kod);
+                return u && { kod, ad: u.ad, fiyat: `${(u.indirimli ?? u.fiyat).toLocaleString("tr-TR")} TL`, gorsel: gorsel(u.fotograflar[0] ?? "", u.kap, u.renk), ac: () => ac({ tur: "urun", slug: u.slug }) };
+              }} />
               {ayar.hakkinda_metin && <section>
                 <h2>{ayar.hakkinda_baslik}</h2>
                 <p className="satirli">{ayar.hakkinda_metin}</p>
