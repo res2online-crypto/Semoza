@@ -1,5 +1,6 @@
 "use client";
-import { useYazilar, type Yazi } from "../lib/rehber";
+import { useState } from "react";
+import { blogKonulari, useYazilar, type Yazi } from "../lib/rehber";
 import { sayfaBolumleri } from "../lib/site";
 import type { Kap } from "../lib/veri";
 import Cizim from "./Cicek";
@@ -14,8 +15,9 @@ const bolumler = {
   blog: { baslik: "Blog", alt: "Semoza’dan haberler ve çiçek göndermeye dair öneriler.", hepsi: "Tüm blog yazıları", diger: "Diğer blog yazıları" },
 };
 
-export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKategori }: { yazi?: string; bolum?: "rehber" | "blog"; onYazi: (slug: string) => void; onBolum: (b: "rehber" | "blog") => void; onKategori: (etiket: string) => void }) {
+export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKategori, ayar, onAna }: { ayar: Record<string, string>; onAna: () => void; yazi?: string; bolum?: "rehber" | "blog"; onYazi: (slug: string) => void; onBolum: (b: "rehber" | "blog") => void; onKategori: (etiket: string) => void }) {
   const [tum, hazir] = useYazilar();
+  const [konu, setKonu] = useState("");
   const acik = tum.filter((y) => y.aktif);
   const s = yazi ? acik.find((y) => y.slug === yazi) : undefined;
   const tur = s?.tur ?? bolum;
@@ -39,6 +41,27 @@ export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKate
       </>) : <p>{hazir ? "Bu yazı bulunamadı." : "Yükleniyor…"}</p>}
     </article>
   );
+  if (bolum === "blog") {
+    // Yalnızca yazısı olan konular gösterilir; bilinen konular önde.
+    const konular = [...new Set(liste.map((y) => y.konu ?? "").filter(Boolean))].sort((a, b) => (blogKonulari.indexOf(a) + 1 || 99) - (blogKonulari.indexOf(b) + 1 || 99) || a.localeCompare(b, "tr"));
+    return (
+      <section className="blog-sayfasi">
+        <nav className="blog-konular" aria-label="Blog konuları">
+          {["", ...konular].map((k) => <button key={k} className={konu === k ? "secili" : ""} aria-pressed={konu === k} onClick={() => setKonu(k)}>{k || "Tüm Yazılar"}</button>)}
+        </nav>
+        <div className="kap blog-giris">
+          <p className="blog-yol"><button onClick={onAna}>Ana Sayfa</button> › <span>Blog</span></p>
+          <h1>{ayar.blog_baslik || "Semoza Blog"}</h1>
+          <p>{ayar.blog_metin || "Çiçek siparişi ve bakımıyla ilgili hazırladığımız yazıları Semoza Blog’da okuyabilirsiniz."}</p>
+        </div>
+        <div className="blog-kapak">{ayar.blog_kapak ? <img src={ayar.blog_kapak} alt="" /> : <Cizim kap="vazo" renk="#e8799a" />}</div>
+        <div className="kap">
+          <div className="rehber-izgara">{liste.filter((y) => !konu || y.konu === konu).map(kart)}</div>
+          {hazir && !liste.length && <p className="bos">Henüz yazı yok.</p>}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="kap hesap">
       <h1>{bolumler[tur].baslik}</h1>

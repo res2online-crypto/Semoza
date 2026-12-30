@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { sb, onizlemeMi } from "./supabase";
 import type { Kap } from "./veri";
 
-export type Yazi = { slug: string; baslik: string; ozet: string; icerik: string; gorsel: string; kategori: string; sira: number; aktif: boolean; tur: "rehber" | "blog" };
+export type Yazi = { slug: string; baslik: string; ozet: string; icerik: string; gorsel: string; kategori: string; sira: number; aktif: boolean; tur: "rehber" | "blog"; konu?: string };
 type Hazir = Yazi & { kap: Kap; renk: string };
 
 const y = (sira: number, slug: string, baslik: string, ozet: string, kategori: string, kap: Kap, renk: string, icerik: string): Hazir =>
@@ -147,6 +147,13 @@ Isı farkı
 Vazoyu kaloriferin veya sobanın yanına koymayın. Serin bir oda çiçeğin ömrünü uzatır.`),
 );
 
+// Hazır blog yazılarının konuları
+export const blogKonulari = ["Çiçek Bakımı", "Çiçek Çeşitleri ve Anlamları", "Hediye Fikirleri"];
+for (const [slug, konu] of [["kisin-cicek", blogKonulari[0]], ["dogru-adres", blogKonulari[2]], ["is-yerine-cicek", blogKonulari[2]]]) {
+  const h = hazirYazilar.find((x) => x.slug === slug);
+  if (h) h.konu = konu;
+}
+
 // Panel kayıtları hazır yazıların üzerine biner.
 export function birlestir(kayitlar: Yazi[]): Yazi[] {
   const harita = new Map<string, Yazi>(hazirYazilar.map((h) => [h.slug, h]));
@@ -158,7 +165,7 @@ export function useYazilar() {
   const [kayitlar, setKayitlar] = useState<Yazi[] | null>(null);
   const yukle = useCallback(async () => {
     if (onizlemeMi()) return setKayitlar([]);
-    const { data } = await sb().from("yazilar").select("slug,baslik,ozet,icerik,gorsel,kategori,sira,aktif,tur");
+    const { data } = await sb().from("yazilar").select("slug,baslik,ozet,icerik,gorsel,kategori,sira,aktif,tur,konu");
     setKayitlar((data as Yazi[]) ?? []);
   }, []);
   useEffect(() => { yukle(); }, [yukle]);

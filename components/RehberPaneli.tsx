@@ -2,9 +2,9 @@
 import { useState, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 import { useKatalog } from "../lib/katalog";
-import { hazirYazilar, useYazilar, type Yazi } from "../lib/rehber";
+import { blogKonulari, hazirYazilar, useYazilar, type Yazi } from "../lib/rehber";
 import { slugla } from "../lib/urun";
-import { Gorsel } from "./SiteDuzenle";
+import { AyarFormu, Gorsel } from "./SiteDuzenle";
 
 type Yap = (is: PromiseLike<{ error: { message: string } | null }>, sonra?: () => void) => Promise<void>;
 
@@ -17,11 +17,12 @@ function YaziFormu({ y, tur, yap, bitti, sluglar }: { y?: Yazi; tur: "rehber" | 
     const al = (a: string) => String(f.get(a) ?? "").trim();
     const slug = y?.slug ?? slugla(al("baslik")).slice(0, 80);
     if (!slug || (!y && sluglar.includes(slug))) return alert("Farklı bir başlık yazın.");
-    yap(sb().from("yazilar").upsert({ slug, baslik: al("baslik"), ozet: al("ozet"), icerik: al("icerik"), gorsel: al("gorsel"), kategori: al("kategori"), sira: Number(al("sira")) || 100, tur, aktif: f.has("aktif") }), bitti);
+    yap(sb().from("yazilar").upsert({ slug, baslik: al("baslik"), ozet: al("ozet"), icerik: al("icerik"), gorsel: al("gorsel"), kategori: al("kategori"), konu: al("konu"), sira: Number(al("sira")) || 100, tur, aktif: f.has("aktif") }), bitti);
   }
   return (
     <form onSubmit={kaydet}>
       <label>Başlık<input name="baslik" required maxLength={120} defaultValue={y?.baslik} /></label>
+      {tur === "blog" && <label>Konu (üstteki şeritte görünür)<input name="konu" list="blog-konulari" maxLength={60} defaultValue={y?.konu} placeholder="Örneğin: Çiçek Bakımı" /><datalist id="blog-konulari">{blogKonulari.map((k) => <option key={k} value={k} />)}</datalist></label>}
       <label>Kısa açıklama (kartta görünür)<textarea name="ozet" rows={2} maxLength={300} defaultValue={y?.ozet} /></label>
       <label>Yazı<textarea name="icerik" rows={14} maxLength={30000} defaultValue={y?.icerik} /></label>
       <p className="kucuk">Her bölümün ilk satırı alt başlık olur. Bölümler arasında bir boş satır bırakın.</p>
@@ -51,6 +52,7 @@ export default function RehberPaneli({ yap, tur }: { yap: Yap; tur: "rehber" | "
   return (
     <>
       <p className="kucuk">{tur === "blog" ? "Sitedeki Blog sayfası" : "Sitenin en altındaki “İçerik ve Rehberler” bölümü"} buradan düzenlenir. Başka sitelerin yazı ve fotoğraflarını izinsiz kullanmayın.</p>
+      {tur === "blog" && <details className="panel-satir"><summary>Blog sayfasının üst bölümü (başlık, yazı, büyük fotoğraf)</summary><AyarFormu yap={yap} alanlar={[["blog_baslik", "Başlık (boşsa: Semoza Blog)"], ["blog_metin", "Başlığın altındaki yazı", "uzun"], ["blog_kapak", "Büyük fotoğraf yükle (yatay, 1200 × 800)", "gorsel"]]} /></details>}
       <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni yazı</button>
       {acik === "+" && <YaziFormu tur={tur} yap={yap} bitti={bitti} sluglar={sluglar} />}
       {yazilar.map((y) => (

@@ -68,7 +68,7 @@ function RenkSec({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string 
   );
 }
 
-function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
+export function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   const [veri, yukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
   const [kategoriler] = useListe<Kategori>("kategoriler", "sira");
   if (!veri || !kategoriler) return <p className="yukleniyor">Yükleniyor…</p>;

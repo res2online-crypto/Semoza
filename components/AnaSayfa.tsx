@@ -278,7 +278,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "takip" ? (
           <Takip />
         ) : gorunum.tur === "rehber" || gorunum.tur === "blog" ? (
-          <Rehber key={gorunum.tur === "rehber" ? gorunum.yazi ?? "" : "blog"} bolum={gorunum.tur} yazi={gorunum.tur === "rehber" ? gorunum.yazi : undefined} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} onKategori={listeAc} />
+          <Rehber key={gorunum.tur === "rehber" ? gorunum.yazi ?? "" : "blog"} bolum={gorunum.tur} yazi={gorunum.tur === "rehber" ? gorunum.yazi : undefined} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} onKategori={listeAc} ayar={ayar} onAna={() => ac({ tur: "ana" })} />
         ) : gorunum.tur === "bilgi" ? (
           <Bilgi key={gorunum.sayfa} sayfa={gorunum.sayfa} />
         ) : urun ? (
