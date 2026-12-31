@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
-const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/urun"; export * from "./lib/teslimat"; export * from "./lib/bilgi"; export * from "./lib/menu";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
+const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/urun"; export * from "./lib/teslimat"; export * from "./lib/bilgi"; export * from "./lib/menu"; export * from "./lib/metin";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
 const m = await import("data:text/javascript;base64," + Buffer.from(r.outputFiles[0].text).toString("base64"));
 assert(m.eslesir("Kırmızı Gül Buketi", "GUL"));
 assert(m.eslesir("Kırmızı Gül Buketi", "kirmizi buket"));
@@ -53,3 +53,12 @@ assert(!m.altinaKonur(baba, "", "papatya"), "en fazla üç kat");
 assert(m.altinaKonur(baba, "", "buketi"));
 assert.deepEqual(m.agacSirasi(["cicek", "papatya", "buketi", "tek"].map((etiket) => ({ etiket })), baba).map((x) => x.derinlik), [0, 1, 2, 0]);
 assert.deepEqual(m.menuOku("bozuk").baba, {});
+
+// Kart yazısı ve son sipariş sayacı
+assert.equal(m.duzelt("herşey gönlünce olsun , iyiki varsın").metin, "Her şey gönlünce olsun, iyi ki varsın");
+assert.equal(m.duzelt("Doğum günün kutlu olsun").degisen.length, 0);
+assert(m.kartaSigar("İyi ki varsın") && !m.kartaSigar("a\n".repeat(20)));
+const kalan = m.sonSiparisKalan(gul, { bolge: "yakin", doksan_dk: false }, k, new Date("2027-01-05T13:00:00+03:00"));
+assert.deepEqual(kalan, { kalan: 3 * 3600, saat: "16:00" });
+assert.equal(m.sonSiparisKalan(gul, { bolge: "yakin", doksan_dk: false }, k, new Date("2027-01-05T16:00:00+03:00")), null);
+console.log("Kart yazısı ve sayaç testleri geçti.");

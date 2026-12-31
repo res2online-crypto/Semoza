@@ -1,5 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import MesajAlani from "./MesajAlani";
 import { sb, hataMesaji } from "../lib/supabase";
 import { useKatalog } from "../lib/katalog";
 import { dilimYazisi, gunler, tarihYazisi, uygunDilimler } from "../lib/teslimat";
@@ -52,7 +53,7 @@ export default function SiparisDegistir({ no, telefon, ilce, mahalle, adres, not
         }}>
           {kalemler.map((x) => {
             const celenk = ["celenk", "ferforje"].includes(k.urunler.find((u) => u.kod === x.urun_kodu)?.tip ?? "");
-            return <label key={x.id}>{celenk ? "Çelenk yazısı" : "Hediye mesajı"} ({x.ad})<textarea name={`yazi-${x.id}`} rows={2} maxLength={celenk ? 120 : 250} defaultValue={celenk ? x.celenk_yazisi : x.secim?.hediyeMesaji} /></label>;
+            return <label key={x.id}>{celenk ? "Çelenk yazısı" : "Hediye mesajı"} ({x.ad})<MesajAlani name={`yazi-${x.id}`} satir={2} enCok={celenk ? 120 : 250} ilk={(celenk ? x.celenk_yazisi : x.secim?.hediyeMesaji) ?? ""} /></label>;
           })}
           <label>Satıcıya not<textarea name="not" rows={2} maxLength={300} defaultValue={not} /></label>
           <button className="buton" disabled={bekliyor}>Kaydet</button>

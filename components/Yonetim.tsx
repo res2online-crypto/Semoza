@@ -20,7 +20,7 @@ import { bugun, tarihYazisi } from "../lib/teslimat";
 import { ilceler } from "../lib/veri";
 import { siteVarsayilan, type Kategori } from "../lib/site";
 import RehberPaneli from "./RehberPaneli";
-import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar } from "./SiteDuzenle";
+import { Gorunum, AnaSayfaYazilari, KurumsalSayfasi, Kategoriler, Sayfalar, AyarFormu } from "./SiteDuzenle";
 import { durumAdlari } from "./Takip";
 import { Seviyeler, TakipKimlikleri } from "./SeviyeReklam";
 import { SiparisEk, Hazirlama, TopluUrun, MalzemeEk, Giderler, KampanyaRaporu, KuryeDurumu } from "./EkYonetim";
@@ -887,6 +887,10 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       
       {sekme === "Ürünler" && <Urunler yap={yap} />}
       {sekme === "Teslimat" && (<>
+        <details className="panel-satir"><summary>Müşterinin seçebileceği teslimat talimatları</summary>
+          <p className="kucuk">Her satıra bir seçenek yazın (en fazla 10). Kutuyu boşaltırsanız bu bölüm sitede görünmez.</p>
+          <AyarFormu yap={yap} alanlar={[["teslimat_talimatlari", "Seçenekler", "uzun"]]} />
+        </details>
         <Saatler yap={yap} />
         <GunKapasitesi />
         <h2>Mahalleler</h2>

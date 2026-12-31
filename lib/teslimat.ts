@@ -32,6 +32,20 @@ export function uygunDilimler(tarih: string, urun: Urun, mahalle: Mahalle | unde
   }).sort((a, b) => Number(b.grup === "doksan") - Number(a.grup === "doksan") || a.bas.localeCompare(b.bas));
 }
 
+// Bugüne teslimat için verilebilecek en geç sipariş anı: kalan saniye ve saat yazısı. Kapandıysa null.
+export function sonSiparisKalan(urun: Urun, mahalle: Mahalle, k: Kurallar, an = new Date()): { kalan: number; saat: string } | null {
+  const bugunku = uygunDilimler(bugun(an), urun, mahalle, k, an);
+  if (!bugunku.length) return null;
+  const hazirlik = Number(k.ayar.hazirlik_dk || 60) / 60;
+  const sonSiparis = saat(k.ayar.son_siparis || "16:00");
+  const bitis = Math.max(...bugunku.map((d) => (d.grup === "doksan" ? saat(d.bit) - 1.5 : Math.min(sonSiparis, saat(d.bit) - hazirlik))));
+  const s = tr(an);
+  const simdi = s.getUTCHours() * 3600 + s.getUTCMinutes() * 60 + s.getUTCSeconds();
+  const dk = Math.round(bitis * 60);
+  if (dk * 60 <= simdi) return null;
+  return { kalan: dk * 60 - simdi, saat: `${String(Math.floor(dk / 60)).padStart(2, "0")}:${String(dk % 60).padStart(2, "0")}` };
+}
+
 // Başlangıç ve bitiş aynıysa (çelenk) tek saat yazılır.
 export const dilimYazisi = (d: Dilim) => (d.grup === "doksan" ? "90 dakika içinde" : d.bas === d.bit ? d.bas.slice(0, 5) : `${d.bas.slice(0, 5)}–${d.bit.slice(0, 5)}`);
 

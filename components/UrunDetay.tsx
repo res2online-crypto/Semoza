@@ -4,7 +4,7 @@ import { kategoriler, type Urun } from "../lib/veri";
 import Ikon from "./Ikon";
 import Cizim from "./Cicek";
 import { tl } from "../lib/arama";
-import { benzerUrunler, celenkMi, fiyati } from "../lib/urun";
+import { benzerButce, benzerUrunler, celenkMi, fiyati } from "../lib/urun";
 import { useKatalog } from "../lib/katalog";
 import { uygunDilimler, gunler, dilimYazisi, doksanDurumu, bugun } from "../lib/teslimat";
 import type { Sepetim } from "../lib/sepet";
@@ -14,6 +14,8 @@ import Galeri from "./Galeri";
 import YorumFotografi from "./YorumFotografi";
 import HediyeNotu from "./HediyeNotu";
 import Karsilastir from "./Karsilastir";
+import MesajAlani from "./MesajAlani";
+import SonSiparisSayaci from "./SonSiparisSayaci";
 
 type Yorum = { id: number; ad: string; puan: number; metin: string; foto?: string };
 const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
@@ -207,8 +209,8 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
                     ))}
                   </div>
                 )}
+                <SonSiparisSayaci urun={urun} mahalle={mahalle} k={k} />
                 <ul className="teslimat-bilgi">
-                  <li>{bugunSaatler.length ? `Aynı gün teslimat mümkün (son sipariş saati ${k.ayar.son_siparis || "16:00"}).` : "Bugün için teslimat kapandı; ileri bir gün seçin."}</li>
                   {urun.hazirlik_gun ? <li>Bu ürün en az {urun.hazirlik_gun} gün önceden sipariş edilir.</li> : null}
                   {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
                 </ul>
@@ -232,8 +234,8 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
               <fieldset>
                 <legend>{celenkMi(urun) ? "Çelenk yazısı" : "Hediye mesajı"}</legend>
                 {celenkMi(urun)
-                  ? <textarea rows={2} maxLength={120} value={celenkYazisi} onChange={(e) => setCelenk(e.target.value)} placeholder="Örn. Hayırlı olsun – Yılmaz Ailesi" aria-label="Çelenk yazısı" />
-                  : <textarea rows={3} maxLength={250} value={hediyeMesaji} onChange={(e) => setHediye(e.target.value)} placeholder="Karta basılacak mesaj (ücretsiz, isteğe bağlı)" aria-label="Hediye mesajı" />}
+                  ? <MesajAlani satir={2} enCok={120} deger={celenkYazisi} onDegis={setCelenk} ornek="Örn. Hayırlı olsun – Yılmaz Ailesi" etiket="Çelenk yazısı" />
+                  : <MesajAlani enCok={250} deger={hediyeMesaji} onDegis={setHediye} ornek="Karta basılacak mesaj (ücretsiz, isteğe bağlı)" etiket="Hediye mesajı" />}
                 {!celenkMi(urun) && <HediyeNotu onSec={setHediye} />}
                 {!celenkMi(urun) && hediyeMesaji.trim() && (
                   <div className="not-onizleme" aria-label="Kart önizlemesi"><small>Kartınız böyle görünecek</small><p>{hediyeMesaji}</p><b>Dizayn Çiçek</b></div>
@@ -265,6 +267,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
       </div>
 
       {serit("İlginizi çekebilecek benzer seçenekler", benzerUrunler(k.urunler, urun, 6), "benzer")}
+      {serit("Benzer bütçeli alternatifler", benzerButce(k.urunler, urun, benzerUrunler(k.urunler, urun, 6)))}
       {serit("Bu ürünü alanlar bunları da aldı", bul(birlikte))}
       {serit("Son gezdikleriniz", bul(gorulen).slice(0, 6))}
       <section className="blok daha-kategori">

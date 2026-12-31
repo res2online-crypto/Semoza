@@ -93,6 +93,7 @@ export const siteVarsayilan: Record<string, string> = {
   "yazi4_baslik": "Özel günler için çiçek",
   "yazi4_metin": "- Doğum günü: Renkli ve neşeli aranjmanlarla yeni yaşı kutlayın.\n- Yıl dönümü: Güller ve özel tasarımlarla birlikte geçen yılları hatırlatın.\n- Sevgililer günü ve anneler günü: Siparişinizi önceden planlayıp gününü ve saatini seçin.\n- Açılış ve kutlama: Çelenk ve ferforje ile iyi dileklerinizi iletin.\n- Geçmiş olsun: İçinizi ferahlatan sade çiçeklerle yanında olduğunuzu gösterin.",
   "alt_yazi": "Dizayn Çiçek · Yalnızca Gaziantep içine teslimat.",
+  "teslimat_talimatlari": "Kapıda teslim edin\nGüvenliğe bırakın\nResepsiyona bırakın\nSekreterliğe bırakın\nZili çalmayın, telefonla arayın",
   "baslik_takip": "Sipariş takibi",
   "baslik_takip_alt": "Çiçeğiniz nerede? Numaranız ve telefonunuzla hemen bakın.",
   "baslik_giris": "Giriş yap",
