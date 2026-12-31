@@ -50,8 +50,6 @@ import BildirimSor from "./BildirimSor";
 import { bildirimKapat } from "../lib/bildirim";
 import { adresYaz, adresOku, panelAdresiMi, kuryeAdresiMi, type Gorunum } from "../lib/adres";
 
-// Alt bölümde "Kurumsal" başlığı altında duran sayfalar; diğerleri "Faydalı Bilgiler"de.
-const KURUMSAL_SAYFALAR = ["gizlilik", "cerez", "satis", "onbilgi", "kosullar"];
 
 export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: Gorunum }) {
   const [ara, setAra] = useState("");
@@ -142,6 +140,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
   // İlk girişte, gezinmeye başlamadan teslimat mahallesi sorulur.
   const [konumAcik, setKonumAcik] = useState(false);
+  const [genis, setGenis] = useState(false);
+  useEffect(() => {
+    const m = matchMedia("(min-width:900px)"), oku = () => setGenis(m.matches);
+    oku();
+    m.addEventListener("change", oku);
+    return () => m.removeEventListener("change", oku);
+  }, []);
   useEffect(() => {
     if (!katalog.hazir || gorunum.tur !== "ana" || panel || kuryeSitesi || panelAdresiMi() || kuryeAdresiMi()) return;
     if (!yerelOku("semoza-mahalle", 0) && !yerelOku("semoza-konum-soruldu", false)) setKonumAcik(true);
@@ -369,28 +374,36 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         )}
       </main>
 
+      {/* Bilgisayarda yan yana sütunlar, telefonda açılır başlıklar; içerik aynıdır. */}
       <footer className="alt-bilgi">
         <div className="kap">
-          <details>
-            <summary>Faydalı Bilgiler</summary>
-            {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => !KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
-              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
-            ))}
-            <button onClick={() => ac({ tur: "takip" })}>Sipariş takibi</button>
-            {(ayar.ga4_id || ayar.meta_pixel_id || ayar.tiktok_pixel_id) && <button onClick={() => { localStorage.removeItem("semoza-cerez"); location.reload(); }}>Çerez tercihini değiştir</button>}
-          </details>
-          <details>
-            <summary>Kurumsal</summary>
-            <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
-            {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).filter(([sayfa]) => KURUMSAL_SAYFALAR.includes(sayfa)).map(([sayfa, ad]) => (
-              <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
-            ))}
-          </details>
-          {ozelGunler(ayar).length > 0 && <details>
-            <summary>{ayar.ozelgun_baslik || "Özel Günler"}</summary>
-            {ozelGunler(ayar).map((g, i) => <button key={i} onClick={() => listeAc(g.kategori || "tum")}>{g.ad}</button>)}
-          </details>}
-          <RehberBaglantilari onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} />
+          <div className="alt-sutunlar">
+            <details open={genis || undefined}>
+              <summary>Kurumsal ve İletişim</summary>
+              {altSayfalar(katalog.sayfalar, ayar.iletisim_baslik).map(([sayfa, ad]) => (
+                <button key={sayfa} onClick={() => ac({ tur: "bilgi", sayfa })}>{ad}</button>
+              ))}
+              <button onClick={() => ac({ tur: "takip" })}>Sipariş takibi</button>
+              <button onClick={() => { setHesapBolum(""); setHesapMod("giris"); ac({ tur: "hesap" }); }}>Hesabım</button>
+              <button onClick={() => ac({ tur: "kurumsal" })}>Kurumsal sipariş</button>
+              {(ayar.ga4_id || ayar.meta_pixel_id || ayar.tiktok_pixel_id) && <button onClick={() => { localStorage.removeItem("semoza-cerez"); location.reload(); }}>Çerez tercihini değiştir</button>}
+            </details>
+            {!kurumsal && <details open={genis || undefined}>
+              <summary>Popüler Kategoriler</summary>
+              {kategoriler.filter((k) => k.menude && !menuOku(ayar.menu_agaci).baba[k.etiket]).map((k) => <button key={k.etiket} onClick={() => listeAc(k.etiket)}>{k.ad}</button>)}
+            </details>}
+            {!kurumsal && urunler.length > 0 && <details open={genis || undefined}>
+              <summary>Çiçekler</summary>
+              {[...new Set(urunler.map((u) => u.tur).filter(Boolean))].sort((x, y) => x.localeCompare(y, "tr")).slice(0, 14).map((t) => <button key={t} onClick={() => { ac({ tur: "ana" }); setAra(t); }}>{t}</button>)}
+            </details>}
+            {ozelGunler(ayar).length > 0 && <details open={genis || undefined}>
+              <summary>{ayar.ozelgun_baslik || "Özel Günler"}</summary>
+              {ozelGunler(ayar).map((g, i) => <button key={i} onClick={() => listeAc(g.kategori || "tum")}>{g.ad}</button>)}
+            </details>}
+            <div className="alt-icerik">
+              <RehberBaglantilari acik={genis} onYazi={(yazi) => ac({ tur: "rehber", yazi })} onBolum={(tur) => ac({ tur })} />
+            </div>
+          </div>
           <div className="alt-marka">
             <div className="alt-logo"><Logo /></div>
             <p className="satirli alt-yazi">{ayar.alt_yazi}</p>

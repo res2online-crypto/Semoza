@@ -1065,3 +1065,18 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   .kemer-vitrin .ok{display:block;position:absolute;top:82px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);color:var(--yesil);font-size:1.8rem;line-height:1}
   .kemer-vitrin .ok.sol{left:-6px}.kemer-vitrin .ok.sag{right:-6px}
 }
+
+/* Alt bölüm bilgisayarda sütunlar halinde; telefonda değişmez. */
+@media screen and (min-width:900px){
+  footer.alt-bilgi{background:#fff;padding-top:36px}
+  footer.alt-bilgi .kap{max-width:1120px}
+  .alt-sutunlar{display:flex;align-items:flex-start;justify-content:space-between;gap:28px}
+  .alt-sutunlar>*{flex:1 1 0;min-width:0}
+  footer.alt-bilgi .alt-sutunlar details{border-bottom:0}
+  footer.alt-bilgi .alt-sutunlar summary{min-height:44px;font-size:1.05rem;font-weight:800;pointer-events:none}
+  footer.alt-bilgi .alt-sutunlar summary::after{display:none}
+  footer.alt-bilgi .alt-sutunlar details button{min-height:36px;padding:0;font-size:.95rem}
+  footer.alt-bilgi .alt-sutunlar details button:hover{color:var(--yesil);text-decoration:underline}
+  footer.alt-bilgi .alt-sutunlar details button:last-child{margin-bottom:0}
+  .alt-icerik details+details{margin-top:14px}
+}

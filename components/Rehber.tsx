@@ -72,12 +72,12 @@ export default function Rehber({ yazi, bolum = "rehber", onYazi, onBolum, onKate
 }
 
 // Sayfanın en altındaki iki ayrı açılır bölüm
-export function RehberBaglantilari({ onYazi, onBolum }: { onYazi: (slug: string) => void; onBolum: (b: "rehber" | "blog") => void }) {
+export function RehberBaglantilari({ onYazi, onBolum, acik }: { acik?: boolean; onYazi: (slug: string) => void; onBolum: (b: "rehber" | "blog") => void }) {
   const [tum] = useYazilar();
   return (
     <>
       {(["blog", "rehber"] as const).map((t) => (
-        <details key={t}>
+        <details key={t} open={acik || undefined}>
           <summary>{bolumler[t].baslik}</summary>
           <button onClick={() => onBolum(t)}>{bolumler[t].hepsi}</button>
           {tum.filter((y) => y.aktif && y.tur === t).map((y) => <button key={y.slug} onClick={() => onYazi(y.slug)}>{y.baslik}</button>)}
