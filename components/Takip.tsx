@@ -11,6 +11,7 @@ import { yerelYaz } from "../lib/yerel";
 import { DestekFormu, TeslimatPuani } from "./Talepler";
 import { paylas, takvimeEkle } from "../lib/takvim";
 import SiparisDegistir from "./SiparisDegistir";
+import HediyeEkle from "./HediyeEkle";
 
 export const durumAdlari: Record<string, string> = {
   yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
@@ -74,7 +75,10 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
       {s.durum === "teslim_edildi" && <TeslimatPuani no={s.no} telefon={telefon} />}
       {!s.kurumsal && ["yeni", "odeme_onaylandi", "hazirlaniyor", "hazir"].includes(s.durum)
-        ? <SiparisDegistir no={s.no} telefon={telefon} ilce={s.ilce ?? ""} mahalle={s.mahalle ?? ""} not={s.siparis_notu ?? ""} kalemler={s.kalemler} yenile={() => setYenile((n) => n + 1)} />
+        ? <>
+          <SiparisDegistir no={s.no} telefon={telefon} ilce={s.ilce ?? ""} mahalle={s.mahalle ?? ""} not={s.siparis_notu ?? ""} kalemler={s.kalemler} yenile={() => setYenile((n) => n + 1)} />
+          <HediyeEkle no={s.no} telefon={telefon} />
+        </>
         : s.durum === "kuryede" && <p className="form-bilgi">Siparişiniz yola çıktığı için buradan değiştirilemez. Bize ulaşın.</p>}
       {s.durum !== "iptal" && (
         <details className="panel-satir"><summary>{s.durum === "teslim_edildi" ? "Sorun bildir" : "Bize mesaj gönder"}</summary>

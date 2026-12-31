@@ -22,6 +22,7 @@ import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
 import KuryeEkrani from "./KuryeEkrani";
 import Onay from "./Onay";
+import HediyeGoster from "./HediyeGoster";
 import Yazdir from "./Yazdir";
 import Bilgi, { altSayfalar } from "./Bilgi";
 import { kalanGun } from "./Sadakat";
@@ -252,6 +253,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />
+    : gorunum.tur === "hediye" ? <HediyeGoster token={gorunum.token} />
     : gorunum.tur === "yazdir" ? <Yazdir no={gorunum.no} /> : null;
   if (tekSayfa) return <KatalogBaglami.Provider value={katalog}>{tekSayfa}</KatalogBaglami.Provider>;
 

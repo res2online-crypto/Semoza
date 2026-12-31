@@ -9,6 +9,7 @@ import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { yeniKimlik, yerelOku, yerelYaz } from "../lib/yerel";
 import { SatirOzeti, EkKartlari } from "./Sepet";
 import Ikon from "./Ikon";
+import HediyeEkle from "./HediyeEkle";
 import { ekUrunMu } from "../lib/urun";
 import { uygunDilimler } from "../lib/teslimat";
 import KonumSecimi from "./KonumSecimi";
@@ -88,6 +89,7 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
       <p className="siparis-no">{sonuc.no}</p>
       <p>Toplam: <b>{tl(sonuc.toplam)}</b></p>
       <p className="form-bilgi">Online ödeme henüz açık değil; sizden ödeme alınmadı. Takip için sipariş numarasını not edin.</p>
+      {!kurumsal && <HediyeEkle no={sonuc.no} telefon={tel} />}
       <button className="buton sepete" onClick={onTakip}>Siparişimi takip et</button>
       <button className="ince sepete" onClick={() => {
         sepetim.yukle(sonSepet);

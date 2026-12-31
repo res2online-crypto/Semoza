@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
 import { useKatalog } from "../lib/katalog";
 import { dilimYazisi } from "../lib/teslimat";
+import { magazaKoku } from "../lib/adres";
 
 type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -18,6 +19,15 @@ export default function SiparisDuzenle({ siparis: s, yukle }: { siparis: Satir; 
     sb().from("siparis_kalemleri").select("*").eq("siparis_id", s.id).order("id").then(({ data }) => setKalemler(data ?? []));
   }, [s.id, acik, sayac]);
   const mahalleler = k.mahalleler.filter((m) => m.aktif);
+  const [hediye, setHediye] = useState<Satir | null>(null);
+  useEffect(() => { sb().from("hediye_medya").select("*").eq("siparis_id", s.id).maybeSingle().then(({ data }) => setHediye(data)); }, [s.id, sayac]);
+  async function hediyeSil() {
+    if (!hediye || !confirm("Müşterinin eklediği fotoğraf, ses ve video silinsin mi? Geri alınamaz.")) return;
+    await sb().storage.from("hediye-medya").remove([hediye.foto, hediye.ses, hediye.video].filter(Boolean));
+    const { error } = await sb().from("hediye_medya").delete().eq("siparis_id", s.id);
+    setMesaj(error ? "Silinemedi." : "QR hediye silindi.");
+    if (!error) setHediye(null);
+  }
   const mevcut = mahalleler.find((m) => m.ilce === s.ilce && m.ad === s.mahalle);
   const celenkMi = (kod: string) => ["celenk", "ferforje"].includes(k.urunler.find((u) => u.kod === kod)?.tip ?? "");
 
@@ -35,6 +45,8 @@ export default function SiparisDuzenle({ siparis: s, yukle }: { siparis: Satir; 
   }
 
   return (
+    <>
+    {hediye && <p>🎁 QR hediye var: <a href={`${magazaKoku()}/#hediye-${hediye.token}`} target="_blank" rel="noreferrer">Aç</a> <button type="button" className="ince" onClick={hediyeSil}>Sil</button></p>}
     <details className="panel-satir" onToggle={(e) => setAcik((e.target as HTMLDetailsElement).open)}>
       <summary>✏️ Siparişi güncelle</summary>
       {acik && kalemler.length > 0 && (
@@ -63,5 +75,6 @@ export default function SiparisDuzenle({ siparis: s, yukle }: { siparis: Satir; 
       )}
       {mesaj && <p className="form-bilgi" role="status">{mesaj}</p>}
     </details>
+    </>
   );
 }

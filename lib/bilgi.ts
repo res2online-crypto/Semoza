@@ -34,6 +34,7 @@ export const bilgiSayfalari: Record<string, BilgiSayfasi> = {
     ["İşlenen veriler", "Ad soyad, telefon, e-posta, teslimat adresi ve işaretlenen konum, hediye mesajı, yüklenen görsel, sipariş geçmişi; teslimat sırasında kurye konumu."],
     ["Amaç ve hukuki sebep", "Siparişin hazırlanması ve teslimi (sözleşmenin ifası), yasal kayıt yükümlülükleri ve açık rıza verilmişse kampanya bildirimleri."],
     ["Alıcı bilgileri", "Sipariş veren, alıcının bilgilerini teslimat amacıyla paylaştığını kabul eder."],
+    ["QR kodlu hediye", "Eklediğiniz fotoğraf, ses ve video yalnızca karttaki kodu (bağlantıyı) bilenlerce görülür; teslimattan 90 gün sonra, sipariş iptal edilirse kısa süre içinde silinir."],
     ["Aktarım", "Veriler barındırma hizmeti sağlayıcılarında (yurt dışı sunucular) saklanır. Yurt dışı aktarım için gereken dayanak [AVUKAT BELİRLEYECEK]."],
     ["Haklarınız", "6698 sayılı Kanunun 11. maddesindeki haklarınız için [E-POSTA] adresine başvurabilirsiniz."],
   ] },

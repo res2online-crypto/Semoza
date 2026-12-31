@@ -219,6 +219,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
   const [kuryeler] = useTablo("kuryeler", "ad");
   const ozelGun = ayarlar.find((a) => a.anahtar === "ozel_gun")?.deger === "acik";
   const onayAcik = !ozelGun && ayarlar.find((a) => a.anahtar === "foto_onay")?.deger !== "kapali";
+  const qrAcik = ayarlar.find((a) => a.anahtar === "qr_hediye")?.deger !== "kapali";
   // Süresi dolan onaylar işlenir; liste açıkken 20 saniyede bir yenilenir.
   useEffect(() => {
     const z = setInterval(async () => { if (!document.hidden) { await sb().rpc("onay_suresi_dolanlar"); yukle(); } }, 20000);
@@ -402,6 +403,10 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
           {sahip && !ozelGun && <button className={onayAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={onayAcik}
             onClick={() => confirm(onayAcik ? "Fotoğraf onayı KAPATILSIN mı? Siparişler onaysız arabaya verilebilir." : "Fotoğraf onayı AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: onayAcik ? "kapali" : "acik" }).eq("anahtar", "foto_onay"), ayarYukle)}>
             Fotoğraf onayı: {onayAcik ? "AÇIK" : "KAPALI"}
+          </button>}
+          {sahip && <button className={qrAcik ? "yp-dugme" : "yp-dugme bos"} aria-pressed={qrAcik}
+            onClick={() => confirm(qrAcik ? "QR kodlu hediye KAPATILSIN mı?" : "QR kodlu hediye AÇILSIN mı?") && yap(sb().from("ayarlar").update({ deger: qrAcik ? "kapali" : "acik" }).eq("anahtar", "qr_hediye"), ayarYukle)}>
+            QR hediye: {qrAcik ? "AÇIK" : "KAPALI"}
           </button>}
         </div>
         {!liste.length ? <p className="hata">Sipariş bulunamadı</p> : (
@@ -591,7 +596,7 @@ function Kampanyalar({ yap }: { yap: Yap }) {
 
 function Ayarlar({ yap }: { yap: Yap }) {
   const [veri, yukle] = useTablo("ayarlar", "anahtar");
-  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru" && a.anahtar !== "satis_basladi" && !/^(seviye_|gumus_|altin_|ga4_|meta_pixel|tiktok_)/.test(a.anahtar)).map((a) => (
+  return <>{veri.filter((a) => !a.anahtar.startsWith("kapasite_") && !a.anahtar.startsWith("acilis_") && a.anahtar !== "foto_onay" && a.anahtar !== "qr_hediye" && a.anahtar !== "ozel_gun" && !(a.anahtar in siteVarsayilan) && a.anahtar !== "duyuru" && a.anahtar !== "satis_basladi" && !/^(seviye_|gumus_|altin_|ga4_|meta_pixel|tiktok_)/.test(a.anahtar)).map((a) => (
     <form className="panel-satir" key={a.anahtar} onSubmit={(e) => { e.preventDefault(); yap(sb().from("ayarlar").update({ deger: String(new FormData(e.currentTarget).get("deger")) }).eq("anahtar", a.anahtar), yukle); }}>
       <label>{ayarAdlari[a.anahtar] ?? a.anahtar}<input name="deger" defaultValue={a.deger} /></label>
       <button className="ince">Kaydet</button>

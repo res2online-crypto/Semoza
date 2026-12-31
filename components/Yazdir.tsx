@@ -3,6 +3,7 @@ import { useKatalog } from "../lib/katalog";
 import Cizim from "./Cicek";
 import { useEffect, useState } from "react";
 import KareKod from "./KareKod";
+import { magazaKoku } from "../lib/adres";
 import { sb } from "../lib/supabase";
 import { tarihYazisi } from "../lib/teslimat";
 
@@ -18,6 +19,13 @@ export default function Yazdir({ no }: { no: string }) {
   // Kurye paketleri karıştırmasın diye adresin yanına çiçeğin görseli basılır.
   const [hazir, setHazir] = useState<Record<string, string>>({});
   const { urunler } = useKatalog();
+  // Dijital hediye eklenmişse kartın yüzüne açan QR basılır (kurye kodu ayrıdır).
+  const [hediye, setHediye] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!s) return;
+    sb().from("hediye_medya").select("siparis_id,token").in("siparis_id", s.map((x) => (x as S & { id: string }).id))
+      .then(({ data }) => setHediye(Object.fromEntries((data ?? []).map((h) => [h.siparis_id, h.token]))));
+  }, [s]);
   useEffect(() => {
     if (!s) return;
     sb().from("onaylar").select("siparis_id,foto,durum").in("siparis_id", s.map((x) => (x as S & { id: string }).id))
@@ -47,6 +55,7 @@ export default function Yazdir({ no }: { no: string }) {
                 <div className="not-yuzu">
                   <p className="not-metni" style={{ fontSize: boy(metin) }}>{metin}</p>
                   <p className="not-gonderen">{!s.gonderen_gizli && `— ${s.gonderen_adi}`}</p>
+                  {hediye[(s as typeof s & { id: string }).id] && <div className="not-hediye"><KareKod metin={`${magazaKoku()}/#hediye-${hediye[(s as typeof s & { id: string }).id]}`} /><span>Sürprizini görmek için okut</span></div>}
                 </div>
                 <div className="adres-yuzu">
                   <p className="adres-ad">{s.alici_adi}</p>
