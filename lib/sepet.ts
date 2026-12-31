@@ -25,7 +25,15 @@ export function satirHatasi(s: Satir, mahalle: Mahalle | undefined, k: Katalog):
   return "";
 }
 
-// Sepet ve seçilen mahalle yalnızca müşterinin kendi telefonunda tutulur.
+// Sepet hatırlatması için yalnızca giriş yapmış üyenin ürün sayısı sunucuya gider.
+async function sunucuyaBildir(adet: number) {
+  try {
+    const { sb } = await import("./supabase");
+    if ((await sb().auth.getSession()).data.session) await sb().rpc("sepet_bildir", { p_adet: adet });
+  } catch { /* hatırlatma olmadan devam */ }
+}
+
+// Sepetin içeriği ve seçilen mahalle yalnızca müşterinin kendi telefonunda tutulur.
 export function useSepet() {
   const [sepet, setSepet] = useState<Satir[]>([]);
   const [mahalleId, setMahalle] = useState(0);
@@ -36,7 +44,7 @@ export function useSepet() {
     setMahalle(Number(yerelOku("semoza-mahalle", 0)) || 0);
   }, []);
 
-  const degistir = (f: (s: Satir[]) => Satir[]) => setSepet((eski) => { const yeni = f(eski); yerelYaz(ANAHTAR, yeni); return yeni; });
+  const degistir = (f: (s: Satir[]) => Satir[]) => setSepet((eski) => { const yeni = f(eski); yerelYaz(ANAHTAR, yeni); if (yeni.length !== eski.length) sunucuyaBildir(yeni.length); return yeni; });
 
   return {
     sepet, mahalleId,
