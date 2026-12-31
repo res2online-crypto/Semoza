@@ -84,10 +84,13 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
 
   if (sonuc) return (
     <section className="kap hesap">
-      <h1>Siparişiniz alındı</h1>
-      <p>Sipariş numaranız:</p>
-      <p className="siparis-no">{sonuc.no}</p>
-      <p>Toplam: <b>{tl(sonuc.toplam)}</b></p>
+      <div className="basari">
+        <span aria-hidden="true">✓</span>
+        <h1>Siparişiniz alındı</h1>
+        <p>Sipariş numaranız:</p>
+        <p className="siparis-no">{sonuc.no}</p>
+        <p>Toplam: <b>{tl(sonuc.toplam)}</b></p>
+      </div>
       <p className="form-bilgi">Online ödeme henüz açık değil; sizden ödeme alınmadı. Takip için sipariş numarasını not edin.</p>
       {!kurumsal && <HediyeEkle no={sonuc.no} telefon={tel} />}
       <button className="buton sepete" onClick={onTakip}>Siparişimi takip et</button>

@@ -35,6 +35,7 @@ import { cocuklar, menuOku } from "../lib/menu";
 import { OneriGorselleri, VideoAlani, Yuvarlaklar } from "./AnaAlanlar";
 import TanitimYazilari from "./TanitimYazilari";
 import Cizim from "./Cicek";
+import SayfaBasligi from "./SayfaBasligi";
 import Ikon from "./Ikon";
 import Listeleme from "./Listeleme";
 import UrunDetay from "./UrunDetay";
@@ -319,7 +320,16 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "favoriler" ? (
           <>
             <FavoriIndirimleri uyeId={uye?.id} urunler={urunler} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} />
-            {izgara("Favorilerim", urunler.filter((u) => favoriler.includes(u.kod)), "Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.")}
+            <div className="kap"><SayfaBasligi baslik="Favorilerim" alt="Beğendiğiniz çiçekler burada sizi bekliyor." /></div>
+            <section className="kap">
+              {favoriler.length ? <div className="izgara">{urunler.filter((u) => favoriler.includes(u.kod)).map(kart)}</div> : (
+                <div className="bos-vitrin">
+                  <i aria-hidden="true"><Cizim kap="buket" renk="#c2233b" /></i>
+                  <p>Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.</p>
+                  <button className="buton" onClick={() => listeAc("tum")}>Çiçeklere göz at</button>
+                </div>
+              )}
+            </section>
           </>
         ) : gorunum.tur === "kategoriler" ? (
           <section className="kap kategori-ekrani">

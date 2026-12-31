@@ -5,12 +5,12 @@ import { useKatalog } from "../lib/katalog";
 import { dilimYazisi, gunler, tarihYazisi, uygunDilimler } from "../lib/teslimat";
 
 export type DegisenKalem = { id: number; ad: string; urun_kodu?: string; tarih: string; saat: string; saat_yazi: string; celenk_yazisi?: string; secim?: { hediyeMesaji?: string } };
-type Props = { no: string; telefon: string; ilce: string; mahalle: string; not: string; kalemler: DegisenKalem[]; yenile: () => void };
+type Props = { no: string; telefon: string; ilce: string; mahalle: string; adres: string; not: string; kalemler: DegisenKalem[]; yenile: () => void };
 
-// Müşteri, sipariş arabaya verilene kadar gün, saat ve yazıları değiştirebilir veya iptal edebilir.
-export default function SiparisDegistir({ no, telefon, ilce, mahalle, not, kalemler, yenile }: Props) {
+// Müşteri, sipariş arabaya verilene kadar gün, saat, adres ve yazıları değiştirebilir veya iptal edebilir.
+export default function SiparisDegistir({ no, telefon, ilce, mahalle, adres, not, kalemler, yenile }: Props) {
   const k = useKatalog();
-  const [acik, setAcik] = useState<"" | "zaman" | "not" | "iptal">("");
+  const [acik, setAcik] = useState<"" | "zaman" | "adres" | "not" | "iptal">("");
   const [bilgi, setBilgi] = useState("");
   const [bekliyor, setBekliyor] = useState(false);
   const yer = k.mahalleler.find((m) => m.ilce === ilce && m.ad === mahalle);
@@ -22,14 +22,28 @@ export default function SiparisDegistir({ no, telefon, ilce, mahalle, not, kalem
     if (error) return setBilgi(error.code === "P0001" ? error.message : hataMesaji(error));
     setBilgi(basarili); setAcik(""); yenile();
   }
-  const dugme = (x: "zaman" | "not" | "iptal", ad: string) => (
+  const dugme = (x: "zaman" | "adres" | "not" | "iptal", ad: string) => (
     <button type="button" className="ince" aria-pressed={acik === x} onClick={() => { setBilgi(""); setAcik(acik === x ? "" : x); }}>{ad}</button>
   );
 
   return (
     <div className="siparis-degistir">
-      <div className="takip-dugmeler">{dugme("zaman", "Gün / saat değiştir")}{dugme("not", "Notu güncelle")}{dugme("iptal", "Siparişi iptal et")}</div>
+      <div className="takip-dugmeler">{dugme("zaman", "Gün / saat değiştir")}{dugme("adres", "Adresi güncelle")}{dugme("not", "Notu güncelle")}{dugme("iptal", "Siparişi iptal et")}</div>
       {acik === "zaman" && kalemler.map((x) => <ZamanFormu key={x.id} x={x} mahalle={yer} bekliyor={bekliyor} kaydet={(tarih, saat) => calistir(() => sb().rpc("siparis_zaman_degistir", { p_no: no, p_telefon: telefon, p_kalem: x.id, p_tarih: tarih, p_saat: saat }), "Teslimat zamanı güncellendi.")} />)}
+      {acik === "adres" && (
+        <form className="panel-satir" onSubmit={(e) => {
+          e.preventDefault();
+          const v = new FormData(e.currentTarget);
+          calistir(() => sb().rpc("siparis_adres_degistir", { p_no: no, p_telefon: telefon, p_mahalle: Number(v.get("mahalle")), p_adres: String(v.get("adres")) }), "Teslimat adresi güncellendi.");
+        }}>
+          <label>Mahalle<select name="mahalle" required defaultValue={yer?.id ?? ""}>
+            <option value="">Mahalle seçin</option>
+            {k.mahalleler.filter((m) => m.aktif).map((m) => <option key={m.id} value={m.id}>{m.ilce} / {m.ad}</option>)}
+          </select></label>
+          <label>Açık adres<textarea name="adres" rows={3} required minLength={5} maxLength={300} defaultValue={adres} /></label>
+          <button className="buton" disabled={bekliyor}>Adresi kaydet</button>
+        </form>
+      )}
       {acik === "not" && (
         <form className="panel-satir" onSubmit={(e) => {
           e.preventDefault();

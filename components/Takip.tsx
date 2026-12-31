@@ -1,4 +1,5 @@
 "use client";
+import SayfaBasligi from "./SayfaBasligi";
 import { useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji, onizlemeMi } from "../lib/supabase";
 import { tl } from "../lib/arama";
@@ -20,7 +21,7 @@ export const durumAdlari: Record<string, string> = {
 const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
 
 type Kalem = { id: number; ad: string; adet: number; tarih: string; saat: string; saat_yazi: string; urun_kodu?: string; celenk_yazisi?: string; secim?: { hediyeMesaji?: string } };
-type SiparisBilgi = { kurumsal?: boolean; siparis_notu?: string; ilce?: string; mahalle?: string; no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
+type SiparisBilgi = { kurumsal?: boolean; siparis_notu?: string; ilce?: string; mahalle?: string; acik_adres?: string; no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
 
 // Kuş uçuşu mesafeden yaklaşık varış süresi (şehir içi 25 km/sa)
 export function varisDakika(a: Nokta, b: Nokta) {
@@ -76,7 +77,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       {s.durum === "teslim_edildi" && <TeslimatPuani no={s.no} telefon={telefon} />}
       {!s.kurumsal && ["yeni", "odeme_onaylandi", "hazirlaniyor", "hazir"].includes(s.durum)
         ? <>
-          <SiparisDegistir no={s.no} telefon={telefon} ilce={s.ilce ?? ""} mahalle={s.mahalle ?? ""} not={s.siparis_notu ?? ""} kalemler={s.kalemler} yenile={() => setYenile((n) => n + 1)} />
+          <SiparisDegistir no={s.no} telefon={telefon} ilce={s.ilce ?? ""} mahalle={s.mahalle ?? ""} adres={s.acik_adres ?? ""} not={s.siparis_notu ?? ""} kalemler={s.kalemler} yenile={() => setYenile((n) => n + 1)} />
           <HediyeEkle no={s.no} telefon={telefon} />
         </>
         : s.durum === "kuryede" && <p className="form-bilgi">Siparişiniz yola çıktığı için buradan değiştirilemez. Bize ulaşın.</p>}
@@ -224,7 +225,7 @@ export default function Takip() {
   }
   return (
     <section className="kap hesap">
-      <h1>Sipariş takibi</h1>
+      <SayfaBasligi baslik="Sipariş takibi" alt="Çiçeğiniz nerede? Numaranız ve telefonunuzla hemen bakın." />
       <form onSubmit={ara}>
         <label>Sipariş numarası<input name="no" autoCapitalize="characters" autoCorrect="off" maxLength={20} required /></label>
         <label>Gönderen telefonu<input name="telefon" type="tel" maxLength={20} required /></label>

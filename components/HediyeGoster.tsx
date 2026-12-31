@@ -1,4 +1,5 @@
 "use client";
+import SayfaBasligi from "./SayfaBasligi";
 import { useEffect, useState } from "react";
 import { sb } from "../lib/supabase";
 import Logo from "./Logo";
@@ -16,14 +17,14 @@ export default function HediyeGoster({ token }: { token: string }) {
   return (
     <main className="kap onay-sayfa hediye-sayfa">
       <div className="onay-marka"><Logo magaza /></div>
-      {!h ? <p>{bilgi}</p> : (<>
-        <h1>Size bir sürpriz var 🌸</h1>
+      {!h ? <p className="hediye-kart">{bilgi}</p> : (<div className="hediye-kart">
+        <SayfaBasligi baslik="Size bir sürpriz var" alt="Sizi düşünen biri bunu hazırladı." />
         {h.foto && <img src={hediyeAdresi(h.foto)} alt="Size gönderilen fotoğraf" />}
         {h.video && <video controls playsInline src={hediyeAdresi(h.video)} />}
         {h.ses && <audio controls src={hediyeAdresi(h.ses)} />}
-        {h.mesaj && <p className="satirli">{h.mesaj}</p>}
-        {h.gonderen && <p><b>— {h.gonderen}</b></p>}
-      </>)}
+        {h.mesaj && <blockquote className="satirli">{h.mesaj}</blockquote>}
+        {h.gonderen && <p className="imza">— {h.gonderen}</p>}
+      </div>)}
     </main>
   );
 }

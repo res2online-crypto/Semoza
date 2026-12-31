@@ -1,4 +1,5 @@
 "use client";
+import SayfaBasligi from "./SayfaBasligi";
 import { bilgiSayfalari, sorular } from "../lib/bilgi";
 import { sadelestir } from "../lib/arama";
 import { useKatalog } from "../lib/katalog";
@@ -57,7 +58,7 @@ export default function Bilgi({ sayfa }: { sayfa: string }) {
   const s = ozel ? { baslik: ozel.baslik, taslak: ozel.taslak, bolumler: sayfaBolumleri(ozel.icerik) } : bilgiSayfalari[sayfa];
   return (
     <section className="kap hesap bilgi">
-      <h1>{sayfa === "iletisim" ? ayar.iletisim_baslik || "İletişim ve destek" : s?.baslik ?? (hazir ? "Sayfa bulunamadı" : "Yükleniyor…")}</h1>
+      <SayfaBasligi baslik={sayfa === "iletisim" ? ayar.iletisim_baslik || "İletişim ve destek" : s?.baslik ?? (hazir ? "Sayfa bulunamadı" : "Yükleniyor…")} alt={sayfa === "iletisim" ? "Size yardımcı olmaktan mutluluk duyarız." : sayfa === "sss" ? "Merak ettikleriniz burada." : undefined} />
       {sayfa === "iletisim" && <Destek />}
       {s?.taslak && <p className="form-bilgi">TASLAK: Bu metin avukat onayından geçmedi ve henüz geçerli değildir.</p>}
       {s?.bolumler.map(([b, m], i) => sayfa === "sss"
