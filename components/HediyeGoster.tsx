@@ -13,6 +13,7 @@ export default function HediyeGoster({ token }: { token: string }) {
   const [bilgi, setBilgi] = useState("Hediyeniz açılıyor…");
   useEffect(() => {
     sb().rpc("hediye_ac", { p_token: token }).then(({ data }) => (data ? setH(data as H) : setBilgi("Bu hediye artık görüntülenemiyor.")));
+    sb().rpc("hediye_acildi", { p_token: token }).then(() => {});
   }, [token]);
   return (
     <main className="kap onay-sayfa hediye-sayfa">
