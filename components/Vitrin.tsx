@@ -61,9 +61,8 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici, altDairel
   return (
     <div className="kap vitrin">
       {buyuk()}
-      {kartlar}
-      {afis("dogum", "Kutlama", ayar.dogum_baslik, (ayar.dogum_dugme || "").toLocaleUpperCase("tr"), ayar.dogum_kategori, ayar.dogum_gorsel, "buket", "#f6c9d3", "lila")}
-      {altDaireler}
+      {kartlar.slice(0, 2)}
+      {/* Hatırlatıcı ve Hediye Bulucu, afiş sıralarının arasında durur. */}
       <div className="vitrin-kisayol">
         <button className="yesil" onClick={onHatirlatici}><i>📅</i><span><b>Hatırlatıcı</b><small>Özel gün ekle ›</small></span></button>
         <button className="seftali" aria-expanded={bulucu} onClick={() => setBulucu(!bulucu)}><i>🎁</i><span><b>Hediye Bulucu</b><small>Hediyeni bul ›</small></span></button>
@@ -74,6 +73,9 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici, altDairel
           {simgeler.map(([i, ad, etiket]) => <button key={ad} onClick={() => listeAc(etiket === "dogum" ? ayar.dogum_kategori : etiket)}><i>{i}</i>{ad}</button>)}
         </div>
       )}
+      {kartlar.slice(2)}
+      {afis("dogum", "Kutlama", ayar.dogum_baslik, (ayar.dogum_dugme || "").toLocaleUpperCase("tr"), ayar.dogum_kategori, ayar.dogum_gorsel, "buket", "#f6c9d3", "lila")}
+      {altDaireler}
     </div>
   );
 }
