@@ -78,7 +78,7 @@ export function YuvarlakPanel({ anahtar, ustMu, yap }: { anahtar: string; ustMu:
     ek={(doldur) => <><p className="kucuk">Liste boşken sitede kategorileriniz görünür. Onları buraya alıp değiştirebilir veya sıfırdan ekleyebilirsiniz.</p><button type="button" className="ince" onClick={() => doldur(hazirlar)}>Şu an görünenleri listeye al</button></>}
     satir={(x, degis) => <>
       {x.gorsel && <img className="daire-onizleme" src={x.gorsel} alt="" />}
-      <GorselSec baslik="Resim yükle" olcu="Ölçü: 600 × 600 piksel (kare). Yuvarlak içinde görünür, köşeler kesilir." deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
+      <GorselSec baslik="Resim yükle" olcu={ustMu ? "Ölçü: 600 × 600 piksel (kare). Telefonda yuvarlak, bilgisayarda üstte kemer içinde görünür; çiçek ortada, kenarlarda biraz boşluk olsun." : "Ölçü: 600 × 600 piksel (kare). Yuvarlak içinde görünür, köşeler kesilir."} deger={x.gorsel} sec={(gorsel) => degis({ gorsel })} />
       <label>Altındaki yazı<input maxLength={30} value={x.ad} onChange={(e) => degis({ ad: e.target.value })} /></label>
       <Kategoriler deger={x.kategori} sec={(kategori) => degis({ kategori })} liste={veri.kategoriler} />
     </>} />;

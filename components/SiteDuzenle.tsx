@@ -39,7 +39,7 @@ function olcu(ad: string, baslik: string) {
   if (ad === "afis_gorsel") return "Ölçü: 1200 × 900 piksel (yatay). Kenarlar kırpılabilir, önemli kısım ortada olsun.";
   if (ad === "dogum_gorsel" || /^kart\d_gorsel$/.test(ad)) return "Ölçü: 800 × 800 piksel (kare). Yarım daire içinde görünür, çiçek ortada olsun.";
   if (ad === "gorsel" && baslik.startsWith("Kapak")) return "Ölçü: 1200 × 600 piksel (yatay). Üstten ve alttan biraz kırpılabilir.";
-  if (ad === "gorsel") return "Ölçü: 600 × 600 piksel (kare). Yuvarlak içinde görünür, köşeler kesilir.";
+  if (ad === "gorsel") return "Ölçü: 600 × 600 piksel (kare). Telefonda yuvarlak, bilgisayarda üstte kemer içinde görünür; çiçek ortada, kenarlarda biraz boşluk olsun.";
   return "";
 }
 
