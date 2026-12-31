@@ -225,7 +225,7 @@ export default function Takip() {
   }
   return (
     <section className="kap hesap">
-      <SayfaBasligi baslik="Sipariş takibi" alt="Çiçeğiniz nerede? Numaranız ve telefonunuzla hemen bakın." />
+      <SayfaBasligi sayfa="takip" />
       <form onSubmit={ara}>
         <label>Sipariş numarası<input name="no" autoCapitalize="characters" autoCorrect="off" maxLength={20} required /></label>
         <label>Gönderen telefonu<input name="telefon" type="tel" maxLength={20} required /></label>

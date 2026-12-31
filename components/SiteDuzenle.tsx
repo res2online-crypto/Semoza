@@ -36,6 +36,8 @@ export async function gorselYukle(dosya: File, oldugu_gibi = false) {
 // Her görselin yanında tasarım ölçüsü yazar. (Hazır tasarım kutularında ölçü başlığın içindedir.)
 function olcu(ad: string, baslik: string) {
   if (ad === "logo_gorsel") return "Ölçü: 600 × 160 piksel (yatay). Arka planı boş (şeffaf) PNG olsun.";
+  if (/^baslik_.*_(sol|sag)$/.test(ad)) return "Ölçü: 300 × 340 piksel (dikey). Arka planı boş (şeffaf) PNG olsun.";
+  if (/^baslik_.*_gorsel$/.test(ad)) return "Ölçü: 1600 × 500 piksel (yatay). Telefonda yanları kırpılır, önemli kısım ortada olsun.";
   if (ad === "afis_gorsel") return "Ölçü: 1200 × 900 piksel (yatay). Kenarlar kırpılabilir, önemli kısım ortada olsun.";
   if (ad === "dogum_gorsel" || /^kart\d_gorsel$/.test(ad)) return "Ölçü: 800 × 800 piksel (kare). Yarım daire içinde görünür, çiçek ortada olsun.";
   if (ad === "gorsel" && baslik.startsWith("Kapak")) return "Ölçü: 1200 × 600 piksel (yatay). Üstten ve alttan biraz kırpılabilir.";
@@ -56,7 +58,7 @@ export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: s
           const d = e.target.files?.[0]; e.target.value = "";
           if (!d) return;
           setBekliyor(true);
-          const yeni = await gorselYukle(d, ad === "logo_gorsel");
+          const yeni = await gorselYukle(d, ad === "logo_gorsel" || /^baslik_.*_(sol|sag)$/.test(ad));
           setBekliyor(false);
           if (yeni) setAdres(yeni);
         }} />
@@ -67,7 +69,7 @@ export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: s
 }
 
 // Ayar anahtarları: [anahtar, başlık, tür]
-type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori" | "renk" | "yazi" | "renksec")?];
+type Alan = [string, string, ("metin" | "uzun" | "sayfa" | "gorsel" | "kategori" | "renk" | "yazi" | "renksec" | "cicek")?];
 
 // Boş bırakılırsa hazır renk kullanılır.
 function RenkSec({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: string }) {
@@ -98,6 +100,7 @@ export function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
           {tur === "sayfa" ? <textarea name={a} rows={10} maxLength={4000} defaultValue={deger(a)} />
             : tur === "uzun" ? <textarea name={a} rows={4} maxLength={2000} defaultValue={deger(a)} />
             : tur === "kategori" ? <select name={a} defaultValue={deger(a)}><option value="tum">Tüm ürünler</option>{deger(a) && deger(a) !== "tum" && !kategoriler.some((k) => k.etiket === deger(a)) && <option value={deger(a)}>{deger(a)}</option>}{kategoriler.map((k) => <option key={k.etiket} value={k.etiket}>{k.ad}</option>)}</select>
+            : tur === "cicek" ? <select name={a} defaultValue={deger(a)}><option value="">Göster</option><option value="gizle">Gizle</option></select>
             : tur === "renk" ? <select name={a} defaultValue={deger(a)}>{renkler.map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}</select>
             : tur === "yazi" ? <select name={a} defaultValue={deger(a)}>{Object.entries(yaziTipleri).map(([k, v]) => <option key={k} value={k}>{v.ad}</option>)}</select>
             : <input name={a} maxLength={200} defaultValue={deger(a)} />}
@@ -108,11 +111,32 @@ export function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
   );
 }
 
+// Çiçekli sayfa başlıkları. Telefon ve bilgisayar aynı ayarı kullanır.
+function SayfaBasliklari({ yap }: { yap: Yap }) {
+  const sayfalar: [string, string][] = [["takip", "Sipariş takibi"], ["giris", "Giriş"], ["iletisim", "İletişim ve destek"], ["sss", "Sıkça sorulan sorular"], ["favori", "Favorilerim"], ["hediye", "QR hediye sayfası"], ["bilgi", "Diğer bilgi ve yasal sayfalar"]];
+  const alanlar = (s: string): Alan[] => [
+    ...(s === "bilgi" ? [] : [[s === "iletisim" ? "iletisim_baslik" : `baslik_${s}`, "Başlık"] as Alan]),
+    [`baslik_${s}_alt`, "Alt yazı (boşsa görünmez)"],
+    [`baslik_${s}_cicek`, "Kenarlardaki çiçek çizimleri", "cicek"],
+    [`baslik_${s}_sol`, "Sol görsel yükle (boşsa çizim görünür)", "gorsel"],
+    [`baslik_${s}_sag`, "Sağ görsel yükle (boşsa çizim görünür)", "gorsel"],
+    [`baslik_${s}_gorsel`, "Arka plan görseli yükle (boşsa renk görünür)", "gorsel"],
+    [`baslik_${s}_zemin`, "Arka plan rengi", "renksec"],
+    [`baslik_${s}_yazi_renk`, "Yazı rengi", "renksec"],
+  ];
+  return <>
+    <h3>Sayfa başlıkları</h3>
+    <p className="kucuk">Sayfaların üstündeki çiçekli alanlar. Telefonda ve bilgisayarda birlikte değişir.</p>
+    {sayfalar.map(([s, ad]) => <Ek key={s} baslik={ad}><AyarFormu yap={yap} alanlar={alanlar(s)} /></Ek>)}
+  </>;
+}
+
 export function Gorunum({ yap }: { yap: Yap }) {
   return (
     <>
       <p className="kucuk">Logo görseli yüklerseniz logo yazısının yerine o görünür. Kaydet'e basmayı unutmayın.</p>
       <AyarFormu yap={yap} alanlar={[["logo_yazi", "Logo yazısı"], ["logo_gorsel", "Logo görseli yükle", "gorsel"], ["renk", "Site ana rengi", "renk"], ["yazi_tipi", "Yazı şekli", "yazi"], ["duyuru", "En üstteki duyuru yazısı"]]} />
+      <SayfaBasliklari yap={yap} />
     </>
   );
 }

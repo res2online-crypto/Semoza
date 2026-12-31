@@ -18,7 +18,7 @@ export default function HediyeGoster({ token }: { token: string }) {
     <main className="kap onay-sayfa hediye-sayfa">
       <div className="onay-marka"><Logo magaza /></div>
       {!h ? <p className="hediye-kart">{bilgi}</p> : (<div className="hediye-kart">
-        <SayfaBasligi baslik="Size bir sürpriz var" alt="Sizi düşünen biri bunu hazırladı." />
+        <SayfaBasligi sayfa="hediye" />
         {h.foto && <img src={hediyeAdresi(h.foto)} alt="Size gönderilen fotoğraf" />}
         {h.video && <video controls playsInline src={hediyeAdresi(h.video)} />}
         {h.ses && <audio controls src={hediyeAdresi(h.ses)} />}

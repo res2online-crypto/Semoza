@@ -320,7 +320,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
         ) : gorunum.tur === "favoriler" ? (
           <>
             <FavoriIndirimleri uyeId={uye?.id} urunler={urunler} onUrun={(u) => ac({ tur: "urun", slug: u.slug })} />
-            <div className="kap"><SayfaBasligi baslik="Favorilerim" alt="Beğendiğiniz çiçekler burada sizi bekliyor." /></div>
+            <div className="kap"><SayfaBasligi sayfa="favori" /></div>
             <section className="kap">
               {favoriler.length ? <div className="izgara">{urunler.filter((u) => favoriler.includes(u.kod)).map(kart)}</div> : (
                 <div className="bos-vitrin">

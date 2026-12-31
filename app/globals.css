@@ -1179,3 +1179,8 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
   .satin-al{left:50%;right:auto;transform:translateX(-50%);width:min(760px,calc(100% - 180px));bottom:14px;border:1px solid var(--cizgi);border-radius:20px;box-shadow:0 10px 32px rgba(20,50,35,.18)}
 }
 @media screen and (min-width:900px){.vitrin>.buyuk-afis{min-height:300px}.vitrin>.buyuk-afis .resim{min-height:250px}}
+
+/* Panelden seçilen başlık rengi ve görseli */
+.sayfa-basligi[style*="--bg"],.bilgi>div.sayfa-basligi[style*="--bg"],main.gecis .bilgi>div.sayfa-basligi[style*="--bg"]{background:var(--bg)}
+.sayfa-basligi[style*="--by"] h1,.sayfa-basligi[style*="--by"] p,.kap .sayfa-basligi[style*="--by"] h1{color:var(--by)}
+.sayfa-basligi i img{width:100%;height:100%;object-fit:contain;object-position:bottom}

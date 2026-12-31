@@ -92,7 +92,18 @@ export const siteVarsayilan: Record<string, string> = {
   "yazi3_metin": "- Gül: Sevgiyi anlatmanın en klasik yolu. Kırmızı tutkuyu, beyaz saflığı, pembe zarafeti çağrıştırır.\n- Orkide: Uzun ömürlü ve şık; ev ve iş yeri hediyesi olarak çok sevilir.\n- Lilyum: Gösterişli çiçekleri ve güzel kokusuyla özel günlere yakışır.\n- Papatya: Sade, neşeli ve samimi bir sürpriz.\n- Mevsim buketleri: Mevsimin taze çiçekleriyle hazırlanan renkli seçenekler.",
   "yazi4_baslik": "Özel günler için çiçek",
   "yazi4_metin": "- Doğum günü: Renkli ve neşeli aranjmanlarla yeni yaşı kutlayın.\n- Yıl dönümü: Güller ve özel tasarımlarla birlikte geçen yılları hatırlatın.\n- Sevgililer günü ve anneler günü: Siparişinizi önceden planlayıp gününü ve saatini seçin.\n- Açılış ve kutlama: Çelenk ve ferforje ile iyi dileklerinizi iletin.\n- Geçmiş olsun: İçinizi ferahlatan sade çiçeklerle yanında olduğunuzu gösterin.",
-  "alt_yazi": "Dizayn Çiçek · Yalnızca Gaziantep içine teslimat."
+  "alt_yazi": "Dizayn Çiçek · Yalnızca Gaziantep içine teslimat.",
+  "baslik_takip": "Sipariş takibi",
+  "baslik_takip_alt": "Çiçeğiniz nerede? Numaranız ve telefonunuzla hemen bakın.",
+  "baslik_giris": "Giriş yap",
+  "baslik_giris_alt": "Siparişleriniz, adresleriniz ve puanlarınız tek yerde.",
+  "baslik_iletisim_alt": "Size yardımcı olmaktan mutluluk duyarız.",
+  "baslik_sss": "Sıkça sorulan sorular",
+  "baslik_sss_alt": "Merak ettikleriniz burada.",
+  "baslik_favori": "Favorilerim",
+  "baslik_favori_alt": "Beğendiğiniz çiçekler burada sizi bekliyor.",
+  "baslik_hediye": "Size bir sürpriz var",
+  "baslik_hediye_alt": "Sizi düşünen biri bunu hazırladı."
 };
 
 // Beyaz yazının okunabildiği koyu renkler

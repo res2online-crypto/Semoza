@@ -56,7 +56,7 @@ export default function Hesap({ ilkBolum = "", ilkMod = "giris", kurumsal = fals
   const baslik = { giris: "Giriş yap", uye: "Üye ol", kurumsal: "Kurumsal üye ol", unuttum: "Şifremi unuttum" }[mod];
   return (
     <section className="kap hesap">
-      <SayfaBasligi baslik={baslik} alt="Siparişleriniz, adresleriniz ve puanlarınız tek yerde." />
+      <SayfaBasligi sayfa="giris" baslik={mod === "giris" ? undefined : baslik} />
       {mod === "kurumsal" && <p className="kucuk">Firmanız adına hesap açın. E-postanızı onaylayıp giriş yaptıktan sonra firma bilgilerinizi ve vergi levhanızı göndereceksiniz.</p>}
       <form key={mod} onSubmit={(e) => {
         const v = oku(e);
