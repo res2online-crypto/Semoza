@@ -261,7 +261,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
       {/* Sade ekranlarda üst bölüm yalnızca bilgisayarda görünür. */}
       {!odemeEkrani && <header className={sade ? "magaza-ust yalniz-pc" : "magaza-ust"}>
-        <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo /></button>
+        <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo magaza /></button>
         <form className="arama kap" onSubmit={(e) => e.preventDefault()} role="search">
           <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
@@ -405,7 +405,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             </div>
           </div>
           <div className="alt-marka">
-            <div className="alt-logo"><Logo /></div>
+            <div className="alt-logo"><Logo magaza /></div>
             <p className="satirli alt-yazi">{ayar.alt_yazi}</p>
             <div className="alt-sosyal">
               {([["Instagram", ayar.instagram], ["Facebook", ayar.facebook], ["X", ayar.x_adresi]] as const).filter(([, adres]) => adres?.startsWith("https://")).map(([ad, adres]) => <a key={ad} href={adres} target="_blank" rel="noreferrer">{ad}</a>)}

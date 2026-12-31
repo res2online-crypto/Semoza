@@ -38,7 +38,7 @@ export default function Onay({ token }: { token: string }) {
     oku();
   }
 
-  const marka = <p className="onay-marka"><Logo simge={false} /></p>;
+  const marka = <p className="onay-marka"><Logo simge={false} magaza /></p>;
   if (!b) return <main className="kap hesap onay-sayfa">{marka}<p>{hata || "Yükleniyor…"}</p></main>;
   const bekliyor = b.durum === "bekliyor" && !b.kapali;
   const sure = `${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, "0")}`;

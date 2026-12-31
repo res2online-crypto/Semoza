@@ -2,10 +2,11 @@
 import { useKatalog } from "../lib/katalog";
 
 // Panelden yüklenen logo görseli; yoksa yaprak simgesi ve yazı.
-export default function Logo({ simge = true }: { simge?: boolean }) {
+// "magaza": müşterinin gördüğü yerler. Yönetim paneli eski logoyu korur.
+export default function Logo({ simge = true, magaza = false }: { simge?: boolean; magaza?: boolean }) {
   const { ayar } = useKatalog();
   if (ayar.logo_gorsel) return <img className="logo-gorsel" src={ayar.logo_gorsel} alt={ayar.logo_yazi} />;
-  if (ayar.logo_yazi === "Dizayn Çiçek") return <img className="logo-marka" src="/logo-dc2.png" alt="Dizayn Çiçek" />;
+  if (ayar.logo_yazi === "Dizayn Çiçek") return <img className="logo-marka" src={magaza ? "/logo-magaza.png" : "/logo-dc2.png"} alt="Dizayn Çiçek" />;
   return (
     <>
       {simge && (
