@@ -874,7 +874,7 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
       {sekme === "Reklam" && <>{sahip && <TakipKimlikleri />}<ReklamPaneli yap={yap} /></>}
       {sekme.startsWith("rapor-") && <Raporlar key={sekme} sayfa={sekme} />}
       {sekme === "Kuryeler" && <Kuryeler yap={yap} />}
-      {sekme === "Bildirimler" && <><BildirimPaneli sahip={sahip} />{sahip && <MesajAyarlari />}</>}
+      {sekme === "Bildirimler" && <><BildirimPaneli sahip={sahip} />{sahip && <><details className="panel-satir"><summary>Teslimattan sonra puan sorusu</summary><p className="kucuk">Bildirimi açık üyelere otomatik gider (09:00–21:00 arası). Bildirim metnini aşağıdaki mesaj ayarlarından değiştirebilirsiniz. Üye olmayanlara sipariş detayındaki WhatsApp düğmesiyle siz gönderirsiniz.</p><AyarFormu yap={yap} alanlar={[["puan_sor_saat", "Teslimattan kaç saat sonra sorulsun (0 yazarsanız kapanır)"]]} /></details><MesajAyarlari /></>}</>}
       {sekme === "Hatalar" && <HataKayitlari />}
       {sekme === "Gorunum" && <Gorunum yap={yap} />}
       {sekme === "Acilis" && <AcilisPaneli />}

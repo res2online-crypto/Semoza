@@ -2,11 +2,11 @@
 export type Gorunum =
   | { tur: "ana" } | { tur: "liste"; etiket: string } | { tur: "urun"; slug: string } | { tur: "bilgi"; sayfa: string }
   | { tur: "kategoriler" } | { tur: "favoriler" } | { tur: "hesap" } | { tur: "sepet" } | { tur: "siparis" } | { tur: "takip" } | { tur: "yonetim" } | { tur: "kurumsal" } | { tur: "rehber"; yazi?: string } | { tur: "blog" }
-  | { tur: "kurye"; token: string } | { tur: "onay"; token: string } | { tur: "hediye"; token: string } | { tur: "yazdir"; no: string };
+  | { tur: "kurye"; token: string } | { tur: "onay"; token: string } | { tur: "hediye"; token: string } | { tur: "puan"; token: string } | { tur: "yazdir"; no: string };
 
 const onizleme = () => Boolean((window as { __onizleme?: boolean }).__onizleme);
 const basit = ["kategoriler", "favoriler", "hesap", "sepet", "siparis", "takip", "yonetim", "kurumsal", "rehber", "blog"] as const;
-const parcali = { kategori: ["liste", "etiket"], urun: ["urun", "slug"], bilgi: ["bilgi", "sayfa"], kurye: ["kurye", "token"], onay: ["onay", "token"], hediye: ["hediye", "token"], yazdir: ["yazdir", "no"], rehber: ["rehber", "yazi"] } as const;
+const parcali = { kategori: ["liste", "etiket"], urun: ["urun", "slug"], bilgi: ["bilgi", "sayfa"], kurye: ["kurye", "token"], onay: ["onay", "token"], hediye: ["hediye", "token"], puan: ["puan", "token"], yazdir: ["yazdir", "no"], rehber: ["rehber", "yazi"] } as const;
 
 export function adresYaz(g: Gorunum) {
   const [ad, yol] =

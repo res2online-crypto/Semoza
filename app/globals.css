@@ -1196,3 +1196,9 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .son-sayac{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--yesil-acik);color:var(--yesil);font-size:.85rem}
 .son-sayac strong{font-size:1.35rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .son-sayac.kapali{background:#fdf0d5;color:#8a5a00}
+.puan-davet{padding-top:20px;text-align:center}
+.puan-davet .yildiz-sec{display:flex;justify-content:center;gap:4px}
+.puan-davet .yildiz-sec button{font-size:2.4rem;min-width:52px;min-height:56px;color:#e2a21b}
+.puan-davet label{display:block;text-align:left}
+.puan-davet textarea{display:block;width:100%;font-size:16px;border:1.5px solid var(--cizgi);border-radius:14px;padding:10px 12px}
+.puan-davet>a{display:block;margin-top:12px;text-align:center;text-decoration:none}

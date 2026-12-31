@@ -4,6 +4,7 @@ import { sb, hataMesaji } from "../lib/supabase";
 import { tl } from "../lib/arama";
 import { bugun, tarihYazisi } from "../lib/teslimat";
 import SiparisDuzenle from "./SiparisDuzenle";
+import PuanSor from "./PuanSor";
 import { kayitSatirlari, type Kayit } from "./Operasyon";
 
 type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -33,6 +34,7 @@ export default function SiparisIslemleri({ siparis: s, sahip, yukle }: { siparis
 
   return (
     <>
+      {s.durum === "teslim_edildi" && <PuanSor id={s.id} telefon={s.gonderen_telefon} />}
       {iptal && s.iptal_sebebi && <p className="hata">İptal sebebi: {s.iptal_sebebi}</p>}
       {s.ilk_toplam != null && <p>Tutar düzeltildi: {tl(s.ilk_toplam)} → {tl(s.toplam)} ({s.duzeltme_sebebi})</p>}
       {iade && <p>İade edilen: <b>{tl(iade.tutar)}</b>{iade.sebep && ` (${iade.sebep})`}</p>}
