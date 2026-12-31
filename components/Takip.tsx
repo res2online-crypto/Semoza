@@ -10,6 +10,7 @@ import { fotografKucult } from "../lib/kucult";
 import { yerelYaz } from "../lib/yerel";
 import { DestekFormu, TeslimatPuani } from "./Talepler";
 import { paylas, takvimeEkle } from "../lib/takvim";
+import SiparisDegistir from "./SiparisDegistir";
 
 export const durumAdlari: Record<string, string> = {
   yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
@@ -17,8 +18,8 @@ export const durumAdlari: Record<string, string> = {
 };
 const asamalar = ["yeni", "hazirlaniyor", "kuryede", "teslim_edildi"];
 
-type Kalem = { ad: string; adet: number; tarih: string; saat_yazi: string; urun_kodu?: string; secim?: { hediyeMesaji?: string } };
-type SiparisBilgi = { no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
+type Kalem = { id: number; ad: string; adet: number; tarih: string; saat: string; saat_yazi: string; urun_kodu?: string; celenk_yazisi?: string; secim?: { hediyeMesaji?: string } };
+type SiparisBilgi = { kurumsal?: boolean; siparis_notu?: string; ilce?: string; mahalle?: string; no: string; durum: string; toplam: number; sorun: string; lat: number | null; lng: number | null; onay: string | null; kurye: (Nokta & { zaman: string }) | null; kalemler: Kalem[] };
 
 // Kuş uçuşu mesafeden yaklaşık varış süresi (şehir içi 25 km/sa)
 export function varisDakika(a: Nokta, b: Nokta) {
@@ -32,6 +33,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
   const k = useKatalog();
   const [s, setS] = useState<SiparisBilgi | null>(null);
   const [hata, setHata] = useState("");
+  const [yenile, setYenile] = useState(0);
 
   useEffect(() => {
     let acik = true;
@@ -45,7 +47,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
     oku();
     const z = setInterval(() => { if (!document.hidden) oku(); }, 10000);
     return () => { acik = false; clearInterval(z); };
-  }, [no, telefon]);
+  }, [no, telefon, yenile]);
 
   if (!s) return <p className="form-bilgi">{hata || "Yükleniyor…"}</p>;
   const adim = asamalar.indexOf(s.durum === "odeme_onaylandi" ? "yeni" : s.durum === "hazir" ? "hazirlaniyor" : s.durum);
@@ -71,8 +73,11 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       {k.ayar.sirket_whatsapp && <p><a className="ince" href={`https://wa.me/${k.ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(`Merhaba, ${s.no} numaralı siparişimin durumunu öğrenmek istiyorum.`)}`} target="_blank" rel="noreferrer">WhatsApp'tan sorun</a></p>}
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
       {s.durum === "teslim_edildi" && <TeslimatPuani no={s.no} telefon={telefon} />}
+      {!s.kurumsal && ["yeni", "odeme_onaylandi", "hazirlaniyor", "hazir"].includes(s.durum)
+        ? <SiparisDegistir no={s.no} telefon={telefon} ilce={s.ilce ?? ""} mahalle={s.mahalle ?? ""} not={s.siparis_notu ?? ""} kalemler={s.kalemler} yenile={() => setYenile((n) => n + 1)} />
+        : s.durum === "kuryede" && <p className="form-bilgi">Siparişiniz yola çıktığı için buradan değiştirilemez. Bize ulaşın.</p>}
       {s.durum !== "iptal" && (
-        <details className="panel-satir"><summary>{s.durum === "teslim_edildi" ? "Sorun bildir" : "İptal veya değişiklik iste"}</summary>
+        <details className="panel-satir"><summary>{s.durum === "teslim_edildi" ? "Sorun bildir" : "Bize mesaj gönder"}</summary>
           <DestekFormu siparisNo={s.no} telefon={telefon} tur={s.durum === "teslim_edildi" ? "sikayet" : "degisiklik"} turler={s.durum === "teslim_edildi" ? ["sikayet", "soru"] : ["degisiklik", "iptal", "soru"]} />
         </details>
       )}
@@ -118,7 +123,7 @@ export function Siparislerim({ uyeId }: { uyeId: string }) {
   const k = useKatalog();
   const [acik, setAcik] = useState("");
   useEffect(() => {
-    sb().from("siparisler").select("olusturma,no,durum,toplam,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
+    sb().from("siparisler").select("olusturma,no,durum,toplam,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(id,ad,adet,tarih,saat,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).order("olusturma", { ascending: false })
       .then(({ data, error }) => (error ? setHata("Siparişler yüklenemedi.") : setListe(data ?? [])));
   }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;
@@ -168,7 +173,7 @@ export function HediyeGecmisi({ uyeId }: { uyeId: string }) {
   const [hata, setHata] = useState("");
   const k = useKatalog();
   useEffect(() => {
-    sb().from("siparisler").select("olusturma,no,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).neq("durum", "iptal").order("olusturma", { ascending: false })
+    sb().from("siparisler").select("olusturma,no,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(id,ad,adet,tarih,saat,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).neq("durum", "iptal").order("olusturma", { ascending: false })
       .then(({ data, error }) => (error ? setHata("Geçmiş yüklenemedi.") : setListe((data ?? []) as S[])));
   }, [uyeId]);
   if (hata) return <p className="hata">{hata}</p>;

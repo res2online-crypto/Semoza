@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { sb, hataMesaji } from "../lib/supabase";
 import { tl } from "../lib/arama";
 import { bugun, tarihYazisi } from "../lib/teslimat";
+import SiparisDuzenle from "./SiparisDuzenle";
 import { kayitSatirlari, type Kayit } from "./Operasyon";
 
 type Satir = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -44,6 +45,7 @@ export default function SiparisIslemleri({ siparis: s, sahip, yukle }: { siparis
           <button className="buton">Yeniden planla</button>
         </form>
       )}
+      {!iptal && s.durum !== "teslim_edildi" && <SiparisDuzenle key={s.id} siparis={s} yukle={() => { setSayac((n) => n + 1); yukle(); }} />}
       {!iptal && (
         <details className="panel-satir"><summary>İptal{sahip ? ", iade ve tutar düzeltme" : ""}</summary>
           <form onSubmit={(e) => { const [f, form] = oku(e); calistir("siparis_iptal_et", { p_id: s.id, p_sebep: f.get("sebep") }, form, "Sipariş iptal edilsin mi? Geri alınamaz."); }}>

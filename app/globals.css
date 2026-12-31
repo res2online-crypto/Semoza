@@ -1094,3 +1094,5 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .karsilastir-pencere td,.karsilastir-pencere th{padding:8px 4px;border-bottom:1px solid #eee;vertical-align:top;overflow-wrap:anywhere}
 .karsilastir-pencere img,.karsilastir-pencere svg{width:100%;height:auto;max-height:160px;object-fit:cover;border-radius:10px;display:block}
 .takip-dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.siparis-degistir form{margin:8px 0}
+.siparis-degistir button[aria-pressed="true"]{background:var(--yesil);color:#fff}
