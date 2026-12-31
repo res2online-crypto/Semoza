@@ -13,6 +13,7 @@ import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
 import Galeri from "./Galeri";
 import YorumFotografi from "./YorumFotografi";
 import HediyeNotu from "./HediyeNotu";
+import Karsilastir from "./Karsilastir";
 
 type Yorum = { id: number; ad: string; puan: number; metin: string; foto?: string };
 const UZANTI: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
@@ -234,6 +235,9 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
                   ? <textarea rows={2} maxLength={120} value={celenkYazisi} onChange={(e) => setCelenk(e.target.value)} placeholder="Örn. Hayırlı olsun – Yılmaz Ailesi" aria-label="Çelenk yazısı" />
                   : <textarea rows={3} maxLength={250} value={hediyeMesaji} onChange={(e) => setHediye(e.target.value)} placeholder="Karta basılacak mesaj (ücretsiz, isteğe bağlı)" aria-label="Hediye mesajı" />}
                 {!celenkMi(urun) && <HediyeNotu onSec={setHediye} />}
+                {!celenkMi(urun) && hediyeMesaji.trim() && (
+                  <div className="not-onizleme" aria-label="Kart önizlemesi"><small>Kartınız böyle görünecek</small><p>{hediyeMesaji}</p><b>Dizayn Çiçek</b></div>
+                )}
               </fieldset>
             </section>
           </>)}
@@ -246,6 +250,7 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
             </div>
             {uzun && <button className="ince sepete" onClick={() => setTum(!tumAciklama)}>{tumAciklama ? "Daha az göster" : "Tüm açıklamayı gör"}</button>}
             <p className="kod">Ürün kodu: {urun.kod}</p>
+            <Karsilastir urun={urun} onMesaj={onMesaj} />
           </section>
 
           <section className="blok">

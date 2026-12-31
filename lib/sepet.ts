@@ -45,6 +45,7 @@ export function useSepet() {
     sil: (id: string) => degistir((l) => l.filter((x) => x.id !== id)),
     adet: (id: string, adet: number) => degistir((l) => l.map((x) => (x.id === id ? { ...x, adet: Math.min(10, Math.max(1, adet)) } : x))),
     bosalt: () => degistir(() => []),
+    yukle: (liste: Satir[]) => degistir(() => liste.map((x) => ({ ...x, id: yeniKimlik() }))),
   };
 }
 export type Sepetim = ReturnType<typeof useSepet>;

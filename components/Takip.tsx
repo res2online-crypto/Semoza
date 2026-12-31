@@ -9,6 +9,7 @@ import Cizim from "./Cicek";
 import { fotografKucult } from "../lib/kucult";
 import { yerelYaz } from "../lib/yerel";
 import { DestekFormu, TeslimatPuani } from "./Talepler";
+import { paylas, takvimeEkle } from "../lib/takvim";
 
 export const durumAdlari: Record<string, string> = {
   yeni: "Yeni sipariş", odeme_onaylandi: "Ödeme onaylandı", hazirlaniyor: "Hazırlanıyor", hazir: "Hazır",
@@ -62,6 +63,11 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
         <Harita hedef={hedef} kurye={s.kurye} />
       </>) : <p>Kurye yola çıktı; konumu henüz gelmedi.</p>)}
       {s.kalemler.map((x, i) => <p className="takip-kalem" key={i}><b>{x.ad} × {x.adet}</b><br />📅 {tarihYazisi(x.tarih)}, {x.saat_yazi}</p>)}
+      {s.durum !== "iptal" && <div className="takip-dugmeler">
+        {/* Paylaşılan yazıda ad, telefon ve adres bulunmaz. */}
+        <button type="button" className="ince" onClick={() => paylas(`Dizayn Çiçek siparişi ${s.no}: ${durumAdlari[s.durum] ?? s.durum}. Teslimat: ${s.kalemler[0] ? `${tarihYazisi(s.kalemler[0].tarih)}, ${s.kalemler[0].saat_yazi}` : "-"}`)}>Durumu paylaş</button>
+        {s.durum !== "teslim_edildi" && s.kalemler[0] && <button type="button" className="ince" onClick={() => takvimeEkle({ ad: `Çiçek teslimatı ${s.no}`, tarih: s.kalemler[0].tarih, aciklama: s.kalemler[0].saat_yazi })}>Takvime ekle</button>}
+      </div>}
       {k.ayar.sirket_whatsapp && <p><a className="ince" href={`https://wa.me/${k.ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}?text=${encodeURIComponent(`Merhaba, ${s.no} numaralı siparişimin durumunu öğrenmek istiyorum.`)}`} target="_blank" rel="noreferrer">WhatsApp'tan sorun</a></p>}
       {destek && <p><a href={`tel:${destek}`}>Bizi arayın: {destek}</a></p>}
       {s.durum === "teslim_edildi" && <TeslimatPuani no={s.no} telefon={telefon} />}
@@ -152,6 +158,37 @@ export function Siparislerim({ uyeId }: { uyeId: string }) {
         {s.durum === "teslim_edildi" && s.kalemler.map((x, i) => <YorumFormu key={i} kod={x.urun_kodu!} ad={x.ad} />)}
       </>)}
     </div>
+  ))}</>;
+}
+
+// Kime ne gönderildiği, alıcıya göre gruplanır.
+export function HediyeGecmisi({ uyeId }: { uyeId: string }) {
+  type S = { olusturma: string; no: string; alici_adi: string; alici_telefon: string; acik_adres: string; kalemler: Kalem[] };
+  const [liste, setListe] = useState<S[] | null>(null);
+  const [hata, setHata] = useState("");
+  const k = useKatalog();
+  useEffect(() => {
+    sb().from("siparisler").select("olusturma,no,alici_adi,alici_telefon,acik_adres,kalemler:siparis_kalemleri(ad,adet,tarih,saat_yazi,urun_kodu,secim)").eq("kullanici_id", uyeId).neq("durum", "iptal").order("olusturma", { ascending: false })
+      .then(({ data, error }) => (error ? setHata("Geçmiş yüklenemedi.") : setListe((data ?? []) as S[])));
+  }, [uyeId]);
+  if (hata) return <p className="hata">{hata}</p>;
+  if (!liste) return <p className="yukleniyor">Yükleniyor…</p>;
+  if (!liste.length) return <p className="bos">Henüz gönderdiğiniz bir hediye yok.</p>;
+  const kisiler = new Map<string, S[]>();
+  liste.forEach((s) => { const a = `${s.alici_adi.trim().toLocaleLowerCase("tr")}|${s.alici_telefon.replace(/\D/g, "").slice(-10)}`; kisiler.set(a, [...(kisiler.get(a) ?? []), s]); });
+  return <>{[...kisiler].map(([a, siparisler]) => (
+    <details className="panel-satir" key={a}>
+      <summary>{siparisler[0].alici_adi} · {siparisler.length} gönderim</summary>
+      {siparisler.map((s) => s.kalemler.map((x, i) => {
+        const u = k.urunler.find((y) => y.kod === x.urun_kodu);
+        return (
+          <div className="takip-kalem" key={s.no + i}>
+            <p><b>{x.ad} × {x.adet}</b><br />📅 {tarihYazisi(x.tarih)}{x.secim?.hediyeMesaji ? <><br />💌 {x.secim.hediyeMesaji}</> : null}</p>
+            {u && <button className="ince" onClick={() => { yerelYaz("semoza-tekrar", { alici_adi: s.alici_adi, alici_telefon: s.alici_telefon, acik_adres: s.acik_adres }); window.location.href = `/urun/${u.slug}`; }}>Tekrar gönder</button>}
+          </div>
+        );
+      }))}
+    </details>
   ))}</>;
 }
 

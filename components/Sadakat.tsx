@@ -1,4 +1,5 @@
 "use client";
+import { takvimeEkle } from "../lib/takvim";
 import { useEffect, useState, type FormEvent } from "react";
 import { sb } from "../lib/supabase";
 
@@ -74,6 +75,7 @@ export function OzelGunler({ uyeId }: { uyeId: string }) {
       {liste.map((g) => (
         <div className="adres" key={g.id}>
           <p><b>{g.ad}</b> · {g.gun}.{g.ay} · {kalanGun(g)} gün kaldı</p>
+          <button onClick={() => takvimeEkle({ ad: g.ad, tarih: new Date(Date.now() + 3 * 3600000 + kalanGun(g) * 86400000).toISOString().slice(0, 10), aciklama: "Dizayn Çiçek hatırlatması: dizayncicek.com", yillik: true })}>Takvime ekle</button>
           <button onClick={async () => { await sb().from("ozel_gunler").delete().eq("id", g.id); yukle(); }}>Sil</button>
         </div>
       ))}

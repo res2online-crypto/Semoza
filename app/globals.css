@@ -1080,3 +1080,17 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   footer.alt-bilgi .alt-sutunlar details button:last-child{margin-bottom:0}
   .alt-icerik details+details{margin-top:14px}
 }
+
+/* Kart önizlemesi, karşılaştırma ve sipariş takibi düğmeleri */
+.not-onizleme{margin-top:10px;padding:16px;border:1px solid var(--yesil);border-radius:14px;background:#fff;text-align:center}
+.not-onizleme small{display:block;color:#777}
+.not-onizleme p{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--yazi-baslik);font-size:1.1rem}
+.not-onizleme b{color:var(--yesil)}
+.karsilastir{display:grid;gap:8px;margin-top:10px}
+.karsilastir-pencere{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.karsilastir-pencere>div{background:#fff;border-radius:16px;padding:12px;max-width:760px;width:100%;max-height:88vh;overflow:auto}
+.karsilastir-pencere table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.85rem}
+.karsilastir-pencere th{width:70px;text-align:left;font-weight:600;font-size:.75rem}
+.karsilastir-pencere td,.karsilastir-pencere th{padding:8px 4px;border-bottom:1px solid #eee;vertical-align:top;overflow-wrap:anywhere}
+.karsilastir-pencere img,.karsilastir-pencere svg{width:100%;height:auto;max-height:160px;object-fit:cover;border-radius:10px;display:block}
+.takip-dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}

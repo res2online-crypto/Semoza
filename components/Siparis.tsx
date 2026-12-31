@@ -31,6 +31,9 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
   const [onceAra, setOnceAra] = useState(false);
   const [not, setNot] = useState("");
   const [ulasilamazsa, setUlasilamazsa] = useState("");
+  const [alternatif, setAlternatif] = useState("");
+  // Aynı ürünleri başka bir kişiye de göndermek için son siparişin sepeti saklanır.
+  const [sonSepet, setSonSepet] = useState<Sepetim["sepet"]>([]);
   const [nokta, setNokta] = useState<Nokta | null>(null);
   const [harita, setHarita] = useState(false);
   const [kuponYazi, setKuponYazi] = useState("");
@@ -86,6 +89,10 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
       <p>Toplam: <b>{tl(sonuc.toplam)}</b></p>
       <p className="form-bilgi">Online ödeme henüz açık değil; sizden ödeme alınmadı. Takip için sipariş numarasını not edin.</p>
       <button className="buton sepete" onClick={onTakip}>Siparişimi takip et</button>
+      <button className="ince sepete" onClick={() => {
+        sepetim.yukle(sonSepet);
+        istek.current = ""; setAlici({ alici_adi: "", alici_telefon: "", acik_adres: "" }); setKendime(false); setNokta(null); setHarita(false); setPuanKullan(false); setInd(bosIndirim); setKupon(""); setKuponYazi(""); setAdresUyari(""); setAdim(0); setSonuc(null); window.scrollTo(0, 0);
+      }}>Aynı ürünleri başka bir kişiye de gönder</button>
       <button className="ince sepete" onClick={onAlisveris}>Alışverişe devam et</button>
     </section>
   );
@@ -131,7 +138,7 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
           istek_id: istek.current, ...alici, ...gonderen,
           alici_adi: kendime ? gonderen.gonderen_adi : alici.alici_adi,
           alici_telefon: kendime ? gonderen.gonderen_telefon : alici.alici_telefon,
-          mahalle_id: sepetim.mahalleId, siparis_notu: [ulasilamazsa && `Ulaşılamazsa: ${ulasilamazsa}.`, not].filter(Boolean).join(" ").slice(0, 300), gonderen_gizli: !kendime && gizli, once_ara: onceAra,
+          mahalle_id: sepetim.mahalleId, siparis_notu: [ulasilamazsa && `Ulaşılamazsa: ${ulasilamazsa}.`, alternatif && `Stok sorunu: ${alternatif}.`, not].filter(Boolean).join(" ").slice(0, 300), gonderen_gizli: !kendime && gizli, once_ara: onceAra,
           lat: nokta?.lat ?? null, lng: nokta?.lng ?? null, kupon, puan: ind.puan, toplam,
           kalemler: sepet.map((x) => ({ urun: x.urunKodu, tarih: x.tarih, saat: x.saat, adet: x.adet, hediyeMesaji: x.hediyeMesaji, celenkYazisi: x.celenkYazisi, gorsel: x.gorsel })),
         },
@@ -140,7 +147,7 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
       else {
         const reklam = yerelOku<{ kod?: string }>("semoza-reklam", {}).kod;
         if (reklam) sb().rpc("reklam_siparis", { p_kod: reklam, p_no: (data as { no: string }).no }).then(() => yerelYaz("semoza-reklam", { gecti: true }));
-        yerelYaz("semoza-tekrar", null); izle("satis", { tutar: (data as { toplam: number }).toplam }); setSonuc(data as { no: string; toplam: number }); sepetim.bosalt(); window.scrollTo(0, 0); }
+        yerelYaz("semoza-tekrar", null); izle("satis", { tutar: (data as { toplam: number }).toplam }); setSonuc(data as { no: string; toplam: number }); setSonSepet(sepet); sepetim.bosalt(); window.scrollTo(0, 0); }
     } catch (x) {
       setHata(hataMesaji(x as Error));
     } finally { setBekliyor(false); }
@@ -207,13 +214,20 @@ export default function Siparis({ firma = "", kurumsal = false, sepetim, uye, on
             <option>Daha sonra tekrar deneyin</option>
           </select>
         </label>
+        <label>Seçtiğiniz çiçek kalmazsa
+          <select value={alternatif} onChange={(e) => setAlternatif(e.target.value)}>
+            <option value="">Beni arayın</option>
+            <option>Benzer ve aynı değerde ürün hazırlayın</option>
+            <option>Siparişi iptal edin</option>
+          </select>
+        </label>
         </div>
         <div className="adim-kart" data-adim="1" hidden={adim !== 1}>
         <h2>Gönderen (siz)</h2>
         <label>Adınız soyadınız<input autoComplete="name" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_adi")} minLength={2} maxLength={80} required /></label>
         <label>Telefonunuz<input type="tel" autoComplete="tel" {...metin<typeof gonderen>(gonderen, setGonderen, "gonderen_telefon")} minLength={10} maxLength={20} required /></label>
         {!kendime && onay(gizli, setGizli, "Adım alıcıdan gizlensin")}
-        <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={240} /></label>
+        <label>Satıcıya not (isteğe bağlı)<textarea rows={2} value={not} onChange={(e) => setNot(e.target.value)} maxLength={200} /></label>
         </div>
         <div data-adim="2" hidden={adim !== 2}>
           {ekler.length ? <EkKartlari ekler={ekler} ekle={(u) => sepetim.ekle({ urunKodu: u.kod, tarih: ilk.tarih, saat: ilk.saat, hediyeMesaji: "", celenkYazisi: "", gorsel: "", gorselAd: "" })} />

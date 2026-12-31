@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { sb, hataMesaji, onizlemeMi, acikGirisler } from "../lib/supabase";
 import { useKatalog } from "../lib/katalog";
 import { Puanlar, OzelGunler } from "./Sadakat";
-import { Siparislerim, Degerlendirmeler } from "./Takip";
+import { Siparislerim, HediyeGecmisi, Degerlendirmeler } from "./Takip";
 import Ikon from "./Ikon";
 import DogumGunu from "./DogumGunu";
 import { Taleplerim, DestekFormu, Kuponlarim } from "./Talepler";
@@ -117,7 +117,7 @@ function AdresKonumu({ ilce, mahalle }: { ilce: string; mahalle: string }) {
 type Adres = { id: string; baslik: string; alici_adi: string; alici_telefon: string; ilce: string; mahalle: string; acik_adres: string };
 
 const MENU = [
-  ["siparis", "Siparişlerim", "kamyon"], ["puan", "Puanlarım", "puan"], ["yorum", "Değerlendirmelerim", "yildiz"],
+  ["siparis", "Siparişlerim", "kamyon"], ["hediye", "Hediye Geçmişim", "kalp"], ["puan", "Puanlarım", "puan"], ["yorum", "Değerlendirmelerim", "yildiz"],
   ["bilgi", "Üyelik Bilgilerim", "kisi"], ["adres", "Adreslerim", "adres"], ["gun", "Hatırlatmalarım", "takvim"], ["talep", "Destek Taleplerim", "yardim"], ["kupon", "Kuponlarım", "sepet"],
 ] as const;
 
@@ -156,6 +156,7 @@ function Panel({ ilkBolum, kurumsal, onKurumsal, uye, onFavoriler, onYardim, cal
       </div>
       {mesaj}
       {bolum === "siparis" && <Siparislerim uyeId={uye.id} />}
+      {bolum === "hediye" && <HediyeGecmisi uyeId={uye.id} />}
       {bolum === "puan" && <Puanlar uyeId={uye.id} />}
       {bolum === "yorum" && <Degerlendirmeler uyeId={uye.id} />}
       {bolum === "gun" && <OzelGunler uyeId={uye.id} />}
