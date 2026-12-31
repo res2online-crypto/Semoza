@@ -4,6 +4,8 @@ import { sb } from "../lib/supabase";
 import { slugla } from "../lib/urun";
 import { fotografKucult } from "../lib/kucult";
 import { bilgiSayfalari } from "../lib/bilgi";
+import { MenuGorselleri, menuDegistir } from "./MenuPanel";
+import { agacSirasi, altinaKonur, menuOku, type MenuAyar } from "../lib/menu";
 import { OneriPanel, VideoPanel, YuvarlakPanel } from "./AnaEklerPanel";
 import { YAZI_SAYISI } from "./TanitimYazilari";
 import { metinSayfasi, renkler, siteVarsayilan, ozelGunler, type OzelGun, yaziTipleri, type Kategori, type Sayfa } from "../lib/site";
@@ -202,7 +204,8 @@ function OzelGunFormu({ yap }: { yap: Yap }) {
   );
 }
 
-function KategoriFormu({ k, yap, bitti }: { k?: Kategori; yap: Yap; bitti: () => void }) {
+function KategoriFormu({ k, yap, bitti, menu, hepsi, baba }: { k?: Kategori; yap: Yap; bitti: () => void; menu: MenuAyar; hepsi: Kategori[]; baba?: string }) {
+  const mevcutBaba = k ? menu.baba[k.etiket] ?? "" : baba ?? "";
   function kaydet(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -211,14 +214,27 @@ function KategoriFormu({ k, yap, bitti }: { k?: Kategori; yap: Yap; bitti: () =>
       ad: yazi("ad"), baslik: yazi("baslik"), sira: Number(yazi("sira")) || 100, anasayfa_sira: yazi("anasayfa_sira") ? Number(yazi("anasayfa_sira")) : null,
       ust: f.has("ust"), menude: f.has("menude"), aktif: f.has("aktif"), gorsel: yazi("gorsel"),
     };
-    if (k) return yap(sb().from("kategoriler").update(v).eq("etiket", k.etiket), bitti);
+    const ustKategori = yazi("baba");
+    const baglan = (e: string) => menuDegistir((m) => { if (ustKategori) m.baba[e] = ustKategori; else delete m.baba[e]; });
+    if (k) return yap(sb().from("kategoriler").update(v).eq("etiket", k.etiket).then((s) => (s.error ? s : baglan(k.etiket))), bitti);
     const etiket = slugla(v.ad).slice(0, 40);
     if (!etiket || etiket === "tum") return alert("Farklı bir kategori adı yazın.");
-    yap(sb().from("kategoriler").insert({ ...v, etiket }), bitti);
+    yap(sb().from("kategoriler").insert({ ...v, etiket }).then((s) => (s.error ? s : baglan(etiket))), bitti);
   }
   const kutu = (ad: "ust" | "menude" | "aktif", baslik: string, ilk: boolean) => <label className="onay"><input type="checkbox" name={ad} defaultChecked={ilk} /> {baslik}</label>;
+  // Silinen kategorinin altındakiler ana kategori olur.
+  const sil = () => k && confirm(`"${k.ad}" kategorisi silinsin mi? Ürünler silinmez.`) && yap(sb().from("kategoriler").delete().eq("etiket", k.etiket).then((s) => (s.error ? s : menuDegistir((m) => {
+    delete m.baba[k.etiket]; delete m.gorsel[k.etiket]; delete m.boy[k.etiket];
+    Object.keys(m.baba).forEach((e) => { if (m.baba[e] === k.etiket) delete m.baba[e]; });
+  }))), bitti);
   return (
     <form onSubmit={kaydet}>
+      <label>Üst kategorisi
+        <select name="baba" defaultValue={mevcutBaba}>
+          <option value="">Yok (ana menüde görünür)</option>
+          {agacSirasi(hepsi, menu.baba).filter(({ k: a }) => altinaKonur(menu.baba, k?.etiket ?? "", a.etiket)).map(({ k: a, derinlik }) => <option key={a.etiket} value={a.etiket}>{"— ".repeat(derinlik)}{a.ad}</option>)}
+        </select>
+      </label>
       <label>Kısa ad (menüde görünür)<input name="ad" required maxLength={40} defaultValue={k?.ad} /></label>
       <label>Uzun başlık (boş kalabilir)<input name="baslik" maxLength={80} defaultValue={k?.baslik} /></label>
       <label>Sıra (küçük sayı önde)<input name="sira" type="number" defaultValue={k?.sira ?? 100} /></label>
@@ -228,24 +244,33 @@ function KategoriFormu({ k, yap, bitti }: { k?: Kategori; yap: Yap; bitti: () =>
       {kutu("aktif", "Açık", k?.aktif ?? true)}
       <Gorsel ad="gorsel" baslik="Kategori görseli yükle" ilk={k?.gorsel ?? ""} />
       <button className="buton">Kaydet</button>
-      {k && <button type="button" className="hata" onClick={() => confirm(`"${k.ad}" kategorisi silinsin mi? Ürünler silinmez.`) && yap(sb().from("kategoriler").delete().eq("etiket", k.etiket), bitti)}>Sil</button>}
+      {k && <button type="button" className="hata" onClick={sil}>Sil</button>}
     </form>
   );
 }
 
 export function Kategoriler({ yap }: { yap: Yap }) {
   const [veri, yukle] = useListe<Kategori>("kategoriler", "sira");
+  const [ayarlar, ayarYukle] = useListe<{ anahtar: string; deger: string }>("ayarlar", "anahtar");
   const [acik, setAcik] = useState("");
-  const bitti = () => { setAcik(""); yukle(); };
+  const bitti = () => { setAcik(""); yukle(); ayarYukle(); };
+  if (!veri || !ayarlar) return <p className="yukleniyor">Yükleniyor…</p>;
+  const menu = menuOku(ayarlar.find((x) => x.anahtar === "menu_agaci")?.deger);
+  const ortak = { yap, bitti, menu, hepsi: veri };
   return (
     <>
-      <p className="kucuk">Bir ürünü kategoriye koymak için Ürünler bölümünde ürünü açıp kategoriyi işaretleyin.</p>
-      <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni kategori</button>
-      {acik === "+" && <KategoriFormu yap={yap} bitti={bitti} />}
-      {veri?.map((k) => (
-        <div className="panel-satir" key={k.etiket}>
-          <button className="panel-baslik" onClick={() => setAcik(acik === k.etiket ? "" : k.etiket)}>{k.sira}. {k.ad}{k.aktif ? "" : " · kapalı"}</button>
-          {acik === k.etiket && <KategoriFormu k={k} yap={yap} bitti={bitti} />}
+      <p className="kucuk">Bir ürünü kategoriye koymak için Ürünler bölümünde ürünü açıp kategoriyi işaretleyin. Alt kategorideki ürün, üst kategorisinde de kendiliğinden görünür.</p>
+      <p className="kucuk">Bilgisayarda, alt kategorisi olanın üzerine gelince menü açılır; olmayanda açılmaz.</p>
+      <button className="ince" onClick={() => setAcik(acik === "+" ? "" : "+")}>+ Yeni ana kategori</button>
+      {acik === "+" && <KategoriFormu {...ortak} />}
+      {agacSirasi(veri, menu.baba).map(({ k, derinlik }) => (
+        <div className="panel-satir" key={k.etiket} style={{ marginLeft: derinlik * 22 }}>
+          <button className="panel-baslik" onClick={() => setAcik(acik === k.etiket ? "" : k.etiket)}>{derinlik ? "↳ " : ""}{k.sira}. {k.ad}{k.aktif ? "" : " · kapalı"}</button>
+          {acik.replace(/^\+/, "") === k.etiket && <>
+            {altinaKonur(menu.baba, "", k.etiket) && <button className="ince" onClick={() => setAcik(acik[0] === "+" ? k.etiket : `+${k.etiket}`)}>+ Alt kategori ekle</button>}
+            {acik[0] === "+" ? <KategoriFormu key="yeni" {...ortak} baba={k.etiket} /> : <KategoriFormu {...ortak} k={k} />}
+            {acik[0] !== "+" && derinlik === 0 && <MenuGorselleri etiket={k.etiket} menu={menu} kategoriler={veri} kaydet={(is) => yap(is, ayarYukle)} />}
+          </>}
         </div>
       ))}
     </>

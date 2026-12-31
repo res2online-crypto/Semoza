@@ -1018,7 +1018,9 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 }
 
 /* Mağaza üst bölümü ve kategoriler: bilgisayarda ayrı görünüm, içerik telefonla aynı. */
-.pc-islem,.pc-kategoriler,.kemer-vitrin .ok{display:none}
+.pc-islem,.pc-menu,.kemer-vitrin .ok{display:none}
+.alt-kategoriler{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 12px}
+.hesap-menu .alt-kategoriler button,.alt-kategoriler button{width:auto;min-height:36px;padding:0 12px;border:1px solid var(--cizgi);border-radius:99px;background:#fff;font-size:.82rem;box-shadow:none}
 @media screen and (max-width:899px){.magaza-ust.yalniz-pc,.duyuru.yalniz-pc{display:none}}
 @media screen and (min-width:900px){
   body>.alt-menu{display:none}
@@ -1031,7 +1033,24 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   .pc-islem{display:flex;gap:18px;grid-column:3;grid-row:1}
   .pc-islem button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;font-size:.82rem;font-weight:600}
   .pc-islem b{position:absolute;top:-4px;right:8px;min-width:18px;border-radius:99px;background:var(--yesil);color:#fff;font-size:.7rem;line-height:18px}
-  .pc-kategoriler{display:flex;justify-content:safe center;gap:34px;grid-column:1/-1;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--cizgi);margin-top:6px}
+  body>header.magaza-ust{position:relative;z-index:30}
+  .pc-menu{display:block;grid-column:1/-1;min-width:0}
+  .pc-kategoriler button.secili{border-bottom-color:var(--metin)}
+  .mega{position:absolute;top:100%;left:max(14px,calc((100% - 1092px)/2));right:max(14px,calc((100% - 1092px)/2));display:flex;min-height:380px;max-height:calc(100vh - 180px);overflow:auto;background:#fff;border-radius:0 0 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,.18);text-align:left}
+  .mega ul{list-style:none;margin:0;padding:8px 0;flex:0 0 240px}
+  .mega li button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:11px 22px}
+  .mega li button i{font-style:normal;font-size:1.2rem;line-height:1}
+  .mega-grup{background:var(--zemin)}
+  .mega-grup li button{border-bottom:1px solid var(--cizgi);padding:15px 22px}
+  .mega-grup li button.secili,.mega li button:hover{color:var(--yesil)}
+  .mega-grup li button.secili{background:#fff}
+  .mega-bag .hepsi{color:var(--yesil);font-weight:700}
+  .mega-gorseller{flex:1;min-width:0;display:flex;justify-content:flex-end;align-items:flex-start;gap:20px;padding:22px}
+  .mega-gorseller button{position:relative;flex:0 1 280px;overflow:hidden;border-radius:10px;padding:0}
+  .mega-gorseller img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .mega-gorseller span{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:10px;padding:30px 20px 18px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff}
+  .mega-gorseller em{font-style:normal;font-weight:700;background:#fff;color:var(--metin);border-radius:8px;padding:11px;text-align:center}
+  .pc-kategoriler{display:flex;justify-content:safe center;gap:34px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--cizgi);margin-top:6px}
   .pc-kategoriler button{flex:none;white-space:nowrap;padding:14px 2px 12px;font-weight:600;border-bottom:2px solid transparent}
   .pc-kategoriler button:hover{color:var(--yesil);border-bottom-color:var(--yesil)}
   .detay-ust{position:sticky}

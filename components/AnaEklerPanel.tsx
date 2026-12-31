@@ -18,7 +18,7 @@ function useVeri() {
   return veri;
 }
 
-function GorselSec({ baslik, olcu, deger, sec }: { olcu: string; baslik: string; deger: string; sec: (adres: string) => void }) {
+export function GorselSec({ baslik, olcu, deger, sec }: { olcu: string; baslik: string; deger: string; sec: (adres: string) => void }) {
   const [bekliyor, setBekliyor] = useState(false);
   return (
     <>

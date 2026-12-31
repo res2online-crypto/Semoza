@@ -29,6 +29,8 @@ import { sb, onizlemeMi } from "../lib/supabase";
 import { eslesir } from "../lib/arama";
 import UrunKarti from "./UrunKarti";
 import Vitrin from "./Vitrin";
+import MegaMenu from "./MegaMenu";
+import { cocuklar, menuOku } from "../lib/menu";
 import { OneriGorselleri, VideoAlani, Yuvarlaklar } from "./AnaAlanlar";
 import TanitimYazilari from "./TanitimYazilari";
 import Cizim from "./Cicek";
@@ -148,6 +150,13 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
   const ac = (g: Gorunum) => { setKatArama(false); setAra(""); setGorunum(g); adresYaz(g); window.scrollTo(0, 0); };
   const listeAc = (etiket: string) => ac({ tur: "liste", etiket });
 
+  // Telefonda alt kategoriler, ana kategorinin altında küçük düğmeler olarak durur.
+  const altKategoriler = (etiket: string) => {
+    const baba = menuOku(ayar.menu_agaci).baba;
+    const gorunen = kategoriler.filter((k) => k.menude);
+    const liste = cocuklar(gorunen, baba, etiket).flatMap((k) => [k, ...cocuklar(gorunen, baba, k.etiket)]);
+    return liste.length > 0 && <div className="alt-kategoriler">{liste.map((k) => <button key={k.etiket} onClick={() => listeAc(k.etiket)}>{k.ad}</button>)}</div>;
+  };
   const kart = (u: Urun) => (
     <UrunKarti
       key={u.kod}
@@ -264,9 +273,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <button key={ad} onClick={git}><Ikon ad={ikon} /><span>{ad}</span>{ad === "Sepetim" && sepetAdedi > 0 && <b>{sepetAdedi}</b>}</button>
           ))}
         </nav>
-        {!kurumsal && <nav className="pc-kategoriler" aria-label="Kategoriler">
-          {kategoriler.filter((k) => k.menude).map((k) => <button key={k.etiket} onClick={() => listeAc(k.etiket)}>{k.ad}</button>)}
-        </nav>}
+        {!kurumsal && <MegaMenu kategoriler={kategoriler} deger={ayar.menu_agaci} listeAc={listeAc} />}
       </header>}
 
       <main className="gecis" key={sonuc ? "arama" : `${gorunum.tur}-${urun?.kod ?? ""}-${"etiket" in gorunum ? gorunum.etiket : ""}-${"sayfa" in gorunum ? gorunum.sayfa : ""}`}>
@@ -315,12 +322,12 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
               <button className="sag" onClick={() => setKatArama(true)} aria-label="Ara"><Ikon ad="ara" /></button>
             </div>
             <ul className="hesap-menu yuvarlak-menu">
-              {[{ ad: "Tüm ürünler", etiket: "tum", kap: "buket" as const, renk: "#e8799a", gorsel: "" }, ...kategoriler.filter((k) => k.menude)].map((x) => {
+              {[{ ad: "Tüm ürünler", etiket: "tum", kap: "buket" as const, renk: "#e8799a", gorsel: "" }, ...kategoriler.filter((k) => k.menude && !menuOku(ayar.menu_agaci).baba[k.etiket])].map((x) => {
                 const foto = x.gorsel || urunler.find((u) => (x.etiket === "tum" || u.etiketler.includes(x.etiket)) && u.fotograflar[0])?.fotograflar[0];
                 return (
                   <li key={x.etiket}><button onClick={() => listeAc(x.etiket)}>
                     <i>{gorsel(foto ?? "", x.kap, x.renk)}</i><span>{x.ad}</span><Ikon ad="ileri" />
-                  </button></li>
+                  </button>{altKategoriler(x.etiket)}</li>
                 );
               })}
             </ul>

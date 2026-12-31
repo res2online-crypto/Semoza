@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { build } from "esbuild";
-const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/urun"; export * from "./lib/teslimat"; export * from "./lib/bilgi";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
+const r = await build({ stdin: { contents: 'export * from "./lib/arama"; export * from "./lib/veri"; export * from "./lib/filtre"; export * from "./lib/urun"; export * from "./lib/teslimat"; export * from "./lib/bilgi"; export * from "./lib/menu";', resolveDir: ".", loader: "ts" }, bundle: true, format: "esm", write: false });
 const m = await import("data:text/javascript;base64," + Buffer.from(r.outputFiles[0].text).toString("base64"));
 assert(m.eslesir("Kırmızı Gül Buketi", "GUL"));
 assert(m.eslesir("Kırmızı Gül Buketi", "kirmizi buket"));
@@ -44,3 +44,12 @@ console.log("Tüm kontroller geçti");
 assert.equal(m.dilimYazisi({ grup: "celenk", bas: "11:00:00", bit: "11:00:00" }), "11:00");
 assert(m.doksanDurumu(gul, yakin, k, new Date("2026-12-28T01:49:00+03:00")).includes("09:00–16:30"));
 console.log("Saat kontrolleri geçti");
+
+// Kategori ağacı
+const baba = { buketi: "cicek", papatya: "buketi" };
+assert.deepEqual(m.ustleriyle(["papatya"], baba), ["papatya", "buketi", "cicek"], "alt kategori üstlerinde de görünür");
+assert(!m.altinaKonur(baba, "cicek", "papatya"), "kendi altına taşınamaz");
+assert(!m.altinaKonur(baba, "", "papatya"), "en fazla üç kat");
+assert(m.altinaKonur(baba, "", "buketi"));
+assert.deepEqual(m.agacSirasi(["cicek", "papatya", "buketi", "tek"].map((etiket) => ({ etiket })), baba).map((x) => x.derinlik), [0, 1, 2, 0]);
+assert.deepEqual(m.menuOku("bozuk").baba, {});
