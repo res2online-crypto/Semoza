@@ -1016,3 +1016,33 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
   .serit>*{flex-basis:calc(22.4% - 9px)}
   .izgara{padding:0 4%}
 }
+
+/* Mağaza üst bölümü ve kategoriler: bilgisayarda ayrı görünüm, içerik telefonla aynı. */
+.pc-islem,.pc-kategoriler,.kemer-vitrin .ok{display:none}
+@media screen and (max-width:899px){.magaza-ust.yalniz-pc,.duyuru.yalniz-pc{display:none}}
+@media screen and (min-width:900px){
+  body>.alt-menu{display:none}
+  body>header.magaza-ust{background:#fff;border-bottom:1px solid var(--cizgi);row-gap:6px;padding-bottom:0}
+  .magaza-ust .logo{grid-column:1;grid-row:1}
+  .magaza-ust .arama{grid-column:2;grid-row:1}
+  .magaza-ust .arama input{box-shadow:none;border:1.5px solid var(--cizgi);border-right:0;background:var(--zemin)}
+  /* Teslimat mahallesi bilgisayarda açılır pencerede ve ürün sayfasında sorulur; üstte yer tutmaz. */
+  .magaza-ust .konum-satiri{display:none}
+  .pc-islem{display:flex;gap:18px;grid-column:3;grid-row:1}
+  .pc-islem button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;font-size:.82rem;font-weight:600}
+  .pc-islem b{position:absolute;top:-4px;right:8px;min-width:18px;border-radius:99px;background:var(--yesil);color:#fff;font-size:.7rem;line-height:18px}
+  .pc-kategoriler{display:flex;justify-content:safe center;gap:34px;grid-column:1/-1;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--cizgi);margin-top:6px}
+  .pc-kategoriler button{flex:none;white-space:nowrap;padding:14px 2px 12px;font-weight:600;border-bottom:2px solid transparent}
+  .pc-kategoriler button:hover{color:var(--yesil);border-bottom-color:var(--yesil)}
+  .detay-ust{position:sticky}
+  .detay-izgara{padding-top:4px}
+
+  .kemer-vitrin{position:relative;width:100%;max-width:1120px;margin:0 auto}
+  .kemer-vitrin .daireler{gap:22px;padding:22px 14px 6px;scroll-padding:14px}
+  .kemer-vitrin .daireler button{flex:0 0 138px;gap:10px;font-size:.92rem}
+  .kemer-vitrin .daireler button>span{width:138px;height:164px;border-radius:69px 69px 12px 12px;border:0;transition:transform .2s}
+  .kemer-vitrin .daireler button:hover>span{transform:translateY(-4px)}
+  .kemer-vitrin .daireler span svg{padding:18px 10px 6px}
+  .kemer-vitrin .ok{display:block;position:absolute;top:82px;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);color:var(--yesil);font-size:1.8rem;line-height:1}
+  .kemer-vitrin .ok.sol{left:-6px}.kemer-vitrin .ok.sag{right:-6px}
+}

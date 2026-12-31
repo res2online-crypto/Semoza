@@ -1,13 +1,16 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { Kap } from "../lib/veri";
 import { listeOku, type Oneri, type Yuvarlak } from "../lib/vitrin";
 
 type Varsayilan = { ad: string; etiket: string; gorsel: string; kap: Kap; renk: string };
 type Gorsel = (foto: string, kap: Kap, renk: string) => ReactNode;
 
-// Yuvarlak semboller. Panelde liste boşsa verilen kategoriler gösterilir.
-export function Yuvarlaklar({ deger, varsayilan, gorsel, listeAc }: { deger?: string; varsayilan: Varsayilan[]; gorsel: Gorsel; listeAc: (etiket: string) => void }) {
+// Yuvarlak semboller. "kemer" verilirse bilgisayarda kemerli, oklu vitrin olur; içerik aynıdır.
+// Panelde liste boşsa verilen kategoriler gösterilir.
+export function Yuvarlaklar({ deger, varsayilan, gorsel, listeAc, kemer }: { kemer?: boolean; deger?: string; varsayilan: Varsayilan[]; gorsel: Gorsel; listeAc: (etiket: string) => void }) {
+  const serit = useRef<HTMLDivElement>(null);
+  const kaydir = (yon: number) => serit.current?.scrollBy({ left: yon * serit.current.clientWidth * 0.8, behavior: "smooth" });
   const eklenen = listeOku<Yuvarlak>(deger).filter((y) => y.ad || y.gorsel);
   const liste = eklenen.length
     ? eklenen.map((y) => {
@@ -16,13 +19,23 @@ export function Yuvarlaklar({ deger, varsayilan, gorsel, listeAc }: { deger?: st
     })
     : varsayilan;
   if (!liste.length) return null;
-  return (
-    <div className="daireler">
+  const daireler = (
+    <div className="daireler" ref={serit}>
       {liste.map((y, i) => (
         <button key={i} onClick={() => listeAc(y.etiket)}>
           <span>{gorsel(y.gorsel, y.kap, y.renk)}</span>{y.ad}
         </button>
       ))}
+    </div>
+  );
+  if (!kemer) return daireler;
+  return (
+    <div className="kemer-vitrin">
+      {daireler}
+      {liste.length > 6 && <>
+        <button className="ok sol" aria-label="Geri kaydır" onClick={() => kaydir(-1)}>‹</button>
+        <button className="ok sag" aria-label="İleri kaydır" onClick={() => kaydir(1)}>›</button>
+      </>}
     </div>
   );
 }

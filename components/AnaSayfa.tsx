@@ -243,15 +243,30 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
 
   return (
     <KatalogBaglami.Provider value={katalog}>
-      {!sade && katalog.ayar.duyuru && <div className="duyuru">{katalog.ayar.duyuru}</div>}
+      {!odemeEkrani && katalog.ayar.duyuru && <div className={sade ? "duyuru yalniz-pc" : "duyuru"}>{katalog.ayar.duyuru}</div>}
 
-      {!sade && <header className="magaza-ust">
+      {/* Sade ekranlarda üst bölüm yalnızca bilgisayarda görünür. */}
+      {!odemeEkrani && <header className={sade ? "magaza-ust yalniz-pc" : "magaza-ust"}>
         <button className="logo" onClick={() => ac({ tur: "ana" })}><Logo /></button>
         <form className="arama kap" onSubmit={(e) => e.preventDefault()} role="search">
           <input type="search" value={ara} onChange={(e) => setAra(e.target.value)} autoFocus={katArama} placeholder="Ürün veya kategori ara" aria-label="Ürün ara" />
           <button type="submit" aria-label="Ara"><Ikon ad="ara" /></button>
         </form>
         {gorunum.tur === "ana" && <button type="button" className="konum-satiri" onClick={() => setKonumAcik(true)}>📍 {mahalle ? <>{mahalle.ad}, {mahalle.ilce} <u>Değiştir</u></> : <u>Teslimat mahallenizi seçin</u>}</button>}
+        <nav className="pc-islem" aria-label="Hesap ve sepet">
+          {([
+            ...(kurumsal ? [["Kurumsal", "ev", () => ac({ tur: "kurumsal" })] as const] : []),
+            [uye ? "Hesabım" : "Giriş Yap", "kisi", () => { setHesapBolum(""); setHesapMod("giris"); ac({ tur: "hesap" }); }],
+            ["Sipariş Takibi", "kamyon", () => ac({ tur: "takip" })],
+            ...(kurumsal ? [] : [["Favorilerim", "kalp", () => ac({ tur: "favoriler" })] as const]),
+            ["Sepetim", "sepet", () => ac({ tur: "sepet" })],
+          ] as const).map(([ad, ikon, git]) => (
+            <button key={ad} onClick={git}><Ikon ad={ikon} /><span>{ad}</span>{ad === "Sepetim" && sepetAdedi > 0 && <b>{sepetAdedi}</b>}</button>
+          ))}
+        </nav>
+        {!kurumsal && <nav className="pc-kategoriler" aria-label="Kategoriler">
+          {kategoriler.filter((k) => k.menude).map((k) => <button key={k.etiket} onClick={() => listeAc(k.etiket)}>{k.ad}</button>)}
+        </nav>}
       </header>}
 
       <main className="gecis" key={sonuc ? "arama" : `${gorunum.tur}-${urun?.kod ?? ""}-${"etiket" in gorunum ? gorunum.etiket : ""}-${"sayfa" in gorunum ? gorunum.sayfa : ""}`}>
@@ -312,7 +327,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           </section>
         ) : (
           <>
-            <Yuvarlaklar deger={ayar.yuvarlak_ust} varsayilan={kategoriler.filter((k) => k.ust)} gorsel={gorsel} listeAc={listeAc} />
+            <Yuvarlaklar kemer deger={ayar.yuvarlak_ust} varsayilan={kategoriler.filter((k) => k.ust)} gorsel={gorsel} listeAc={listeAc} />
 
             <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }}
               altDaireler={<Yuvarlaklar deger={ayar.yuvarlak_alt} varsayilan={kategoriler.filter((k) => k.menude && !k.ust)} gorsel={gorsel} listeAc={listeAc} />} />
