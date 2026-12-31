@@ -1202,3 +1202,21 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .puan-davet label{display:block;text-align:left}
 .puan-davet textarea{display:block;width:100%;font-size:16px;border:1.5px solid var(--cizgi);border-radius:14px;padding:10px 12px}
 .puan-davet>a{display:block;margin-top:12px;text-align:center;text-decoration:none}
+
+/* Ürün değişikliği onayı */
+.degisiklik{padding-top:20px;text-align:center}
+.degisiklik h1{font-size:1.6rem}
+.onay-sayfa .degisiklik figure{margin:12px 0}
+.degisiklik figcaption{font-size:.85rem;opacity:.75;margin-top:4px}
+.degisiklik-ilk{display:flex;justify-content:center;gap:10px}
+.degisiklik-ilk figure{width:42%}
+.onay-sayfa .degisiklik-ilk img{border-width:3px;border-radius:14px}
+.degisiklik label{display:block;text-align:left}
+.degisiklik input{display:block;width:100%;font-size:16px}
+.degisiklik button,.degisiklik>a{display:block;width:100%;margin-top:10px;text-align:center;text-decoration:none}
+.degisiklik-panel{display:grid;gap:8px;margin:8px 0}
+.degisiklik-panel img{max-width:220px;width:100%;border-radius:12px;display:block}
+.degisiklik-panel form{display:grid;gap:8px;border:1.5px solid var(--cizgi);border-radius:14px;padding:12px}
+.degisiklik-panel a.buton{text-align:center;text-decoration:none}
+.degisiklik input{margin-top:4px;border:1.5px solid var(--cizgi);border-radius:14px;padding:12px}
+.degisiklik>a,.puan-davet>a{padding:12px 0}

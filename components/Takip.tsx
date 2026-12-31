@@ -36,6 +36,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
   const [s, setS] = useState<SiparisBilgi | null>(null);
   const [hata, setHata] = useState("");
   const [yenile, setYenile] = useState(0);
+  const [degisiklik, setDegisiklik] = useState<string | null>(null);
 
   useEffect(() => {
     let acik = true;
@@ -45,6 +46,8 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       if (error) setHata(hataMesaji(error));
       else if (!data) setHata("Bu numara ve telefonla sipariş bulunamadı.");
       else { setS(data as SiparisBilgi); setHata(""); }
+      const oneri = await sb().rpc("degisiklik_bekleyen", { p_no: no, p_telefon: telefon });
+      if (acik) setDegisiklik((oneri.data as string | null) ?? null);
     };
     oku();
     const z = setInterval(() => { if (!document.hidden) oku(); }, 10000);
@@ -60,6 +63,7 @@ function Durum({ no, telefon }: { no: string; telefon: string }) {
       <h2>{s.no}</h2>
       <p><b>{durumAdlari[s.durum] ?? s.durum}</b> · {tl(s.toplam)}</p>
       {adim >= 0 && <ol className="asamalar">{asamalar.map((a, i) => <li key={a} className={i <= adim ? "gecti" : ""}>{durumAdlari[a]}</li>)}</ol>}
+      {degisiklik && <p><a className="buton" href={`/#degisiklik-${degisiklik}`} target="_blank">Ürün değişikliğini görüp onaylayın</a></p>}
       {s.onay && <p><a className="buton" href={`/#onay-${s.onay}`} target="_blank">Ürün fotoğrafını onaylayın</a></p>}
       {s.durum === "teslim_edilemedi" && <p className="hata">Teslimat yapılamadı{s.sorun ? `: ${s.sorun}` : ""}. Sizinle iletişime geçeceğiz.</p>}
       {s.durum === "kuryede" && (s.kurye ? (<>

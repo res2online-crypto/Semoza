@@ -7,6 +7,7 @@ import BildirimSor from "./BildirimSor";
 import AcilisPaneli from "./AcilisPaneli";
 import SiparisIslemleri from "./SiparisIslemleri";
 import YorumFotografi from "./YorumFotografi";
+import DegisiklikOner from "./DegisiklikOner";
 import { Kayitlar, Personel, Malzemeler, Gruplar, Yogunluk, Yedek, Sifirla } from "./Operasyon";
 import Logo from "./Logo";
 import ReklamPaneli from "./ReklamPaneli";
@@ -348,6 +349,7 @@ function Siparisler({ yap, ara, filtre, setFiltre, sahip }: { yap: Yap; ara: str
               </select>
             </label>
           )}
+          <DegisiklikOner key={"d" + s.id} id={s.id} no={s.no} telefon={s.gonderen_telefon} acik={["yeni", "odeme_onaylandi", "hazirlaniyor", "hazir"].includes(s.durum)} />
           <Asama siparis={s} onayAcik={onayAcik} ozelGun={ozelGun} yap={yap} yukle={yukle} />
           <label>Durumu elle düzelt
             <select value={s.durum} disabled={s.durum === "iptal"} onChange={(e) => yap(sb().from("siparisler").update({ durum: e.target.value }).eq("id", s.id), yukle)}>

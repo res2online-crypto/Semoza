@@ -22,6 +22,7 @@ import Yonetim from "./Yonetim";
 import Kurye from "./Kurye";
 import KuryeEkrani from "./KuryeEkrani";
 import Onay from "./Onay";
+import Degisiklik from "./Degisiklik";
 import HediyeGoster from "./HediyeGoster";
 import PuanSayfasi from "./PuanSayfasi";
 import Yazdir from "./Yazdir";
@@ -255,6 +256,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
     : gorunum.tur === "yonetim" ? <Yonetim uyeId={uye?.id} onCikis={() => ac({ tur: uye ? "ana" : "hesap" })} />
     : gorunum.tur === "kurye" ? <Kurye token={gorunum.token} />
     : gorunum.tur === "onay" ? <Onay token={gorunum.token} />
+    : gorunum.tur === "degisiklik" ? <Degisiklik token={gorunum.token} />
     : gorunum.tur === "hediye" ? <HediyeGoster token={gorunum.token} />
     : gorunum.tur === "puan" ? <PuanSayfasi token={gorunum.token} />
     : gorunum.tur === "yazdir" ? <Yazdir no={gorunum.no} /> : null;
