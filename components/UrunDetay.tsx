@@ -6,7 +6,7 @@ import Cizim from "./Cicek";
 import { tl } from "../lib/arama";
 import { benzerButce, benzerUrunler, celenkMi, fiyati } from "../lib/urun";
 import { useKatalog } from "../lib/katalog";
-import { uygunDilimler, gunler, dilimYazisi, doksanDurumu, bugun } from "../lib/teslimat";
+import { uygunDilimler, gunler, dilimYazisi, bugun } from "../lib/teslimat";
 import type { Sepetim } from "../lib/sepet";
 import { sb, onizlemeMi, hataMesaji } from "../lib/supabase";
 import { yerelOku, yerelYaz, yeniKimlik } from "../lib/yerel";
@@ -73,7 +73,6 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
   const dilimler = hazir ? uygunDilimler(zaman.tarih, urun, mahalle, k) : [];
   const gunListesi = hazir && mahalle ? gunler(urun, mahalle, k) : [];
   const bugunSaatler = hazir && mahalle ? uygunDilimler(bugun(), urun, mahalle, k) : [];
-  const doksan = bugunSaatler.some((d) => d.grup === "doksan");
 
   async function yukle(dosya?: File) {
     if (!dosya) return;
@@ -204,16 +203,13 @@ export default function UrunDetay({ urun, sepetim, kart, favori, onFavori, onKat
                   <div className="saat-seridi saatler">
                     {dilimler.map((d) => (
                       <button key={d.kod} type="button" aria-pressed={zaman.saat === d.kod} onClick={() => setZaman({ ...zaman, saat: d.kod })}>
-                        {d.grup === "doksan" ? "⚡ " : ""}{dilimYazisi(d)}
+                        {dilimYazisi(d)}
                       </button>
                     ))}
                   </div>
                 )}
                 <SonSiparisSayaci urun={urun} mahalle={mahalle} k={k} />
-                <ul className="teslimat-bilgi">
-                  {urun.hazirlik_gun ? <li>Bu ürün en az {urun.hazirlik_gun} gün önceden sipariş edilir.</li> : null}
-                  {!celenkMi(urun) && <li>{doksanDurumu(urun, mahalle, k)}</li>}
-                </ul>
+                {urun.hazirlik_gun ? <ul className="teslimat-bilgi"><li>Bu ürün en az {urun.hazirlik_gun} gün önceden sipariş edilir.</li></ul> : null}
               </>)}
               <div className="kisa-kartlar">
                 {k.ayar.foto_onay !== "kapali" && (

@@ -17,7 +17,7 @@ export default function UrunKarti({ urun, favori, onFavori, onSec }: {
           {favori ? "♥" : "♡"}
         </button>
       </div>
-      {urun.stok <= 0 ? <p className="stok yok">Tükendi</p> : <p className="kart-etiket">{urun.doksan_dk ? "90 dakikada teslimat" : "Aynı gün teslimat"}</p>}
+      {urun.stok <= 0 ? <p className="stok yok">Tükendi</p> : <p className="kart-etiket">Aynı gün teslimat</p>}
       <h3><button onClick={onSec}>{urun.ad}</button></h3>
       <p className="fiyat">
         {oran > 0 && <span className="oran">%{oran}</span>}

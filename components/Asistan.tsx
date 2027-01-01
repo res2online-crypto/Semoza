@@ -57,14 +57,9 @@ export default function Asistan({ yuksek, onUrun, onTakip, onListe, onSayfa }: {
     ...(ayar.sirket_telefon ? [{ yazi: "📞 Bizi arayın", is: () => { window.location.href = `tel:${ayar.sirket_telefon}`; } }] : []),
     ...(ayar.sirket_whatsapp ? [{ yazi: "💬 WhatsApp'tan yazın", is: () => { window.open(`https://wa.me/${ayar.sirket_whatsapp.replace(/\D/g, "").replace(/^0/, "90")}`, "_blank"); } }] : []),
   ];
-  const doksanVar = k.dilimler.some((d) => d.grup === "doksan");
 
   const anaSecenekler: Secenek[] = [
     { yazi: "💐 Hediye / çiçek seçmeme yardım et", is: () => { setMesajlar((m) => [...m, { ben: true, metin: "Çiçek seçmeme yardım et" }, { metin: "Seve seve. Hangi gün için arıyorsunuz?" }]); setAdim({ tur: "gun" }); } },
-    { yazi: "⚡ 90 dakikada teslimat", is: () => doksanVar
-      ? yaz("90 dakikada teslimat", "Uygun ürün ve mahallelerde, gün içinde 90 dakikada teslim ediyoruz. Ürün sayfasında mahallenizi seçince uygunsa ⚡ saati görünür. Teslimat ücretsizdir.", [],
-        k.urunler.filter((u) => u.doksan_dk && u.stok > 0).slice(0, 4))
-      : yaz("90 dakikada teslimat", "90 dakikada teslimat şu an kapalı. Aynı gün ya da ileri tarihli saat aralığı seçebilirsiniz.") },
     { yazi: "📦 Siparişimle ilgili yardım", is: () => yaz("Siparişimle ilgili yardım", "Sipariş numaranız ve telefonunuzla siparişinizin durumunu görebilirsiniz. İptal için hazırlık başlamadan bize ulaşın.",
       [{ yazi: "🔎 Siparişimi takip et", is: git(onTakip) }, { yazi: "↩️ İptal ve iade koşulları", is: git(() => onSayfa("iade")) }, ...iletisim]) },
     { yazi: "🎁 Kampanya ve indirimler", is: () => {

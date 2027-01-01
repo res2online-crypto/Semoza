@@ -2,8 +2,8 @@
 // (supabase/migrations/004_tum_ozellikler.sql). Değerler yönetim panelinden değiştirilir.
 import type { Urun } from "./veri";
 
-export type Mahalle = { id: number; ilce: string; ad: string; bolge: "yakin" | "uzak"; doksan_dk: boolean; aktif: boolean };
-export type Dilim = { kod: string; grup: "yakin" | "uzak" | "celenk" | "doksan"; bas: string; bit: string; aktif: boolean };
+export type Mahalle = { id: number; ilce: string; ad: string; bolge: "yakin" | "uzak"; aktif: boolean };
+export type Dilim = { kod: string; grup: "yakin" | "uzak" | "celenk"; bas: string; bit: string; aktif: boolean };
 export type Kurallar = { dilimler: Dilim[]; kapali: string[]; ayar: Record<string, string> };
 
 // Gaziantep saati (yıl boyu UTC+3). Sonuç getUTC* ile okunur.
@@ -26,10 +26,9 @@ export function uygunDilimler(tarih: string, urun: Urun, mahalle: Mahalle | unde
   const hazirlik = Number(k.ayar.hazirlik_dk || 60) / 60;
   const celenk = urun.tip === "celenk" || urun.tip === "ferforje";
   return k.dilimler.filter((d) => {
-    if (celenk ? d.grup !== "celenk" : d.grup !== mahalle.bolge && d.grup !== "doksan") return false;
-    if (d.grup === "doksan") return mahalle.doksan_dk && urun.doksan_dk && tarih === gun && t >= saat(d.bas) && t <= saat(d.bit) - 1.5;
+    if (celenk ? d.grup !== "celenk" : d.grup !== mahalle.bolge) return false;
     return tarih > gun || (t < sonSiparis && t <= saat(d.bit) - hazirlik);
-  }).sort((a, b) => Number(b.grup === "doksan") - Number(a.grup === "doksan") || a.bas.localeCompare(b.bas));
+  }).sort((a, b) => a.bas.localeCompare(b.bas));
 }
 
 // Bugüne teslimat için verilebilecek en geç sipariş anı: kalan saniye ve saat yazısı. Kapandıysa null.
@@ -38,7 +37,7 @@ export function sonSiparisKalan(urun: Urun, mahalle: Mahalle, k: Kurallar, an = 
   if (!bugunku.length) return null;
   const hazirlik = Number(k.ayar.hazirlik_dk || 60) / 60;
   const sonSiparis = saat(k.ayar.son_siparis || "16:00");
-  const bitis = Math.max(...bugunku.map((d) => (d.grup === "doksan" ? saat(d.bit) - 1.5 : Math.min(sonSiparis, saat(d.bit) - hazirlik))));
+  const bitis = Math.max(...bugunku.map((d) => Math.min(sonSiparis, saat(d.bit) - hazirlik)));
   const s = tr(an);
   const simdi = s.getUTCHours() * 3600 + s.getUTCMinutes() * 60 + s.getUTCSeconds();
   const dk = Math.round(bitis * 60);
@@ -47,18 +46,7 @@ export function sonSiparisKalan(urun: Urun, mahalle: Mahalle, k: Kurallar, an = 
 }
 
 // Başlangıç ve bitiş aynıysa (çelenk) tek saat yazılır.
-export const dilimYazisi = (d: Dilim) => (d.grup === "doksan" ? "90 dakika içinde" : d.bas === d.bit ? d.bas.slice(0, 5) : `${d.bas.slice(0, 5)}–${d.bit.slice(0, 5)}`);
-
-// 90 dakika seçeneğinin şu anki durumu ve nedeni
-export function doksanDurumu(urun: Urun, mahalle: Mahalle, k: Kurallar, an = new Date()): string {
-  const d = k.dilimler.find((x) => x.grup === "doksan");
-  if (!d) return "90 dakika teslimat şu an kapalı.";
-  if (!urun.doksan_dk) return "Bu ürün 90 dakika teslimata uygun değil.";
-  if (!mahalle.doksan_dk) return "Bu mahallede 90 dakika teslimat yok.";
-  if (uygunDilimler(bugun(an), urun, mahalle, k, an).some((x) => x.grup === "doksan")) return "⚡ 90 dakikada teslimat şu an uygun.";
-  const son = Math.round(saat(d.bit) * 60) - 90;
-  return `90 dakika teslimat yalnızca ${d.bas.slice(0, 5)}–${String(Math.floor(son / 60)).padStart(2, "0")}:${String(son % 60).padStart(2, "0")} arasında verilen siparişlerde açılır.`;
-}
+export const dilimYazisi = (d: Dilim) => (d.bas === d.bit ? d.bas.slice(0, 5) : `${d.bas.slice(0, 5)}–${d.bit.slice(0, 5)}`);
 
 export const tarihYazisi = (tarih: string) =>
   new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", weekday: "long", timeZone: "UTC" }).format(new Date(tarih + "T00:00:00Z"));

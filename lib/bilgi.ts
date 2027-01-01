@@ -4,7 +4,6 @@ export type BilgiSayfasi = { baslik: string; taslak?: boolean; bolumler: [string
 export const sorular: [string, string][] = [
   ["Aynı gün teslimat var mı?", "Evet. Son sipariş saatine kadar verilen siparişlerde, mahallenize uygun saat aralıkları gösterilir."],
   ["Teslimat ücretli mi?", "Hayır. Gaziantep içinde teslimat ücretsizdir."],
-  ["90 dakikada teslimat nedir?", "Uygun ürün ve mahallelerde, gün içinde 90 dakika içinde teslimat seçeneği çıkar. Uygun değilse gösterilmez."],
   ["Nerelere teslimat yapıyorsunuz?", "Yalnızca Gaziantep içine. İlçe ve mahalle seçince teslimat yapılan yerleri görürsünüz."],
   ["İleri tarihe sipariş verebilir miyim?", "Evet. Ürün sayfasında günü ve saat aralığını seçebilirsiniz; doğum günü ve yıldönümü için önceden planlayabilirsiniz."],
   ["Adımı gizleyebilir miyim?", "Evet. Sipariş ekranında 'Adım alıcıdan gizlensin' kutusunu işaretleyin."],

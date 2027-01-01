@@ -469,7 +469,7 @@ const urunAlanlari: Alan[] = [
   ["renk_adi", "Renk (müşteri filtresi için, örn. Kırmızı)"], ["sira", "Sıralama (küçük sayı önde görünür)", "sayi"],
   ["hazirlik_gun", "Kaç gün önceden sipariş edilmeli (0 = aynı gün)", "sayi"], ["yayin_tarihi", "Satışa çıkacağı tarih (boşsa hemen)", "tarih"],
   ["aciklama", "Açıklama (ölçüleri ayrı satıra yazın, örn. Ürün Yüksekliği: 30-40 cm)", "uzun"], ["kap", "Çizim (fotoğraf yoksa)", "secim", ["buket", "vazo", "kutu", "beton", "orkide", "seramik", "celenk", "ferforje"]], ["renk", "Çizim rengi"],
-  ["doksan_dk", "90 dakika teslimata uygun", "evet"], ["aktif", "Satışta", "evet"],
+  ["aktif", "Satışta", "evet"],
 ];
 
 function Urunler({ yap }: { yap: Yap }) {
@@ -536,7 +536,6 @@ const gruplar: [string, string, string][] = [
   ["yakin", "Yakın bölge saatleri", "Yakın işaretli mahallelerde gösterilir."],
   ["uzak", "Uzak bölge saatleri", "Uzak işaretli mahallelerde gösterilir."],
   ["celenk", "Çelenk ve ferforje saatleri", "Her satır müşterinin seçebileceği tek bir saattir."],
-  ["doksan", "90 dakika teslimat", "Başlangıç: ilk sipariş saati. Bitiş: en geç teslim saati (son sipariş bundan 90 dakika önce)."],
 ];
 
 function SaatSatiri({ d, grup, yap, yukle }: { d?: Satir; grup: string; yap: Yap; yukle: () => void }) {
@@ -556,7 +555,7 @@ function SaatSatiri({ d, grup, yap, yukle }: { d?: Satir; grup: string; yap: Yap
       <input name="bas" type="time" required defaultValue={d?.bas.slice(0, 5) ?? ""} aria-label={tek ? "Saat" : "Başlangıç"} />
       {!tek && <input name="bit" type="time" required defaultValue={d?.bit.slice(0, 5) ?? ""} aria-label="Bitiş" />}
       <button className="ince">{d ? "Kaydet" : "Ekle"}</button>
-      {d && grup !== "doksan" && <button type="button" className="hata" onClick={() => confirm("Bu saat silinsin mi?") && yap(sb().from("dilimler").delete().eq("kod", d.kod), yukle)}>Sil</button>}
+      {d && <button type="button" className="hata" onClick={() => confirm("Bu saat silinsin mi?") && yap(sb().from("dilimler").delete().eq("kod", d.kod), yukle)}>Sil</button>}
     </form>
   );
 }
@@ -570,7 +569,7 @@ function Saatler({ yap }: { yap: Yap }) {
         <h2>{baslik}</h2>
         <p className="kucuk">{aciklama}</p>
         {liste.map((d) => <SaatSatiri key={d.kod + d.bas + d.bit} d={d} grup={grup} yap={yap} yukle={yukle} />)}
-        {(grup !== "doksan" || !liste.length) && (<><p className="kucuk">Yeni ekle:</p><SaatSatiri grup={grup} yap={yap} yukle={yukle} /></>)}
+        <p className="kucuk">Yeni ekle:</p><SaatSatiri grup={grup} yap={yap} yukle={yukle} />
       </div>
     );
   })}</>;
@@ -896,10 +895,10 @@ export default function Yonetim({ uyeId, onCikis, panel = false }: { uyeId?: str
         <Saatler yap={yap} />
         <GunKapasitesi />
         <h2>Mahalleler</h2>
-        <p className="kucuk">Mahalleye dokunup bölgesini (yakin / uzak) ve 90 dakika durumunu değiştirebilirsiniz.</p>
+        <p className="kucuk">Mahalleye dokunup bölgesini (yakin / uzak) değiştirebilirsiniz.</p>
         <TopluMahalle yap={yap} />
-        <Liste yap={yap} tablo="mahalleler" anahtar="id" sira="ad" baslik={(s) => `${s.ilce} · ${s.ad} · ${s.bolge}${s.doksan_dk ? " · 90 dk" : ""}${s.aktif ? "" : " · kapalı"}`} yeni={{ aktif: true, ilce: "Şahinbey" }}
-          alanlar={[["ilce", "İlçe", "secim", ilceler], ["ad", "Mahalle"], ["bolge", "Bölge", "secim", ["yakin", "uzak"]], ["doksan_dk", "90 dakika teslimat var", "evet"], ["aktif", "Teslimat açık", "evet"]]} />
+        <Liste yap={yap} tablo="mahalleler" anahtar="id" sira="ad" baslik={(s) => `${s.ilce} · ${s.ad} · ${s.bolge}${s.aktif ? "" : " · kapalı"}`} yeni={{ aktif: true, ilce: "Şahinbey" }}
+          alanlar={[["ilce", "İlçe", "secim", ilceler], ["ad", "Mahalle"], ["bolge", "Bölge", "secim", ["yakin", "uzak"]], ["aktif", "Teslimat açık", "evet"]]} />
         <h2>Kapalı günler</h2>
         <Liste yap={yap} tablo="kapali_gunler" anahtar="tarih" sira="tarih" baslik={(s) => `${s.tarih} ${s.aciklama}`} alanlar={[["tarih", "Tarih", "tarih"], ["aciklama", "Açıklama"]]} />
       </>)}
