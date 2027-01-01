@@ -1277,3 +1277,5 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
   .oneri-ok.sol{left:-14px}.oneri-ok.sag{right:-14px}
   .oneri-ok:hover{background:var(--yesil);color:#fff}
 }
+.oneri-alani>h2{text-align:center;color:var(--yesil);font-size:1.35rem;margin:0 0 14px}
+@media screen and (min-width:900px){.oneri-alani>h2{font-size:1.9rem;margin-bottom:18px}}
