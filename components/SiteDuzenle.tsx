@@ -39,7 +39,7 @@ function olcu(ad: string, baslik: string) {
   if (ad === "logo_gorsel") return "Ölçü: 600 × 160 piksel (yatay). Arka planı boş (şeffaf) PNG olsun.";
   if (/^baslik_.*_(sol|sag)$/.test(ad)) return "Ölçü: 300 × 340 piksel (dikey). Arka planı boş (şeffaf) PNG olsun.";
   if (/^baslik_.*_gorsel$/.test(ad)) return "Ölçü: 1600 × 500 piksel (yatay). Telefonda yanları kırpılır, önemli kısım ortada olsun.";
-  if (ad === "afis_gorsel") return "Ölçü: 1200 × 900 piksel (yatay). Kenarlar kırpılabilir, önemli kısım ortada olsun.";
+  if (ad === "afis_gorsel") return "Ölçü: 1200 × 1000 piksel. Bilgisayarda afişin sağ yarısında görünür; kenarlar kırpılabilir, çiçek ortada olsun.";
   if (ad === "dogum_gorsel" || /^kart\d_gorsel$/.test(ad)) return "Ölçü: 800 × 800 piksel (kare). Yarım daire içinde görünür, çiçek ortada olsun.";
   if (ad === "gorsel" && baslik.startsWith("Kapak")) return "Ölçü: 1200 × 600 piksel (yatay). Üstten ve alttan biraz kırpılabilir.";
   if (ad === "gorsel") return "Ölçü: 600 × 600 piksel (kare). Telefonda yuvarlak, bilgisayarda üstte kemer içinde görünür; çiçek ortada, kenarlarda biraz boşluk olsun.";
@@ -162,7 +162,7 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   const hazir = (k: string, telefon = "1200 × 600", genis = "1200 × 600"): Alan[] => [[`${k}_hazir`, `Hazır tasarım, telefon için (${telefon}). Yüklenirse olduğu gibi gösterilir`, "gorsel"], [`${k}_hazir_genis`, `Hazır tasarım, bilgisayar için (${genis}). Boş kalırsa telefon görseli görünür`, "gorsel"]];
   const kart = (n: number): Alan[] => [[`kart${n}_ust`, "Küçük yazı"], [`kart${n}_baslik`, "Başlık (boşsa kart görünmez)"], [`kart${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`kart${n}_gorsel`, "Kart görseli yükle", "gorsel"], ...renkler4(`kart${n}`), ...hazir(`kart${n}`)];
   const gruplar: [string, Alan[]][] = [
-    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_kod", "İndirim kodu (boşsa görünmez; aynı kodu Kampanyalar bölümünde de oluşturun)"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 900", "1600 × 600")]],
+    ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_kod", "İndirim kodu (boşsa görünmez; aynı kodu Kampanyalar bölümünde de oluşturun)"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 600 piksel", "1600 × 800 piksel")]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
     ...[1, 2, 3].map((n): [string, Alan[]] => [`Üçlü afiş ${n}${["", " (solda)", " (ortada)", " (sağda)"][n]}`, [[`uclu${n}_baslik`, "Başlık (boşsa ve hazır tasarım yoksa afiş görünmez)"], [`uclu${n}_dugme`, "Düğme yazısı"], [`uclu${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`uclu${n}_gorsel`, "Afiş görseli yükle", "gorsel"], ...renkler4(`uclu${n}`), ...hazir(`uclu${n}`, "1200 × 440", "1200 × 440")]]),
     ["Hazır tasarımlı afişlerin düğmesi", [["hazir_dugme", "Görselin sağ altındaki düğme yazısı (boşsa düğme görünmez)"]]],
