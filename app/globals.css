@@ -1232,3 +1232,17 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .uclu-afis em{font-style:normal;font-weight:800;font-size:.82rem;padding:10px 14px;border-radius:10px;background:var(--yesil);color:#fff}
 .uclu .vitrin-hazir{align-self:stretch}
 @media(min-width:900px){.uclu{grid-template-columns:repeat(3,1fr)}.uclu-afis{height:170px}}
+
+/* Afişlerde "Hemen İncele" düğmesi ve hareket */
+.vitrin-hazir{position:relative}
+.vitrin-hazir em{position:absolute;right:10px;bottom:10px;font-style:normal;font-weight:800;font-size:.8rem;padding:8px 14px;border-radius:10px;background:var(--yesil);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.vitrin-hazir,.vitrin-afis,.uclu-afis,.buyuk-afis{transition:transform .25s ease,box-shadow .25s ease}
+.vitrin-hazir img,.vitrin-afis .resim>*,.uclu-afis .resim>*,.buyuk-afis .resim>*{transition:transform .45s ease}
+.vitrin-hazir em,.vitrin-afis em,.uclu-afis em,.buyuk-afis em{transition:transform .25s ease,filter .25s ease}
+@media(hover:hover){
+  .vitrin-hazir:hover,.vitrin-afis:hover,.uclu-afis:hover,.buyuk-afis:hover{transform:translateY(-6px);box-shadow:0 14px 28px rgba(20,50,35,.2)}
+  .vitrin-hazir:hover img,.vitrin-afis:hover .resim>*,.uclu-afis:hover .resim>*,.buyuk-afis:hover .resim>*{transform:scale(1.07)}
+  .vitrin-hazir:hover em,.vitrin-afis:hover em,.uclu-afis:hover em,.buyuk-afis:hover em{transform:scale(1.08);filter:brightness(1.12)}
+}
+.vitrin-hazir:active,.vitrin-afis:active,.uclu-afis:active,.buyuk-afis:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.vitrin-hazir,.vitrin-afis,.uclu-afis,.buyuk-afis,.vitrin-hazir *,.vitrin-afis *,.uclu-afis *,.buyuk-afis *{transition:none}}

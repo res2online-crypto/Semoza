@@ -21,6 +21,7 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
           <source media="(min-width:700px)" srcSet={genis || dar} />
           <img src={dar || genis} alt={baslik || "Kampanya"} />
         </picture>
+        {ayar.hazir_dugme && <em>{ayar.hazir_dugme}</em>}
       </button>
     );
     // Panelden seçilen renkler; boş olanlarda hazır renk kalır.
