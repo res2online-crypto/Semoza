@@ -63,12 +63,23 @@ type OneriUrunu = { kod: string; ad: string; fiyat: string; gorsel: ReactNode; a
 // Görsellerin üzerindeki yuvarlak noktaya dokununca önerilen çiçek görünür.
 export function OneriGorselleri({ deger, baslik, urun }: { deger?: string; baslik?: string; urun: (kod: string) => OneriUrunu | undefined }) {
   const [acik, setAcik] = useState<number | null>(null);
+  const serit = useRef<HTMLDivElement>(null);
+  // Bir görsel kadar kaydırır; sona gelince başa döner.
+  const kaydir = (yon: number) => {
+    const e = serit.current;
+    if (!e?.firstElementChild) return;
+    const son = e.scrollWidth - e.clientWidth;
+    if (yon > 0 && e.scrollLeft >= son - 5) return e.scrollTo({ left: 0, behavior: "smooth" });
+    if (yon < 0 && e.scrollLeft <= 5) return e.scrollTo({ left: son, behavior: "smooth" });
+    e.scrollBy({ left: yon * (e.firstElementChild.clientWidth + 12), behavior: "smooth" });
+  };
   const liste = listeOku<Oneri>(deger).filter((o) => o.gorsel);
   if (!liste.length) return null;
   return (
     <section className="oneri-alani">
       {baslik && <h2>{baslik}</h2>}
-      <div className={liste.length === 1 ? "oneri-serit tek" : "oneri-serit"}>
+      <div className="oneri-kutu">
+      <div className={liste.length === 1 ? "oneri-serit tek" : "oneri-serit"} ref={serit}>
         {liste.map((o, i) => {
           const u = urun(o.urun);
           return (
@@ -83,6 +94,11 @@ export function OneriGorselleri({ deger, baslik, urun }: { deger?: string; basli
             </figure>
           );
         })}
+      </div>
+      {liste.length > 3 && <>
+        <button className="oneri-ok sol" aria-label="Geri kaydır" onClick={() => kaydir(-1)}>‹</button>
+        <button className="oneri-ok sag" aria-label="İleri kaydır" onClick={() => kaydir(1)}>›</button>
+      </>}
       </div>
     </section>
   );

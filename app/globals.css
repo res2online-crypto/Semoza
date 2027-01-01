@@ -1269,3 +1269,11 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
   .kemer-vitrin .daireler button>span{width:100%;height:170px;border-radius:999px 999px 12px 12px}
 }
 @media screen and (min-width:1300px){.izgara{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Öneri görsellerinde bilgisayarda yana kaydırma okları (telefonda parmakla kaydırılır). */
+.oneri-kutu{position:relative}
+.oneri-ok{display:none}
+@media screen and (min-width:900px){
+  .oneri-ok{display:block;position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.22);color:var(--yesil);font-size:2rem;line-height:1;z-index:2}
+  .oneri-ok.sol{left:-14px}.oneri-ok.sag{right:-14px}
+  .oneri-ok:hover{background:var(--yesil);color:#fff}
+}
