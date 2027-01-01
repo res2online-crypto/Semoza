@@ -35,6 +35,7 @@ export async function gorselYukle(dosya: File, oldugu_gibi = false) {
 // Görsel seçme kutusu; adres gizli alanla formla birlikte kaydedilir.
 // Her görselin yanında tasarım ölçüsü yazar. (Hazır tasarım kutularında ölçü başlığın içindedir.)
 function olcu(ad: string, baslik: string) {
+  if (/^uclu\d_gorsel$/.test(ad)) return "Ölçü: 600 × 600 piksel (kare). Afişin solunda görünür. En güzeli arka planı boş (şeffaf) PNG.";
   if (ad === "logo_gorsel") return "Ölçü: 600 × 160 piksel (yatay). Arka planı boş (şeffaf) PNG olsun.";
   if (/^baslik_.*_(sol|sag)$/.test(ad)) return "Ölçü: 300 × 340 piksel (dikey). Arka planı boş (şeffaf) PNG olsun.";
   if (/^baslik_.*_gorsel$/.test(ad)) return "Ölçü: 1600 × 500 piksel (yatay). Telefonda yanları kırpılır, önemli kısım ortada olsun.";
@@ -58,7 +59,7 @@ export function Gorsel({ ad, baslik, ilk }: { ad: string; baslik: string; ilk: s
           const d = e.target.files?.[0]; e.target.value = "";
           if (!d) return;
           setBekliyor(true);
-          const yeni = await gorselYukle(d, ad === "logo_gorsel" || /^baslik_.*_(sol|sag)$/.test(ad));
+          const yeni = await gorselYukle(d, ad === "logo_gorsel" || /^uclu\d_gorsel$/.test(ad) || /^baslik_.*_(sol|sag)$/.test(ad));
           setBekliyor(false);
           if (yeni) setAdres(yeni);
         }} />
@@ -163,6 +164,7 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   const gruplar: [string, Alan[]][] = [
     ["Büyük afiş", [["afis_baslik", "Başlık (boşsa afiş görünmez)"], ["afis_metin", "Açıklama"], ["afis_kod", "İndirim kodu (boşsa görünmez; aynı kodu Kampanyalar bölümünde de oluşturun)"], ["afis_dugme", "Düğme yazısı"], ["afis_kategori", "Düğmenin açacağı kategori", "kategori"], ["afis_gorsel", "Afiş görseli yükle", "gorsel"], ...renkler4("afis"), ...hazir("afis", "1200 × 900", "1600 × 600")]],
     ["Tanıtım kartı 1", kart(1)], ["Tanıtım kartı 2", kart(2)], ["Tanıtım kartı 3", kart(3)],
+    ...[1, 2, 3].map((n): [string, Alan[]] => [`Üçlü afiş ${n}${["", " (solda)", " (ortada)", " (sağda)"][n]}`, [[`uclu${n}_baslik`, "Başlık (boşsa ve hazır tasarım yoksa afiş görünmez)"], [`uclu${n}_dugme`, "Düğme yazısı"], [`uclu${n}_kategori`, "Dokununca açılacak kategori", "kategori"], [`uclu${n}_gorsel`, "Afiş görseli yükle", "gorsel"], ...renkler4(`uclu${n}`), ...hazir(`uclu${n}`, "1200 × 440", "1200 × 440")]]),
     ["Doğum günü kutusu", [["dogum_baslik", "Başlık (boşsa görünmez)"], ["dogum_dugme", "Düğme yazısı"], ["dogum_kategori", "Açılacak kategori", "kategori"], ["dogum_gorsel", "Kutu görseli yükle", "gorsel"], ...renkler4("dogum"), ...hazir("dogum")]],
     ...Array.from({ length: YAZI_SAYISI }, (_, i): [string, Alan[]] => [`Tanıtım yazısı ${i + 1}`, [[`yazi${i + 1}_baslik`, "Başlık (ikisi de boşsa görünmez)"], [`yazi${i + 1}_metin`, "Yazı. Madde için satırın başına tire ve boşluk koyun: - Gül: açıklama", "sayfa"]]]),
     ["Hakkında ve en alt yazı", [["oneri_baslik", "Çiçek öneren görsellerin başlığı (boş olabilir)"], ["hakkinda_baslik", "Hakkında başlığı"], ["hakkinda_metin", "Hakkında yazısı", "uzun"], ["alt_yazi", "Sayfanın en altındaki yazı"]]],
@@ -172,7 +174,6 @@ export function AnaSayfaYazilari({ yap }: { yap: Yap }) {
   ];
   const ekler: [string, ReactNode][] = [
     ["Üst yuvarlaklar (büyük afişin üstü)", <YuvarlakPanel key="u" anahtar="yuvarlak_ust" ustMu yap={yap} />],
-    ["Alt yuvarlaklar (küçük afişlerin altı)", <YuvarlakPanel key="a" anahtar="yuvarlak_alt" ustMu={false} yap={yap} />],
     ["Hareketli video alanı", <VideoPanel key="v" yap={yap} />],
     ["Çiçek öneren görseller (hakkında yazısının üstü)", <OneriPanel key="o" yap={yap} />],
   ];

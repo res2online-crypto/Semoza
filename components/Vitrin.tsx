@@ -7,9 +7,9 @@ const simgeler = [["🎂", "Doğum günü", "dogum"], ["💞", "Sevgiliye", "gul
 
 // Anasayfanın görsel bölümü: resimli afişler, Hatırlatıcı ve Hediye Bulucu kartları.
 // Yazılar ve görseller yönetim panelindeki "Ana sayfa yazıları"ndan gelir.
-export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici, altDaireler }: {
+export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
   ayar: Record<string, string>; gorsel: (foto: string, kap: Kap, renk: string) => ReactNode;
-  listeAc: (etiket: string) => void; onHatirlatici: () => void; altDaireler: ReactNode;
+  listeAc: (etiket: string) => void; onHatirlatici: () => void;
 }) {
   const [bulucu, setBulucu] = useState(false);
   const afis = (anahtar: string, ust: string, baslik: string, alt: string, hedef: string, foto: string, kap: Kap, renk: string, zemin: string) => {
@@ -58,6 +58,24 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici, altDairel
     );
   };
 
+  // Vitrinin altındaki üçlü afiş: görsel solda, başlık ve düğme sağda.
+  const uclu = (anahtar: string, kap: Kap, renk: string) => {
+    const hedef = ayar[`${anahtar}_kategori`] || "tum";
+    const dar = ayar[`${anahtar}_hazir`], genis = ayar[`${anahtar}_hazir_genis`];
+    if (dar || genis || !ayar[`${anahtar}_baslik`]) return afis(anahtar, "", ayar[`${anahtar}_baslik`], "", hedef, "", kap, renk, "");
+    const [zr, yr, dr, dy] = ["zemin_renk", "yazi_renk", "dugme_renk", "dugme_yazi"].map((x) => ayar[`${anahtar}_${x}`] || undefined);
+    const foto = ayar[`${anahtar}_gorsel`];
+    return (
+      <button key={anahtar} className="uclu-afis" style={{ background: zr, color: yr }} onClick={() => listeAc(hedef)}>
+        <span className={foto ? "resim foto" : "resim"}>{gorsel(foto, kap, renk)}</span>
+        <span className="yazi">
+          <strong>{ayar[`${anahtar}_baslik`]}</strong>
+          {ayar[`${anahtar}_dugme`] && <em style={{ background: dr, color: dy }}>{ayar[`${anahtar}_dugme`]}</em>}
+        </span>
+      </button>
+    );
+  };
+
   return (
     <div className="kap vitrin">
       {buyuk()}
@@ -75,7 +93,9 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici, altDairel
       )}
       {kartlar.slice(2)}
       {afis("dogum", "Kutlama", ayar.dogum_baslik, (ayar.dogum_dugme || "").toLocaleUpperCase("tr"), ayar.dogum_kategori, ayar.dogum_gorsel, "buket", "#f6c9d3", "lila")}
-      {altDaireler}
+      <div className="uclu">
+        {([[1, "buket", "#d6486a"], [2, "vazo", "#f0a24a"], [3, "orkide", "#9a55a8"]] as const).map(([n, kap, renk]) => uclu(`uclu${n}`, kap, renk))}
+      </div>
     </div>
   );
 }

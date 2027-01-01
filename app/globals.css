@@ -1220,3 +1220,15 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .degisiklik-panel a.buton{text-align:center;text-decoration:none}
 .degisiklik input{margin-top:4px;border:1.5px solid var(--cizgi);border-radius:14px;padding:12px}
 .degisiklik>a,.puan-davet>a{padding:12px 0}
+
+/* Vitrin altı üçlü afiş */
+.uclu{display:grid;gap:12px;grid-column:1/-1}
+.uclu-afis{display:flex;align-items:stretch;width:100%;height:150px;padding:0;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:var(--yesil-acik);color:var(--yesil)}
+.uclu-afis .resim{flex:0 0 42%;display:flex;align-items:flex-end;justify-content:center;min-height:0;padding:8px 0 0 8px}
+.uclu-afis .resim svg{width:100%;height:100%}
+.uclu-afis .resim img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.uclu-afis .yazi{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;text-align:right;padding:18px 14px 16px 8px}
+.uclu-afis strong{font:800 1.15rem/1.2 var(--yazi-baslik,"Semoza Yazi",sans-serif);overflow-wrap:anywhere}
+.uclu-afis em{font-style:normal;font-weight:800;font-size:.82rem;padding:10px 14px;border-radius:10px;background:var(--yesil);color:#fff}
+.uclu .vitrin-hazir{align-self:stretch}
+@media(min-width:900px){.uclu{grid-template-columns:repeat(3,1fr)}.uclu-afis{height:170px}}

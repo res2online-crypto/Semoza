@@ -357,8 +357,7 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
           <>
             <Yuvarlaklar kemer deger={ayar.yuvarlak_ust} varsayilan={kategoriler.filter((k) => k.ust)} gorsel={gorsel} listeAc={listeAc} />
 
-            <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }}
-              altDaireler={<Yuvarlaklar deger={ayar.yuvarlak_alt} varsayilan={kategoriler.filter((k) => k.menude && !k.ust)} gorsel={gorsel} listeAc={listeAc} />} />
+            <Vitrin ayar={ayar} gorsel={gorsel} listeAc={listeAc} onHatirlatici={() => { setHesapBolum("gun"); ac({ tur: "hesap" }); }} />
 
             {anaBolumler()}
             {serit("Size özel öneriler", onerilen)}
