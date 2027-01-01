@@ -114,20 +114,23 @@ export function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
 
 // Çiçekli sayfa başlıkları. Telefon ve bilgisayar aynı ayarı kullanır.
 function SayfaBasliklari({ yap }: { yap: Yap }) {
-  const sayfalar: [string, string][] = [["takip", "Sipariş takibi"], ["giris", "Giriş"], ["iletisim", "İletişim ve destek"], ["sss", "Sıkça sorulan sorular"], ["favori", "Favorilerim"], ["hediye", "QR hediye sayfası"], ["bilgi", "Diğer bilgi ve yasal sayfalar"]];
+  const sayfalar: [string, string][] = [["takip", "Sipariş takibi"], ["giris", "Giriş"], ["iletisim", "İletişim ve destek"], ["sss", "Sıkça sorulan sorular"], ["favori", "Favorilerim"], ["hediye", "QR hediye sayfası"], ];
+  const sade = ["iletisim", "sss"];
   const alanlar = (s: string): Alan[] => [
-    ...(s === "bilgi" ? [] : [[s === "iletisim" ? "iletisim_baslik" : `baslik_${s}`, "Başlık"] as Alan]),
+    [s === "iletisim" ? "iletisim_baslik" : `baslik_${s}`, "Başlık"],
     [`baslik_${s}_alt`, "Alt yazı (boşsa görünmez)"],
+    ...(sade.includes(s) ? [] : [
     [`baslik_${s}_cicek`, "Kenarlardaki çiçek çizimleri", "cicek"],
     [`baslik_${s}_sol`, "Sol görsel yükle (boşsa çizim görünür)", "gorsel"],
     [`baslik_${s}_sag`, "Sağ görsel yükle (boşsa çizim görünür)", "gorsel"],
     [`baslik_${s}_gorsel`, "Arka plan görseli yükle (boşsa renk görünür)", "gorsel"],
     [`baslik_${s}_zemin`, "Arka plan rengi", "renksec"],
     [`baslik_${s}_yazi_renk`, "Yazı rengi", "renksec"],
+    ] as Alan[]),
   ];
   return <>
     <h3>Sayfa başlıkları</h3>
-    <p className="kucuk">Sayfaların üstündeki çiçekli alanlar. Telefonda ve bilgisayarda birlikte değişir.</p>
+    <p className="kucuk">Sayfaların üstündeki başlıklar. Telefonda ve bilgisayarda birlikte değişir.</p>
     {sayfalar.map(([s, ad]) => <Ek key={s} baslik={ad}><AyarFormu yap={yap} alanlar={alanlar(s)} /></Ek>)}
   </>;
 }
@@ -145,7 +148,7 @@ export function Gorunum({ yap }: { yap: Yap }) {
 export function KurumsalSayfasi({ yap }: { yap: Yap }) {
   const kart = (n: number): Alan[] => [[`kurumsal_kart${n}_baslik`, "Kart başlığı (boşsa kart görünmez)"], [`kurumsal_kart${n}_metin`, "Kart yazısı", "uzun"]];
   const gruplar: [string, Alan[]][] = [
-    ["Sayfa başlığı ve üst bölüm", [["kurumsal_baslik", "Sayfa başlığı"], ["kurumsal_alt", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_afis_baslik", "Görselli bölüm başlığı"], ["kurumsal_afis_metin", "Görselli bölüm yazısı", "uzun"]]],
+    ["Sayfa başlığı ve üst bölüm", [["kurumsal_baslik", "Sayfa başlığı"], ["kurumsal_alt", "Başlık altı yazı (boşsa görünmez)"], ["kurumsal_afis_baslik", "Tanıtım bölümü başlığı"], ["kurumsal_afis_metin", "Tanıtım bölümü yazısı", "uzun"]]],
     ["Hizmet kartı 1", kart(1)], ["Hizmet kartı 2", kart(2)], ["Hizmet kartı 3", kart(3)],
   ];
   return <>{gruplar.map(([baslik, alanlar]) => <details className="panel-satir" key={baslik}><summary>{baslik}</summary><AyarFormu yap={yap} alanlar={alanlar} /></details>)}</>;

@@ -25,7 +25,6 @@ export function KurumsalUst() {
       <div className="kr-afis">
         {ayar.kurumsal_afis_baslik && <h2>{ayar.kurumsal_afis_baslik}</h2>}
         {ayar.kurumsal_afis_metin && <p className="satirli">{ayar.kurumsal_afis_metin}</p>}
-        <Cizim />
       </div>
       <form onSubmit={gonder}>
         <label>Adınız soyadınız<input name="ad" required minLength={2} maxLength={80} autoComplete="name" placeholder="Adınız soyadınız" /></label>
@@ -65,32 +64,5 @@ export function KurumsalAlt({ onYardim }: { onYardim: () => void }) {
         <button type="button" className="buton" onClick={onYardim}>Bize ulaşın</button>
       </div>
     </>
-  );
-}
-
-function Cizim() {
-  const kutu = (x: number, y: number, w: number, h: number, renk: string, serit: string) => (
-    <g>
-      <rect x={x} y={y} width={w} height={h} rx="6" fill={renk} />
-      <rect x={x - 5} y={y} width={w + 10} height={h * 0.22} rx="5" fill={renk} />
-      <rect x={x + w / 2 - 7} y={y} width="14" height={h} fill={serit} />
-      <path d={`M${x + w / 2} ${y}c-10-30-48-34-38-12 6 12 38 12 38 12Zm0 0c10-30 48-34 38-12-6 12-38 12-38 12Z`} fill={serit} />
-    </g>
-  );
-  const cicek = (x: number, y: number, renk: string, r: number) => (
-    <g transform={`translate(${x} ${y})`}>
-      {[0, 72, 144, 216, 288].map((a) => <circle key={a} cx="0" cy={-r} r={r * 0.85} fill={renk} transform={`rotate(${a})`} />)}
-      <circle r={r * 0.6} fill="#ffd34d" />
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 320 190" role="img" aria-label="Hediye kutuları ve çiçekler">
-      <ellipse cx="160" cy="176" rx="145" ry="12" fill="#cdebd9" />
-      <path d="M62 120C40 90 48 62 56 50M70 120c2-34 16-52 30-60M250 130c6-40 26-58 34-68" stroke="#2f9e63" strokeWidth="4" fill="none" />
-      {cicek(56, 46, "#ff6f91", 13)}{cicek(101, 57, "#b06ee8", 11)}{cicek(285, 58, "#ff8a3d", 13)}
-      {kutu(112, 74, 100, 102, "#ffb72b", "#f0622f")}
-      {kutu(46, 116, 76, 60, "#13a05c", "#d8f5e4")}
-      {kutu(204, 122, 66, 54, "#ff6f91", "#ffe0e8")}
-    </svg>
   );
 }

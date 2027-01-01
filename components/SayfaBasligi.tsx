@@ -8,6 +8,13 @@ export type BaslikSayfasi = "takip" | "giris" | "iletisim" | "sss" | "bilgi" | "
 export default function SayfaBasligi({ sayfa, baslik, alt }: { sayfa: BaslikSayfasi; baslik?: string; alt?: string }) {
   const { ayar } = useKatalog();
   const a = (son: string) => ayar[`baslik_${sayfa}${son}`] ?? "";
+  // Kurumsal ve bilgi sayfalarında görselli alan yok; yalnızca başlık yazılır.
+  if (sayfa === "iletisim" || sayfa === "sss" || sayfa === "bilgi") return (
+    <div className="duz-baslik">
+      <h1>{baslik ?? (a("") || ayar[`${sayfa}_baslik`])}</h1>
+      {(alt ?? a("_alt")) && <p>{alt ?? a("_alt")}</p>}
+    </div>
+  );
   const renk = (d: string) => (/^#[0-9a-f]{6}$/i.test(d) ? d : "");
   const zemin = renk(a("_zemin")), yazi = renk(a("_yazi_renk")), gorsel = a("_gorsel");
   const stil: CSSProperties & Record<string, string> = {};
