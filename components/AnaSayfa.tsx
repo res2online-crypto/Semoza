@@ -328,7 +328,6 @@ export default function AnaSayfa({ baslangic = { tur: "ana" } }: { baslangic?: G
             <section className="kap">
               {favoriler.length ? <div className="izgara">{urunler.filter((u) => favoriler.includes(u.kod)).map(kart)}</div> : (
                 <div className="bos-vitrin">
-                  <i aria-hidden="true"><Cizim kap="buket" renk="#c2233b" /></i>
                   <p>Henüz favori eklemediniz. Ürünlerdeki kalbe dokunun.</p>
                   <button className="buton" onClick={() => listeAc("tum")}>Çiçeklere göz at</button>
                 </div>

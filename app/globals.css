@@ -1272,3 +1272,5 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .duz-baslik h1,.kap .duz-baslik h1{color:var(--yesil)}
 .duz-baslik h1::after{content:"";display:block;width:56px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--yesil),color-mix(in srgb,var(--yesil) 30%,#fff));margin:10px auto 0}
 .duz-baslik p{max-width:46ch;margin:8px auto 0;line-height:1.55}
+.bos-kutu .bos{border:0;background:none;box-shadow:none;padding:8px 0;margin:0}
+.bos-kutu .bos::before,.bos-kutu .bos::after{display:none}

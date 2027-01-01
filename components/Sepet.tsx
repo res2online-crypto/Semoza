@@ -47,9 +47,8 @@ export default function Sepet({ kurumsal = false, sepetim, onOde, onTakip, onAli
 
   return (
     <section className="kap hesap sepet-ekrani">
-      <h1 className="sayfa-baslik">Sepetim</h1>
+      <div className="sayfa-baslik duz-baslik"><h1>Sepetim</h1></div>
       {!sepet.length && (<div className="bos-kutu">
-        <Cizim kap="buket" renk="#e8799a" />
         <p className="bos">Sepetiniz boş.</p>
         <button className="buton sepete" onClick={onAlisveris}>Çiçeklere göz at</button>
       </div>)}
