@@ -16,7 +16,7 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
     // Hazır tasarım yüklendiyse olduğu gibi gösterilir: kırpılmaz, üstüne yazı eklenmez.
     const dar = ayar[`${anahtar}_hazir`], genis = ayar[`${anahtar}_hazir_genis`];
     if (dar || genis) return (
-      <button key={anahtar} className="vitrin-hazir" onClick={() => listeAc(hedef || "tum")}>
+      <button key={anahtar} className={anahtar === "afis" ? "vitrin-hazir ana" : "vitrin-hazir"} onClick={() => listeAc(hedef || "tum")}>
         <picture>
           <source media="(min-width:700px)" srcSet={genis || dar} />
           <img src={dar || genis} alt={baslik || "Kampanya"} />
@@ -47,7 +47,7 @@ export default function Vitrin({ ayar, gorsel, listeAc, onHatirlatici }: {
     if (!ayar.afis_baslik) return null;
     const [zr, yr, dr, dy] = ["zemin_renk", "yazi_renk", "dugme_renk", "dugme_yazi"].map((x) => ayar[`afis_${x}`] || undefined);
     return (
-      <button className="buyuk-afis" style={{ background: zr, color: yr }} onClick={() => listeAc(ayar.afis_kategori || "tum")}>
+      <button className="buyuk-afis ana" style={{ background: zr, color: yr }} onClick={() => listeAc(ayar.afis_kategori || "tum")}>
         <span className="metin">
           <strong>{ayar.afis_baslik}</strong>
           {ayar.afis_metin && <span>{ayar.afis_metin}</span>}
