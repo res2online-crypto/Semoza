@@ -115,18 +115,9 @@ export function AyarFormu({ alanlar, yap }: { alanlar: Alan[]; yap: Yap }) {
 // Çiçekli sayfa başlıkları. Telefon ve bilgisayar aynı ayarı kullanır.
 function SayfaBasliklari({ yap }: { yap: Yap }) {
   const sayfalar: [string, string][] = [["takip", "Sipariş takibi"], ["giris", "Giriş"], ["iletisim", "İletişim ve destek"], ["sss", "Sıkça sorulan sorular"], ["favori", "Favorilerim"], ["hediye", "QR hediye sayfası"], ];
-  const sade = ["iletisim", "sss"];
   const alanlar = (s: string): Alan[] => [
     [s === "iletisim" ? "iletisim_baslik" : `baslik_${s}`, "Başlık"],
     [`baslik_${s}_alt`, "Alt yazı (boşsa görünmez)"],
-    ...(sade.includes(s) ? [] : [
-    [`baslik_${s}_cicek`, "Kenarlardaki çiçek çizimleri", "cicek"],
-    [`baslik_${s}_sol`, "Sol görsel yükle (boşsa çizim görünür)", "gorsel"],
-    [`baslik_${s}_sag`, "Sağ görsel yükle (boşsa çizim görünür)", "gorsel"],
-    [`baslik_${s}_gorsel`, "Arka plan görseli yükle (boşsa renk görünür)", "gorsel"],
-    [`baslik_${s}_zemin`, "Arka plan rengi", "renksec"],
-    [`baslik_${s}_yazi_renk`, "Yazı rengi", "renksec"],
-    ] as Alan[]),
   ];
   return <>
     <h3>Sayfa başlıkları</h3>

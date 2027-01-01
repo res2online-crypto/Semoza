@@ -1102,13 +1102,6 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 .not-hediye .kare-kod{width:20mm;height:20mm}
 
 /* Sade sayfaları canlandıran görünüm (yönetim paneli ve kurye dışında) */
-.sayfa-basligi{position:relative;overflow:hidden;margin:14px 0 16px;padding:26px 72px 24px;border-radius:24px;text-align:center;color:#fff;background:radial-gradient(circle at 15% 0,rgba(255,255,255,.22),transparent 45%),linear-gradient(135deg,var(--yesil),color-mix(in srgb,var(--yesil) 62%,#0b3b2a));box-shadow:0 10px 26px color-mix(in srgb,var(--yesil) 28%,transparent)}
-.kap .sayfa-basligi h1,.sayfa-basligi h1{color:#fff;font-size:1.5rem;line-height:1.25;margin:0}
-.sayfa-basligi p{margin-top:6px;font-size:.88rem;opacity:.92;line-height:1.5}
-.sayfa-basligi i{position:absolute;bottom:-8px;width:74px;height:84px;opacity:.95;pointer-events:none}
-.sayfa-basligi i svg{width:100%;height:100%}
-.sayfa-basligi i.sol{left:-2px;transform:rotate(-8deg)}
-.sayfa-basligi i.sag{right:-2px;transform:rotate(8deg)}
 
 main.gecis .hesap form:not(.satir-form),main.gecis .takip,.onay-sayfa .hediye-kart{animation:yumusak-gel .35s ease both}
 @keyframes yumusak-gel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -1153,11 +1146,7 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .hediye-kart{padding:6px 16px 22px;border-radius:28px;background:#fff;box-shadow:0 14px 40px rgba(22,61,43,.14)}
 .hediye-kart blockquote{margin:14px 0 8px;padding:18px;border-radius:18px;background:var(--yesil-acik);font-family:var(--yazi-baslik);font-size:1.2rem;line-height:1.6}
 .hediye-kart .imza{font-weight:700;color:var(--yesil);text-align:right}
-@media (min-width:900px){.sayfa-basligi{padding:34px 120px}.sayfa-basligi i{width:104px;height:118px}.sayfa-basligi i.sol{left:14px}.sayfa-basligi i.sag{right:14px}}
 /* İletişim ve sorular sayfasında başlık alanı kart stiline karışmasın */
-.bilgi>div.sayfa-basligi,main.gecis .bilgi>div.sayfa-basligi{background:radial-gradient(circle at 15% 0,rgba(255,255,255,.22),transparent 45%),linear-gradient(135deg,var(--yesil),color-mix(in srgb,var(--yesil) 62%,#0b3b2a));border:0;border-radius:24px;padding:26px 72px 24px;box-shadow:0 10px 26px color-mix(in srgb,var(--yesil) 28%,transparent)}
-.bilgi>div.sayfa-basligi p{margin-top:6px}
-@media (min-width:900px){.bilgi>div.sayfa-basligi{padding:34px 120px}}
 
 /* Bilgisayar görünümü: geniş ve düzenli yerleşim. Telefon görünümü değişmez. */
 .hediye-sayfa{max-width:none}
@@ -1180,9 +1169,6 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 @media screen and (min-width:900px){.vitrin>.buyuk-afis{min-height:300px}.vitrin>.buyuk-afis .resim{min-height:250px}}
 
 /* Panelden seçilen başlık rengi ve görseli */
-.sayfa-basligi[style*="--bg"],.bilgi>div.sayfa-basligi[style*="--bg"],main.gecis .bilgi>div.sayfa-basligi[style*="--bg"]{background:var(--bg)}
-.sayfa-basligi[style*="--by"] h1,.sayfa-basligi[style*="--by"] p,.kap .sayfa-basligi[style*="--by"] h1{color:var(--by)}
-.sayfa-basligi i img{width:100%;height:100%;object-fit:contain;object-position:bottom}
 
 /* Kart yazısı sayacı, teslimat talimatı ve son sipariş sayacı */
 .mesaj-sayac{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--soluk);margin:2px 2px 6px}
@@ -1282,3 +1268,7 @@ main.gecis .bilgi details[open] summary:after{content:"−"}
 .duz-baslik h1{margin:0;font-size:1.5rem;color:var(--yesil);line-height:1.25}
 .duz-baslik p{margin:6px 0 0;color:var(--soluk);font-size:.9rem}
 @media screen and (min-width:900px){.duz-baslik h1{font-size:1.9rem}}
+.duz-baslik{padding:14px 0 10px!important;text-align:center;background:none!important;border:0!important;box-shadow:none!important;margin:0 0 6px}
+.duz-baslik h1,.kap .duz-baslik h1{color:var(--yesil)}
+.duz-baslik h1::after{content:"";display:block;width:56px;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--yesil),color-mix(in srgb,var(--yesil) 30%,#fff));margin:10px auto 0}
+.duz-baslik p{max-width:46ch;margin:8px auto 0;line-height:1.55}
